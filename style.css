@@ -102,6 +102,8 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--hot)}
 .pick{max-height:34dvh;overflow:auto}
 .pal>button:first-child{border:0;padding:0}
 .rows span .did{display:block;font-size:15px}
+.rows .duel em{white-space:normal}
+.board{list-style:none}.board .pal>b{width:28px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}.board .me{background:var(--field);border-radius:12px}.board .pal small{padding-right:10px}
 .chat{height:100%;min-height:0}.chat .bar strong{flex:1;color:var(--ink);font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat .ava.sm{width:36px;height:36px;font-size:16px}
 #msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:14px 0}
 #msgs>*{flex:none}#msgs>:first-child{margin-top:auto}#msgs .link{align-self:center}

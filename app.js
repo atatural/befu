@@ -109,7 +109,7 @@ function panel() {
   if (!signedIn() || !circle) return '';
   const asks = circle.filter(p => p.state === 'in').length, pals = circle.filter(p => p.state === 'friend')
     .sort((a, b) => !!unread[b.id] - !!unread[a.id] || !!b.worked_today - !!a.worked_today || (b.streak || 0) - (a.streak || 0) || nameOf(a).localeCompare(nameOf(b), 'tr'));
-  const news = [asks && `${asks} arkadaşlık isteği`, inbox.length && `${inbox.length} kelime listesi`].filter(Boolean).join(', ');
+  const news = [asks && `${asks} arkadaşlık isteği`, inbox.length && `${inbox.length} kelime listesi`, myTurn().length && `${myTurn().length} düello`, duels.some(d => d.fresh) && 'düello sonucu'].filter(Boolean).join(', ');
   return `${news ? `<button class="btn quiet" data-act="go-friends">${news} seni bekliyor</button>` : ''}
     <h2>Arkadaşların bugün</h2>${pals.length ? `<ul class="rows">${pals.slice(0, 5).map(palRow).join('')}</ul>${pals.length > 5 ? '<button class="link" data-act="go-friends">Hepsini gör</button>' : ''}` : '<p class="soft">Henüz arkadaşın yok.</p><button class="btn quiet" data-act="go-friends">Arkadaş ekle</button>'}`;
 }
@@ -498,7 +498,7 @@ function show() {
     return $('#answer').focus();
   }
   const pool = WORDS.concat(state.words), field = q.answer === w.tr ? 'tr' : 'en';
-  q.opts = E.options(w, pool, field, Math.random);
+  q.opts = item.opts || E.options(w, pool, field, Math.random); q.from = performance.now();
   const top = { 'en-tr': () => card('Anlamı hangisi?', w.en, voice ? hear(w) : ''), 'tr-en': () => card('İngilizcesi hangisi?', w.tr),
     cloze: () => card('Boşluğa hangisi gelir?', E.cloze(w)), listen: () => card('Dinle, anlamını bul', '', hear(w)) }[type]();
   frame(`${top}<div class="opts">${q.opts.map((o, i) => `<button data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
@@ -511,7 +511,8 @@ function settle(ok) {
   q.done = true;
   const w = q.w, r = q.item.scored ? E.answer(state, w, ok, today()) : null;
   save();
-  const own = quiz.mode === 'exam';
+  const own = quiz.mode === 'exam' || quiz.mode === 'duel';
+  if (quiz.mode === 'duel') quiz.ms += Math.min(performance.now() - q.from, 60000);
   if (r || own) { ok ? quiz.right++ : quiz.wrong++; if (r && r.learned) quiz.learned.push(w.en); }
   if (!ok) own ? quiz.missed.push(w) : quiz.items.push({ id: w.id });
   const note = own ? '' : !r ? 'Pekiştirme sorusu, adımını değiştirmez.'
@@ -527,6 +528,7 @@ function settle(ok) {
 function finish() {
   quiz.at = quiz.items.length;
   if (quiz.mode === 'exam') return finishExam();
+  if (quiz.mode === 'duel') return finishDuel();
   const n = quiz.right + quiz.wrong, more = state.words.some(w => E.isDue(w, today()));
   frame(`${card(n ? 'Test bitti' : 'Tekrar bitti', n ? `${quiz.right} / ${n} doğru` : 'Eline sağlık')}
     ${quiz.learned.length ? `<h2>Öğrendiklerin</h2><p>${quiz.learned.map(esc).join(', ')}</p>` : ''}
@@ -670,7 +672,7 @@ function profile() {
 const INVITE = 'befu.davet', faces = new Map();
 let profTab = 'me', circle = null, inbox = [], circleErr = '', invite = localStorage.getItem(INVITE) || '';
 const signedIn = () => !!(Api.user() && !Api.expired() && me && me.username);
-const waiting = () => circle ? circle.filter(p => p.state === 'in').length + inbox.length : 0;
+const waiting = () => circle ? circle.filter(p => p.state === 'in').length + inbox.length + duelNews() : 0;
 const nameOf = p => p.display_name || p.username;
 const person = id => (circle || []).find(p => p.id === id);
 const plain = w => ({ en: w.en, tr: w.tr, ex: w.ex, pos: w.pos, level: w.level });
@@ -698,7 +700,7 @@ async function loadCircle() {
   try {
     const [people, lists] = await Promise.all([Api.rpc('friend_list', { today: today() }), Api.rpc('list_inbox')]);
     if (!same()) return;
-    circle = people; inbox = lists; circleErr = ''; openPending(); loadUnread();
+    circle = people; inbox = lists; circleErr = ''; openPending(); loadUnread(); await loadRace(same); if (!same()) return;
   } catch (e) { if (!e.code) console.error(e); if (!same()) return; circleErr = said(e); }
   paintCircle();
   for (const p of circle || []) if (p.avatar_path && !faces.has(p.avatar_path)) {
@@ -725,7 +727,7 @@ function friends() {
     <form id="add-friend"><label>Kullanıcı adıyla ekle<input id="friend-name" name="name" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" required maxlength="21" placeholder="kullanici_adi"></label>
     <p class="err" role="alert"></p><div class="pair"><button type="button" class="btn quiet" data-act="invite-link">Davet linki</button><button class="btn">İstek gönder</button></div></form>
     <div id="circle">${circleBody()}</div>
-    <h2>Gizlilik</h2><label class="check"><input type="checkbox" id="share-progress" ${me.share_progress === false ? '' : 'checked'}><span>Arkadaşlarım ilerlememi görsün<small>Öğrendiğin kelime sayısı, günlük serin ve bugün çalışıp çalışmadığın. Kelimelerin ve notların görünmez.</small></span></label>${pushRow()}`;
+    <h2>Gizlilik</h2><label class="check"><input type="checkbox" id="share-progress" ${me.share_progress === false ? '' : 'checked'}><span>Arkadaşlarım ilerlememi görsün<small>Öğrendiğin kelime sayısı, günlük serin, bugün çalışıp çalışmadığın ve haftalık doğru cevap sayın. Kelimelerin ve notların görünmez.</small></span></label>${pushRow()}`;
 }
 const palRow = p => `<li class="pal"><button data-act="friend-open" data-id="${p.id}">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>${progressLine(p)}</em>${p.worked_today ? '<small class="did">Bugün çalıştı</small>' : ''}</span></button><button class="mini${unread[p.id] ? ' main' : ''}" data-act="chat-open" data-id="${p.id}">${unread[p.id] ? unread[p.id] + ' yeni mesaj' : 'Mesaj'}</button></li>`;
 function circleBody() {
@@ -737,6 +739,7 @@ function circleBody() {
   return `${circleErr ? `<p class="err">${esc(circleErr)}</p>` : ''}
     ${part('Gelen istekler', of('in'), p => row(p, small('friend-no', p, 'Reddet') + small('friend-yes', p, 'Kabul et', true)))}
     ${part('Sana gelen listeler', inbox, l => `<li><button data-act="list-open" data-id="${l.id}"><span><strong>${esc(l.title || 'Kelime listesi')}</strong><em>${esc(nameOf(l))} gönderdi</em></span><small>${l.words.length} kelime</small></button></li>`)}
+    ${raceBody()}
     <h2>Arkadaşların</h2>${pals.length ? `<ul class="rows">${pals.map(palRow).join('')}</ul>` : '<p class="soft">Henüz arkadaşın yok. Kullanıcı adını yaz ya da davet linkini gönder.</p>'}
     ${part('Yanıt bekleyenler', of('out'), p => row(p, small('friend-remove', p, 'Geri al')))}
     ${part('Engellediklerin', of('blocked'), p => row(p, small('friend-unblock', p, 'Engeli kaldır')))}`;
@@ -773,6 +776,7 @@ function sendDialog() {
   if (!dlg.open) dlg.showModal();
 }
 const friendForms = {
+  async duel(d) { startDuel(d); },
   async 'add-friend'(d) {
     const err = await ask(d.name.trim());
     if (err) { const o = $('#add-friend .err'); if (o) o.textContent = err; } else { const i = $('#friend-name'); if (i) i.value = ''; }
@@ -812,7 +816,7 @@ const friendActs = {
     const p = person(b.dataset.id); if (!p) return;
     dlg.innerHTML = `<div class="who">${face(p)}<div><h2 style="margin:0">${esc(nameOf(p))}</h2><p class="soft">@${esc(p.username)}</p></div></div>${p.status_text ? `<p>${esc(p.status_text)}</p>` : ''}
       ${p.sharing ? `<div class="nums" style="margin:20px 0 8px"><div><b>${p.learned}</b>öğrenilen</div><div><b>${p.streak}</b>gün üst üste</div></div><p>${p.worked_today ? 'Bugün çalıştı.' : 'Bugün henüz çalışmadı.'}</p>` : '<p class="soft">İlerlemesini paylaşmıyor.</p>'}
-      ${chat ? '' : `<button class="btn" data-act="chat-open" data-id="${p.id}">Mesaj yaz</button>`}<button class="btn ${chat ? '' : 'quiet'}" data-act="send-open" data-id="${p.id}">Kelime listesi gönder</button><button class="btn quiet" data-act="dlg-close">Kapat</button>
+      ${chat ? '' : `<button class="btn" data-act="chat-open" data-id="${p.id}">Mesaj yaz</button><button class="btn quiet" data-act="duel-open" data-id="${p.id}">Düelloya çağır</button>`}<button class="btn ${chat ? '' : 'quiet'}" data-act="send-open" data-id="${p.id}">Kelime listesi gönder</button><button class="btn quiet" data-act="dlg-close">Kapat</button>
       <button class="link" data-act="friend-remove" data-id="${p.id}">Arkadaşlıktan çıkar</button><br><button class="link" data-act="friend-block" data-id="${p.id}">Engelle</button><br><button class="link" data-act="report-open" data-id="${p.id}">Şikâyet et</button>`;
     dlg.showModal();
   },
@@ -838,6 +842,99 @@ async function setSharing(box) {
   catch (e) { box.checked = !v; toast(said(e)); }
   box.disabled = false;
 }
+
+/* Düello ve haftalık sıralama */
+const DUEL = 10;
+let duels = [], board = [], duelTo = '', duelFrom = '';
+const myTurn = () => duels.filter(d => !d.mine && !d.played), duelNews = () => myTurn().length + duels.filter(d => d.fresh).length;
+const secs = ms => (ms / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' sn';
+// Doğru sayısı, eşitse süre. Artı: kazandın, eksi: kaybettin, 0: berabere.
+const duelWon = d => d.my_right - d.their_right || d.their_ms - d.my_ms;
+const wonText = n => n > 0 ? 'Kazandın' : n < 0 ? 'Kaybettin' : 'Berabere';
+const duelSources = () => sources().filter(x => x[2].length >= DUEL && x[0] !== 'hard');
+// Sıralama ve düello sunucuda hazır değilse arkadaşlar bölümü yine çalışır.
+async function loadRace(same) {
+  try {
+    const [d, b] = await Promise.all([Api.rpc('duel_list'), Api.rpc('week_board', { today: today() })]);
+    if (!same()) return;
+    duels = d; board = b;
+    if (tab === 'profile' && profTab === 'friends' && duels.some(x => x.fresh)) Api.rpc('duel_seen').catch(() => {});
+  } catch (e) { if (!e.code) console.error(e); }
+}
+function duelRow(d) {
+  const p = person(d.who); if (!p) return '';
+  const line = !d.played ? (d.mine ? `Sen ${d.my_right} doğru yaptın, sırası onda` : 'Seni düelloya çağırdı') : `Sen ${d.my_right}, o ${d.their_right} doğru${d.my_right === d.their_right ? `. Süre: ${secs(d.my_ms)}, ${secs(d.their_ms)}` : ''}`;
+  const end = d.played ? `<small class="${duelWon(d) > 0 ? 'did' : ''}">${d.fresh ? 'Yeni: ' : ''}${wonText(duelWon(d))}</small>`
+    : d.mine ? `<button class="mini" data-act="duel-drop" data-id="${d.id}">Geri al</button>` : `<button class="mini" data-act="duel-drop" data-id="${d.id}">Reddet</button><button class="mini main" data-act="duel-play" data-id="${d.id}">Çöz</button>`;
+  return `<li class="pal duel">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>${line}</em><em>${esc(d.topic)}</em></span>${end}</li>`;
+}
+function raceBody() {
+  if (!circle.some(p => p.state === 'friend')) return '';
+  const rows = duels.map(duelRow).filter(Boolean);
+  return `<h2>Düello</h2>${rows.length ? `<ul class="rows">${rows.slice(0, 8).join('')}</ul>` : '<p class="soft">Aynı 10 soruyu ikiniz de çözün, bakalım kim daha çok bilecek.</p>'}<button class="btn" data-act="duel-open">Düello başlat</button>${boardBody()}`;
+}
+function boardBody() {
+  const mine = Api.user().id, list = board.map(r => ({ ...r, p: r.id === mine ? me : person(r.id) })).filter(r => r.p)
+    .sort((a, b) => b.points - a.points || nameOf(a.p).localeCompare(nameOf(b.p), 'tr'));
+  if (list.length < 2) return '';
+  const top = Math.max(...list.map(r => r.last_points)), best = top ? list.filter(r => r.last_points === top).map(r => r.id === mine ? 'sen' : esc(nameOf(r.p))) : [];
+  return `<h2>Bu haftanın sıralaması</h2><ol class="rows board">${list.map(r => `<li class="pal${r.id === mine ? ' me' : ''}"><b>${1 + list.filter(x => x.points > r.points).length}</b><span><strong>${r.id === mine ? 'Sen' : esc(nameOf(r.p))}</strong></span><small>${r.points} doğru</small></li>`).join('')}</ol>
+    <p class="soft small">Günlük testlerdeki doğru cevapların sayılır. Pazartesi sıfırlanır.${best.length ? ` Geçen haftanın birincisi: ${best.join(', ')} (${top} doğru).` : ''}</p>`;
+}
+function duelDialog() {
+  const pals = circle.filter(p => p.state === 'friend'), src = duelSources();
+  if (!src.some(x => x[0] === duelFrom)) duelFrom = scanLevel;
+  const opt = (v, t, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(t)}</option>`;
+  dlg.innerHTML = `<h2>Düello başlat</h2><form id="duel"><label>Kiminle<select name="who">${pals.map(p => opt(p.id, nameOf(p), p.id === duelTo)).join('')}</select></label>
+    <label>Hangi kelimeler<select name="source">${src.map(x => opt(x[0], x[1], x[0] === duelFrom)).join('')}</select></label>
+    <p class="soft small">Önce sen 10 soruyu çözersin, sonra aynı sorular arkadaşına gider. Çok bilen kazanır, eşitlikte hızlı olan.</p>
+    <div><button class="btn">Başla</button><button type="button" class="btn quiet" data-act="dlg-close">Vazgeç</button></div></form>`;
+  if (!dlg.open) dlg.showModal();
+}
+function startDuel(d) {
+  const src = duelSources().find(x => x[0] === d.source), p = person(d.who); if (!src || !p) return;
+  duelTo = d.who; duelFrom = d.source;
+  const pool = WORDS.concat(state.words), kinds = ['en-tr', 'tr-en', 'cloze'];
+  const items = E.shuffle(src[2], Math.random).slice(0, DUEL).map((x, i) => {
+    const word = plain(x), kind = E.usable(word, kinds[i % 3], false);
+    return { word, kind, opts: E.options(word, pool, kind === 'en-tr' ? 'tr' : 'en', Math.random) };
+  });
+  dlg.close(); begin(items, { mode: 'duel', ms: 0, pal: p, topic: src[1] });
+}
+function playDuel(d) {
+  const p = person(d.who); if (!p || !Array.isArray(d.questions)) return;
+  begin(d.questions.map(x => ({ word: plain(x), kind: x.kind, opts: x.opts })), { mode: 'duel', ms: 0, pal: p, topic: d.topic, duel: d.id });
+}
+async function finishDuel() {
+  const z = quiz, name = esc(nameOf(z.pal)), score = `${z.right} / ${DUEL} doğru`; z.over = true;
+  const end = (title, text, retry) => { if (quiz === z) frame(`${card(title, score, `<p>${text}</p>`)}${missedBlock()}<div class="end">${retry ? '<button class="btn" data-act="duel-retry">Yeniden gönder</button>' : ''}<button class="btn ${retry ? 'quiet' : ''}" data-act="close">Bitir</button></div>`); };
+  end('Düello bitti', 'Sonucun gönderiliyor.');
+  try {
+    const ms = Math.round(z.ms);
+    if (z.duel) {
+      const r = await Api.rpc('duel_finish', { duel: z.duel, score: z.right, ms }); z.sent = true;
+      if (r.result !== 'done') end('Düello bitti', 'Bu düello artık yok ya da daha önce çözülmüş.');
+      else end(wonText(duelWon({ my_right: z.right, my_ms: ms, their_right: r.their_right, their_ms: r.their_ms })), `${name} ${r.their_right} doğru yaptı. Senin süren ${secs(ms)}, onunki ${secs(r.their_ms)}.`);
+    } else {
+      const r = await Api.rpc('duel_send', { who: z.pal.id, topic: z.topic, score: z.right, ms, questions: z.items.map(i => ({ ...i.word, kind: i.kind, opts: i.opts })) }); z.sent = true;
+      end('Düello bitti', { sent: `Sorular ${name} için hazır. O da çözünce sonucu Arkadaşlar bölümünde görürsün. Süren ${secs(ms)}.`, not_friend: 'Artık arkadaş değilsiniz.', limit: `${name} için bekleyen 5 düellon var. Önce onları çözsün.` }[r] || 'Düello gönderilemedi.');
+    }
+    loadCircle();
+  } catch (e) { if (!e.code) console.error(e); end('Düello bitti', esc(said(e)), true); }
+}
+// Yarıda çıkmak: çağrılan kişide kalanlar yanlış sayılır, çağıranda düello hiç gönderilmez.
+function leaveDuel(b) {
+  if (quiz.over) return quiz.sent || sure(b, 'Yine de çık');
+  if (!sure(b, 'Yine de çık')) { toast(quiz.duel ? 'Çıkarsan kalan sorular yanlış sayılır' : 'Çıkarsan düello gönderilmez', true); return false; }
+  if (!quiz.duel) return true;
+  finishDuel(); return false;
+}
+const duelActs = {
+  'duel-open': b => { if (b.dataset.id) duelTo = b.dataset.id; duelDialog(); },
+  'duel-play': b => { const d = duels.find(x => x.id === b.dataset.id); if (d) playDuel(d); },
+  'duel-drop': b => { if (sure(b, 'Emin misin?')) friendAct(b, 'duel_drop', { duel: b.dataset.id }, 'Düello silindi'); },
+  'duel-retry': () => finishDuel()
+};
 
 /* Mesajlar */
 const drafts = new Map(), NOTIFY = 'befu.bildirim';
@@ -1075,7 +1172,7 @@ async function entered() {
 async function makeProfile(username) {
   await Api.createProfile({ username: username.toLowerCase(), display_name: username });
 }
-function left() { keepMe(null); circle = null; inbox = []; circleErr = ''; profTab = 'me'; unread = {}; drafts.clear(); if (chat) closeChat(true); for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
+function left() { keepMe(null); circle = null; inbox = []; duels = []; board = []; duelTo = ''; circleErr = ''; profTab = 'me'; unread = {}; drafts.clear(); if (chat) closeChat(true); for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
 
 const accountForms = {
   async 'sign-up'(d) {
@@ -1160,6 +1257,7 @@ const acts = {
   'go-friends': () => { tab = 'profile'; profTab = 'friends'; render(); scrollTo(0, 0); loadCircle(); },
   ...accountActs,
   ...friendActs,
+  ...duelActs,
   ...chatActs,
   'go-add': b => { tab = 'add'; addMode = b.dataset.mode; render(); scrollTo(0, 0); },
   'add-mode': b => { addMode = b.dataset.mode; render(); },
@@ -1189,7 +1287,7 @@ const acts = {
   mute: () => { quiz.items[quiz.at].mute = true; show(); },
   next: () => { quiz.at++; show(); },
   'give-up': () => { const q = quiz.q; if (!q.done) q.tiles ? endTiles(false) : endTyped(false); },
-  close,
+  close: b => { if (quiz && quiz.mode === 'duel' && !leaveDuel(b)) return; close(); },
   edit: b => edit(byId(b.dataset.id)),
   'dlg-close': () => dlg.close(),
   delete: b => {
@@ -1236,7 +1334,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.target.id === 'msg' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('#say').requestSubmit(); }
   if (e.key === 'Escape' && chat && !dlg.open) return closeChat();
-  if (e.key === 'Escape' && quiz) close(); else if (e.key === 'Escape' && openNote) closeNote(); });
+  if (e.key === 'Escape' && quiz) full.querySelector('[data-act=close]').click(); else if (e.key === 'Escape' && openNote) closeNote(); });
 // Uygulama arka plandan dönünce gün değişmiş olabilir.
 document.addEventListener('visibilitychange', () => { 
   if (document.hidden) return flushNote();
