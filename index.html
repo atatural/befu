@@ -17,13 +17,23 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg hidden>
+  <symbol id="i-tamam" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-calis" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></symbol>
+  <symbol id="i-ses" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4.500 20 11v8.500h-5.500V14h-5v5.500H4z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5 4.500h14v10L14 19.500H5zM14 19.500v-5h5M8.500 9h7"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></symbol>
+</svg>
 <main id="view"></main>
 <nav id="tabs" aria-label="Bölümler">
-  <button data-act="tab" data-tab="home">Bugün</button>
-  <button data-act="tab" data-tab="add">Ekle</button>
-  <button data-act="tab" data-tab="list">Kelimeler</button>
-  <button data-act="tab" data-tab="notes">Notlar</button>
-  <button data-act="tab" data-tab="profile">Profil</button>
+  <button data-act="tab" data-tab="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Bugün</button>
+  <button data-act="tab" data-tab="add"><svg class="i" aria-hidden="true"><use href="#i-add"/></svg>Ekle</button>
+  <button data-act="tab" data-tab="list"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Kelimeler</button>
+  <button data-act="tab" data-tab="notes"><svg class="i" aria-hidden="true"><use href="#i-notes"/></svg>Notlar</button>
+  <button data-act="tab" data-tab="profile"><svg class="i" aria-hidden="true"><use href="#i-profile"/></svg>Profil</button>
 </nav>
 <div id="full" role="dialog" aria-modal="true" aria-label="Test" hidden></div>
 <dialog id="dlg" aria-label="Kelimeyi düzenle"></dialog>

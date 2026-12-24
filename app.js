@@ -5,13 +5,14 @@ const $ = s => document.querySelector(s);
 const view = $('#view'), full = $('#full'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const today = () => E.dayOf(new Date());
+const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const byId = id => state.words.find(w => w.id === id);
 
 // Hesap açıkken veri o hesaba ait ayrı bir kutuda durur.
 const store = () => Api.user() ? 'yedi.u.' + Api.user().id : GUEST;
 let box = Sync.blank(), snap = {}, me = readMe(), syncState = '', syncing = null, syncTimer = 0, authMode = 'in', noteQuery = '', openNote = null;
 let state = load(), tab = 'home', addMode = 'scan', scanLevel = keep('befu.seviye') || 'B1', listMode = 'active', query = '';
-let quiz = null, lastScan = null, toastTimer = 0;
+let quiz = null, allPicks = false, toastTimer = 0;
 
 function keep(key, value) { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) {} return null; }
 function setLevel(l) { scanLevel = l; keep('befu.seviye', l); }
@@ -38,8 +39,8 @@ function write() {
   try { localStorage.setItem(store(), JSON.stringify(Api.user() ? { ...state, sync: box } : state)); }
   catch (e) { toast('Kaydedilemedi: tarayıcı depolamaya izin vermiyor'); }
 }
-function toast(text) {
-  const t = $('#toast'); t.textContent = text; t.classList.add('show');
+function toast(text, up) {
+  const t = $('#toast'); t.textContent = text; t.classList.toggle('up', !!up); t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
@@ -112,6 +113,49 @@ function panel() {
     <h2>Arkadaşların bugün</h2>${pals.length ? `<ul class="rows">${pals.slice(0, 5).map(palRow).join('')}</ul>${pals.length > 5 ? '<button class="link" data-act="go-friends">Hepsini gör</button>' : ''}` : '<p class="soft">Henüz arkadaşın yok.</p><button class="btn quiet" data-act="go-friends">Arkadaş ekle</button>'}`;
 }
 
+// Hazır listede yapılan seçimler, en yenisi üstte. Sıra bu cihazda tutulur; kaydı olmayan eski seçimler sona eklenir.
+const PICKS_SHOWN = 10, READY = new Map(WORDS.map(w => [E.normEn(w.en), w])), putAside = new Map();
+const picksKey = () => store() + '.secim';
+function pickLog() { try { const l = JSON.parse(keep(picksKey())); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function logPick(en) { keep(picksKey(), JSON.stringify([en, ...pickLog().filter(x => x !== en)].slice(0, WORDS.length))); }
+function picks() {
+  const seen = new Set(), out = [];
+  for (const en of [...pickLog(), ...state.words.map(w => w.en).reverse(), ...[...state.known].reverse()]) {
+    const key = E.normEn(en), base = READY.get(key);
+    if (!base || seen.has(key)) continue;
+    seen.add(key);
+    const w = E.find(state, en);
+    if (w ? w.status !== 'learned' : state.known.includes(base.en)) out.push({ en: base.en, tr: w ? w.tr : base.tr, known: !w });
+  }
+  return out;
+}
+function pickRows() {
+  const all = picks();
+  if (!all.length) return '';
+  const choice = (p, known, name, text) => `<button data-act="pick-set" data-en="${esc(p.en)}" data-known="${known ? 1 : ''}" aria-pressed="${p.known === known}" aria-label="${esc(p.en)}: ${text}" title="${text}">${icon(name)}</button>`;
+  return `<h2>Son seçtiklerin</h2><p class="soft small">Fikrin değişirse ${icon('tamam')} biliyorum, ${icon('calis')} bilmiyorum.</p>
+    <ul class="picks">${(allPicks ? all : all.slice(0, PICKS_SHOWN)).map(p => `<li><span><strong>${esc(p.en)}</strong>${esc(p.tr)}</span><div>${choice(p, true, 'tamam', 'Biliyorum')}${choice(p, false, 'calis', 'Bilmiyorum')}</div></li>`).join('')}</ul>
+    ${!allPicks && all.length > PICKS_SHOWN ? `<button class="btn quiet" data-act="picks-all">Hepsini göster (${all.length})</button>` : ''}`;
+}
+function setPick(b) {
+  const en = b.dataset.en, w = E.find(state, en);
+  if (b.dataset.known) {
+    if (!w) return;
+    // İlerlemesi ya da notu olan kelime yanlış dokunuşla gitmesin.
+    if ((w.right + w.wrong || w.note) && !b.dataset.sure) { b.dataset.sure = 1; return toast(`${en} ${w.streak}. adımda. Çalışmayı bırakmak için tekrar dokun`); }
+    putAside.set(store() + en, w);
+    state.words = state.words.filter(x => x !== w); E.fill(state);
+    if (!state.known.includes(en)) state.known.push(en);
+  } else {
+    if (w) return;
+    state.known = state.known.filter(k => k !== en);
+    const old = putAside.get(store() + en);
+    if (old) { old.status = 'queue'; state.words.push(old); E.fill(state); } else E.add(state, READY.get(E.normEn(en)), new Date());
+  }
+  save(); $('#picks').innerHTML = pickRows();
+  const again = [...document.querySelectorAll('#picks [aria-pressed=true]')].find(x => x.dataset.en === en); if (again) again.focus({ preventScroll: true });
+}
+
 const scanNext = () => WORDS.find(w => w.level === scanLevel && !state.known.includes(w.en) && !E.find(state, w.en));
 function add() {
   const seg = `<div class="seg">${[['scan', 'Hazır liste'], ['own', 'Elle yaz'], ['bulk', 'Toplu']].map(([k, t]) =>
@@ -121,11 +165,11 @@ function add() {
     const w = scanNext(), all = WORDS.filter(x => x.level === scanLevel);
     const left = all.filter(x => !state.known.includes(x.en) && !E.find(state, x.en)).length;
     body = `<div class="seg" aria-label="Seviye">${E.LEVELS.map(l => `<button data-act="level" data-level="${l}" aria-pressed="${l === scanLevel}">${l}</button>`).join('')}</div>
-      ${w ? `<div class="card"><div class="word">${esc(w.en)}</div><p>${esc(w.ex)}</p><button data-act="say" data-text="${esc(w.en)}">Dinle</button></div>
-        <div class="pair"><button class="btn quiet" data-act="know">Biliyorum</button><button class="btn" data-act="dont-know">Bilmiyorum, ekle</button></div>
+      ${w ? `<div class="card"><div class="word">${esc(w.en)}</div><p>${esc(w.ex)}</p><button data-act="say" data-text="${esc(w.en)}">${icon("ses")}Dinle</button></div>
+        <div class="pair"><button class="btn quiet" data-act="know">${icon("tamam")}Biliyorum</button><button class="btn" data-act="dont-know">${icon("calis")}Bilmiyorum</button></div>
         <p class="soft small">Bu seviyede ${left} kelime kaldı.</p>`
       : '<p>Bu seviyedeki kelimelerin hepsine baktın. Başka bir seviye seç ya da kendi kelimelerini yaz.</p>'}
-      ${lastScan ? '<button class="link" data-act="undo">Son seçimi geri al</button>' : ''}`;
+      <div id="picks">${pickRows()}</div>`;
   } else if (addMode === 'own') {
     body = `<form id="own"><label>İngilizce kelime<input id="en" name="en" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" required maxlength="80"></label>
       <label>Türkçe anlamı<input id="tr" name="tr" autocomplete="off" required maxlength="120"></label>
@@ -188,7 +232,7 @@ function frame(inner) {
   full.scrollTop = 0;
 }
 const card = (hint, word, extra = '') => `<div class="card"><p>${hint}</p>${word ? `<div class="word ${word.length > 18 ? 'long' : ''}">${esc(word)}</div>` : ''}${extra}</div>`;
-const hear = w => `<button data-act="say" data-text="${esc(w.en)}">Dinle</button>`;
+const hear = w => `<button data-act="say" data-text="${esc(w.en)}">${icon("ses")}Dinle</button>`;
 
 const MUTE = '<button type="button" class="link" data-act="mute">Şu an dinleyemiyorum</button>';
 
@@ -407,7 +451,7 @@ async function importData(file) {
   let s = null; try { s = E.restore(JSON.parse(await file.text())); } catch (e) {}
   if (!s) return toast('Bu dosya bir Befu yedeği değil');
   dlg.innerHTML = `<h2>Yedek yüklensin mi?</h2><p>Yedekte ${s.words.length} kelime var. Bu cihazdaki ${state.words.length} kelimenin ve ilerlemenin yerine geçecek.</p><button class="btn" id="do-import">Yükle</button><button class="btn quiet" data-act="dlg-close">Vazgeç</button>`;
-  $('#do-import').onclick = () => { state = s; lastScan = null; save(); dlg.close(); render(); toast('Yedek yüklendi'); };
+  $('#do-import').onclick = () => { state = s; save(); dlg.close(); render(); toast('Yedek yüklendi'); };
   dlg.showModal();
 }
 
@@ -652,7 +696,7 @@ const friendActs = {
   'list-take': b => {
     const l = inbox.find(x => x.id === b.dataset.id); if (!l || b.disabled) return;
     let n = 0; for (const w of l.words) if (E.add(state, w, new Date()).word) n++;
-    lastScan = null; save(); friendAct(b, 'drop_list', { share: l.id }, `${n} kelime eklendi`);
+    save(); friendAct(b, 'drop_list', { share: l.id }, `${n} kelime eklendi`);
   },
   'list-drop': b => { if (sure(b, 'Silmek için tekrar dokun')) friendAct(b, 'drop_list', { share: b.dataset.id }, 'Liste silindi'); }
 };
@@ -893,13 +937,13 @@ async function entered() {
   if (guest) Sync.join(state, guest);
   snap = Sync.track(box, snap, state, Date.now()); write();
   if (guest && localStorage.getItem(store())) localStorage.removeItem(GUEST);
-  lastScan = null;
+ 
   if (document.activeElement) document.activeElement.blur();
 }
 async function makeProfile(username) {
   await Api.createProfile({ username: username.toLowerCase(), display_name: username });
 }
-function left() { keepMe(null); circle = null; inbox = []; circleErr = ''; profTab = 'me'; unread = {}; drafts.clear(); if (chat) closeChat(true); for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; lastScan = null; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
+function left() { keepMe(null); circle = null; inbox = []; circleErr = ''; profTab = 'me'; unread = {}; drafts.clear(); if (chat) closeChat(true); for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
 
 const accountForms = {
   async 'sign-up'(d) {
@@ -920,7 +964,7 @@ const accountForms = {
     if (me.avatar_path) await Api.dropAvatar(me.avatar_path);
     await Api.deleteMe();
     const key = store(), copy = JSON.stringify(state);
-    Api.forget(); localStorage.setItem(GUEST, copy); localStorage.removeItem(key); left(); toast('Hesabın silindi');
+    Api.forget(); localStorage.setItem(GUEST, copy); localStorage.removeItem(key); localStorage.removeItem(key + '.secim'); left(); toast('Hesabın silindi');
   }
 };
 const accountActs = {
@@ -957,7 +1001,7 @@ const accountActs = {
     }
     await accountActs['sign-out-now']();
   },
-  'sign-out-now': async () => { await unsubscribe().catch(() => {}); localStorage.removeItem(store()); await Api.signOut(); left(); }
+  'sign-out-now': async () => { await unsubscribe().catch(() => {}); localStorage.removeItem(store()); localStorage.removeItem(picksKey()); await Api.signOut(); left(); }
 };
 
 async function setPhoto(file) {
@@ -990,13 +1034,10 @@ const acts = {
   level: b => { setLevel(b.dataset.level); render(); },
   'list-mode': b => { listMode = b.dataset.mode; render(); },
   say: b => say(b.dataset.text),
-  know: () => { const w = scanNext(); if (!w) return; state.known.push(w.en); lastScan = { known: w.en }; save(); render(); },
-  'dont-know': () => { const w = scanNext(); if (!w) return; const r = E.add(state, w, new Date()); lastScan = { id: r.word.id }; save(); render(); toast(`${w.en}: ${w.tr}`); },
-  undo: () => {
-    if (lastScan.known) state.known = state.known.filter(k => k !== lastScan.known);
-    else state.words = state.words.filter(w => w.id !== lastScan.id);
-    lastScan = null; save(); render();
-  },
+  know: () => { const w = scanNext(); if (!w) return; state.known.push(w.en); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}`, true); },
+  'dont-know': () => { const w = scanNext(); if (!w) return; E.add(state, w, new Date()); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}`, true); },
+  'pick-set': setPick,
+  'picks-all': () => { allPicks = true; $('#picks').innerHTML = pickRows(); },
   start: () => begin(E.session(state, today(), Math.random)),
   'start-missed': () => begin(E.shuffle(missed(), Math.random).map(w => ({ id: w.id }))),
   'exam-open': openExam, placement: startPlacement, match: startMatch, 'match-tap': matchTap,
@@ -1005,7 +1046,7 @@ const acts = {
   'place-words': () => { tab = 'add'; addMode = 'scan'; close(); scrollTo(0, 0); },
   'add-missed': b => {
     let n = 0; for (const w of quiz.missed) if (E.add(state, w, new Date()).word) n++;
-    lastScan = null; save(); b.remove(); toast(`${n} kelime listene eklendi`);
+    save(); b.remove(); toast(`${n} kelime listene eklendi`);
   },
   tile: b => { const q = quiz.q, i = +b.dataset.i; if (q.done || q.put.includes(i)) return; q.put.push(i); paintTiles(); },
   'tile-back': () => { quiz.q.put.pop(); paintTiles(); },
@@ -1019,7 +1060,7 @@ const acts = {
   'dlg-close': () => dlg.close(),
   delete: b => {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Emin misin? Silmek için tekrar dokun'; return; }
-    state.words = state.words.filter(w => w.id !== b.dataset.id); lastScan = null;
+    state.words = state.words.filter(w => w.id !== b.dataset.id);
     E.fill(state); save(); dlg.close(); render(); toast('Kelime silindi');
   },
   export: exportData,
