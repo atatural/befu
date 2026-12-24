@@ -13,7 +13,7 @@ var Engine = (function () {
   }
 
   function empty() {
-    return { version: 1, words: [], notes: [], known: [], history: {} };
+    return { version: 1, words: [], notes: [], known: [], history: {}, exams: [] };
   }
 
   function norm(s) {
@@ -176,14 +176,7 @@ var Engine = (function () {
     return out;
   }
 
-  // Seviye testi: her seviyeden 5 soru; 4'ü bilinirse bir üst seviyeye geçilir.
-  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'], LEVEL_ASK = 5, LEVEL_PASS = 4;
-  // right: o ana kadar her seviyede bilinen soru sayısı. { ask } ya da { level, top } döner.
-  function placement(right) {
-    const i = right.findIndex(n => n < LEVEL_PASS);
-    if (i >= 0) return { level: LEVELS[i], top: false };
-    return right.length < LEVELS.length ? { ask: LEVELS[right.length] } : { level: 'C1', top: true };
-  }
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
   function splitTr(tr) { return String(tr).split(/[,;\/]/).map(norm).filter(Boolean); }
   function sameMeaning(a, b) {
@@ -270,11 +263,14 @@ var Engine = (function () {
     for (const [d, h] of Object.entries(raw.history || {})) {
       if (/^\d+$/.test(d) && h) state.history[d] = { right: num(h.right), wrong: num(h.wrong), learned: num(h.learned) };
     }
+    for (const r of Array.isArray(raw.exams) ? raw.exams : []) {
+      const e = Exam.clean(r); if (e && !state.exams.some(x => x.id === e.id)) state.exams.push(e);
+    }
     fill(state);
     return state;
   }
 
   return { GOAL, DROP, PER_DAY, ACTIVE_MAX, REVIEWS, dayOf, empty, norm, normEn, find, add, fill, isDue, answer,
     shuffle, session, cloze, kind, options, sameMeaning, distance, check, dayStreak, restore,
-    usable, letters, sentence, scramble, exam, hardest, pairs, placement, bare, LEVELS, LEVEL_ASK, cleanWord, cleanNote };
+    usable, letters, sentence, scramble, exam, hardest, pairs, bare, LEVELS, cleanWord, cleanNote };
 })();

@@ -139,3 +139,12 @@ dialog h2{margin-top:0}
 .match [aria-pressed=true]{background:var(--sun);color:var(--on-sun)}.match button.ok{opacity:.55}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:359px){#tabs{gap:2px;padding-left:10px;padding-right:10px}#tabs button{flex:auto;font-size:12px}.pair .btn{font-size:16px}}
+.plainlist{padding-left:20px;margin:14px 0}.plainlist li{margin:8px 0}
+.part{margin:14px 0 0}.passage{background:var(--field);border-radius:18px;padding:16px 18px;margin:12px 0 0}
+.card.short{min-height:110px}.card button:disabled{opacity:.45;cursor:default}
+.skills{list-style:none;margin:14px 0;padding:0;display:grid;gap:14px}.skills li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:18px}
+.skills div{grid-column:1/-1;position:relative;height:14px;border-radius:5px;background:var(--field)}.skills i{display:block;height:100%;border-radius:5px;background:var(--sun2)}
+.skills em{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:center;font-weight:600}th:first-child{text-align:left}thead th{color:var(--soft);font-size:14px}tbody tr:last-child{font-weight:800}
+.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+details{margin:14px 0}summary{font-weight:700;min-height:44px;padding:10px 0;cursor:pointer}
