@@ -112,21 +112,77 @@ var Engine = (function () {
     return out;
   }
 
+  const bare = w => w.en.trim().replace(/^to /i, '');
   function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   // Örnek cümlede kelimenin yerini boşlukla değiştirir; bulamazsa null.
   function cloze(w) {
     if (!w.ex) return null;
-    const base = w.en.trim().replace(/^to /i, '');
+    const base = bare(w);
     const re = new RegExp('(^|[^A-Za-z])' + escRe(base) + '(?=$|[^A-Za-z])', 'gi');
     const out = w.ex.replace(re, '$1_____');
     return out === w.ex ? null : out;
   }
 
   function kind(w, canHear) {
-    if (w.status === 'learned' || w.streak >= 5) return 'write';
-    if (w.streak >= 3) return canHear ? 'listen' : 'en-tr';
-    if (w.streak === 2) return cloze(w) ? 'cloze' : 'en-tr';
-    return w.streak === 1 ? 'tr-en' : 'en-tr';
+    if (w.status === 'learned') return 'write';
+    return usable(w, ['en-tr', 'tr-en', 'cloze', 'listen', 'spell', 'dictate', 'write'][Math.min(6, w.streak)], canHear);
+  }
+
+  // İstenen tür bu kelimeye uymuyorsa (ses yok, örnek cümle yok) en yakın türe geçer.
+  function usable(w, type, canHear) {
+    if (type === 'listen' && !canHear) return 'en-tr';
+    if (type === 'dictate' && !canHear) return 'write';
+    if (type === 'cloze' && !cloze(w)) return 'en-tr';
+    if (type === 'spell' && !letters(w)) return 'tr-en';
+    if (type === 'build' && !sentence(w)) return cloze(w) ? 'cloze' : 'en-tr';
+    return type;
+  }
+
+  // Harflerden kurma: kelimenin harfleri; uygun değilse null.
+  function letters(w) {
+    const en = bare(w).toLowerCase(), l = en.replace(/ /g, '').split('');
+    return /^[a-z]+( [a-z]+){0,3}$/.test(en) && l.length >= 3 && l.length <= 14 && new Set(l).size > 1 ? l : null;
+  }
+  // Cümle kurma: örnek cümlenin kelimeleri, sondaki noktalama olmadan.
+  function sentence(w) {
+    const t = String(w.ex || '').trim().replace(/[.!?]+$/, '').split(/\s+/);
+    return t.length >= 4 && t.length <= 10 && new Set(t).size > 1 ? t : null;
+  }
+  // Doğru sırayla aynı çıkmayana kadar karıştırır.
+  function scramble(list, rnd) {
+    const right = list.join(' ');
+    for (let i = 0; i < 30; i++) { const s = shuffle(list, rnd); if (s.join(' ') !== right) return s; }
+    return list.slice(1).concat(list[0]);
+  }
+
+  const MIX = ['en-tr', 'tr-en', 'cloze', 'listen', 'spell', 'dictate', 'write', 'build'];
+  // Kişinin kurduğu test. Adımları değiştirmez.
+  function exam(words, type, n, canHear, rnd) {
+    return shuffle(words, rnd).slice(0, n).map(w => {
+      const fit = MIX.filter(t => usable(w, t, canHear) === t);
+      return { word: w, kind: type === 'mix' ? fit[Math.floor(rnd() * fit.length)] : usable(w, type, canHear) };
+    });
+  }
+  const hardest = (state, n) => state.words.filter(w => w.wrong > 0)
+    .sort((a, b) => b.wrong / (b.right + b.wrong) - a.wrong / (a.right + a.wrong) || b.wrong - a.wrong).slice(0, n);
+
+  // Eşleştirme: anlamları birbirine karışmayan n kelime.
+  function pairs(first, rest, n, rnd) {
+    const out = [];
+    for (const w of shuffle(first, rnd).concat(shuffle(rest, rnd))) {
+      if (out.length === n) break;
+      if (!out.some(o => normEn(o.en) === normEn(w.en) || sameMeaning(o, w))) out.push(w);
+    }
+    return out;
+  }
+
+  // Seviye testi: her seviyeden 5 soru; 4'ü bilinirse bir üst seviyeye geçilir.
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'], LEVEL_ASK = 5, LEVEL_PASS = 4;
+  // right: o ana kadar her seviyede bilinen soru sayısı. { ask } ya da { level, top } döner.
+  function placement(right) {
+    const i = right.findIndex(n => n < LEVEL_PASS);
+    if (i >= 0) return { level: LEVELS[i], top: false };
+    return right.length < LEVELS.length ? { ask: LEVELS[right.length] } : { level: 'C1', top: true };
   }
 
   function splitTr(tr) { return String(tr).split(/[,;\/]/).map(norm).filter(Boolean); }
@@ -219,5 +275,6 @@ var Engine = (function () {
   }
 
   return { GOAL, DROP, PER_DAY, ACTIVE_MAX, REVIEWS, dayOf, empty, norm, normEn, find, add, fill, isDue, answer,
-    shuffle, session, cloze, kind, options, sameMeaning, distance, check, dayStreak, restore, cleanWord, cleanNote };
+    shuffle, session, cloze, kind, options, sameMeaning, distance, check, dayStreak, restore,
+    usable, letters, sentence, scramble, exam, hardest, pairs, placement, bare, LEVELS, LEVEL_ASK, cleanWord, cleanNote };
 })();

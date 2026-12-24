@@ -10,9 +10,11 @@ const byId = id => state.words.find(w => w.id === id);
 // Hesap açıkken veri o hesaba ait ayrı bir kutuda durur.
 const store = () => Api.user() ? 'yedi.u.' + Api.user().id : GUEST;
 let box = Sync.blank(), snap = {}, me = readMe(), syncState = '', syncing = null, syncTimer = 0, authMode = 'in', noteQuery = '', openNote = null;
-let state = load(), tab = 'home', addMode = 'scan', scanLevel = 'B1', listMode = 'active', query = '';
+let state = load(), tab = 'home', addMode = 'scan', scanLevel = keep('befu.seviye') || 'B1', listMode = 'active', query = '';
 let quiz = null, lastScan = null, toastTimer = 0;
 
+function keep(key, value) { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) {} return null; }
+function setLevel(l) { scanLevel = l; keep('befu.seviye', l); }
 function load() {
   let raw = null;
   box = Sync.blank(); snap = {};
@@ -83,11 +85,13 @@ function home() {
       : 'Kelimeler akılda kalsın diye adımlar günlere yayılıyor. Yarın devam.'}</p>
     <div class="stairs">${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div></header>
   <div class="body">${none
-    ? `<button class="btn" data-act="go-add" data-mode="scan">Hazır listeden seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button>`
+    ? `<button class="btn" data-act="go-add" data-mode="scan">Hazır listeden seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button><button class="btn quiet" data-act="placement">Seviyemi bilmiyorum, önce ölç</button>`
     : `${due ? '<button class="btn" data-act="start">Teste başla</button>' : '<button class="btn" data-act="go-add" data-mode="scan">Yeni kelime ekle</button>'}
        ${miss ? `<button class="btn quiet" data-act="start-missed">Bugünkü yanlışlarım (${miss})</button>` : ''}
-       ${!due ? '<button class="btn quiet" data-act="start-free">Serbest tekrar</button>' : ''}
-       <p class="soft small">${count('active')} kelime çalışılıyor${count('queue') ? `, ${count('queue')} kelime sırada bekliyor` : ''}.</p>`}
+       <p class="soft small">${count('active')} kelime çalışılıyor${count('queue') ? `, ${count('queue')} kelime sırada bekliyor` : ''}.</p>
+       <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ['placement', 'Seviye testi', 'A1 ile C1 arasında yerini gör']]
+         .map(([a, t, d]) => `<li><button data-act="${a}"><span><strong>${t}</strong>${d}</span></button></li>`).join('')}</ul>
+       <p class="soft small">Bunlar alıştırma içindir, kelimelerin adımını değiştirmez.</p>`}
   </div>`;
 }
 
@@ -99,7 +103,7 @@ function add() {
   if (addMode === 'scan') {
     const w = scanNext(), all = WORDS.filter(x => x.level === scanLevel);
     const left = all.filter(x => !state.known.includes(x.en) && !E.find(state, x.en)).length;
-    body = `<div class="seg" aria-label="Seviye">${['A2', 'B1', 'B2', 'C1'].map(l => `<button data-act="level" data-level="${l}" aria-pressed="${l === scanLevel}">${l}</button>`).join('')}</div>
+    body = `<div class="seg" aria-label="Seviye">${E.LEVELS.map(l => `<button data-act="level" data-level="${l}" aria-pressed="${l === scanLevel}">${l}</button>`).join('')}</div>
       ${w ? `<div class="card"><div class="word">${esc(w.en)}</div><p>${esc(w.ex)}</p><button data-act="say" data-text="${esc(w.en)}">Dinle</button></div>
         <div class="pair"><button class="btn quiet" data-act="know">Biliyorum</button><button class="btn" data-act="dont-know">Bilmiyorum, ekle</button></div>
         <p class="soft small">Bu seviyede ${left} kelime kaldı.</p>`
@@ -150,9 +154,9 @@ function statsBody() {
 }
 
 /* Test */
-function begin(items) {
+function begin(items, more) {
   if (!items.length) return;
-  quiz = { items, at: 0, right: 0, wrong: 0, learned: [], q: null };
+  quiz = { items, at: 0, right: 0, wrong: 0, learned: [], missed: [], q: null, ...more };
   full.hidden = false; document.body.style.overflow = 'hidden';
   show();
 }
@@ -169,23 +173,135 @@ function frame(inner) {
 const card = (hint, word, extra = '') => `<div class="card"><p>${hint}</p>${word ? `<div class="word ${word.length > 18 ? 'long' : ''}">${esc(word)}</div>` : ''}${extra}</div>`;
 const hear = w => `<button data-act="say" data-text="${esc(w.en)}">Dinle</button>`;
 
+const MUTE = '<button type="button" class="link" data-act="mute">Şu an dinleyemiyorum</button>';
+
+/* Harflerden ya da kelimelerden kurma */
+function showTiles(q) {
+  const spell = q.type === 'spell';
+  q.goal = spell ? E.letters(q.w) : E.sentence(q.w); q.tiles = E.scramble(q.goal, Math.random); q.put = [];
+  frame(`${spell ? card('Harflerden İngilizcesini kur', q.w.tr) : card('Cümleyi sırala', '', `<p><strong>${esc(q.w.en)}</strong>: ${esc(q.w.tr)}</p>`)}
+    <div id="built" class="${spell ? 'spell' : ''}" role="status"></div><div id="tiles" class="${spell ? 'spell' : ''}">${q.tiles.map((t, i) => `<button data-act="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>
+    <p id="hint" role="status" hidden></p>
+    <div id="act"><div class="pair"><button class="btn quiet" data-act="tile-back">Geri al</button><button class="btn" data-act="tiles-check">Kontrol et</button></div><button class="btn quiet" data-act="give-up" style="margin-top:10px">Bilmiyorum</button></div><div id="out"></div>`);
+  paintTiles();
+}
+function paintTiles() {
+  const q = quiz.q, got = q.put.map(i => q.tiles[i]);
+  if (q.type === 'spell') {
+    let k = 0;
+    $('#built').innerHTML = E.bare(q.w).split(' ').map(p => `<span>${p.split('').map(() => `<i>${esc(got[k++] || '')}</i>`).join('')}</span>`).join('');
+    $('#built').setAttribute('aria-label', got.join('') || 'Henüz harf yok');
+  } else $('#built').textContent = got.join(' ') || 'Kelimelere sırayla dokun';
+  full.querySelectorAll('#tiles button').forEach((b, i) => { b.disabled = q.done || q.put.includes(i); });
+  const c = full.querySelector('[data-act=tiles-check]'); if (c) { c.disabled = got.length < q.tiles.length; full.querySelector('[data-act=tile-back]').disabled = !got.length; }
+}
+function checkTiles() {
+  const q = quiz.q, got = q.put.map(i => q.tiles[i]); if (q.done || got.length < q.goal.length) return;
+  const ok = got.join(' ') === q.goal.join(' ');
+  if (!ok && q.type === 'build' && !q.tried) {
+    q.tried = true; const n = got.findIndex((t, i) => t !== q.goal[i]);
+    q.put = q.put.slice(0, n); $('#hint').hidden = false;
+    $('#hint').textContent = n ? `İlk ${n} kelime yerinde. Gerisini bir kez daha dene.` : 'Baştan sıralaman gerekiyor. Bir kez daha dene.';
+    return paintTiles();
+  }
+  endTiles(ok);
+}
+function endTiles(ok) { $('#act').remove(); $('#hint').hidden = true; settle(ok); paintTiles(); }
+
+/* Kendi testini kur */
+const KINDS = [['mix', 'Karışık'], ['en-tr', 'Anlamını seç'], ['tr-en', 'İngilizcesini seç'], ['cloze', 'Boşluk doldur'], ['listen', 'Dinle, anlamını seç'], ['spell', 'Harflerden kur'], ['build', 'Cümleyi sırala'], ['write', 'İngilizcesini yaz'], ['dictate', 'Duyduğunu yaz']];
+const sources = () => [['all', 'Bütün kelimelerim', state.words], ['active', 'Çalıştıklarım', state.words.filter(w => w.status === 'active')], ['learned', 'Öğrendiklerim', state.words.filter(w => w.status === 'learned')],
+  ['hard', 'En çok zorlandıklarım', E.hardest(state, 20)], ...E.LEVELS.map(l => [l, `Hazır liste ${l}`, WORDS.filter(w => w.level === l).map(w => E.find(state, w.en) || w)])].filter(x => x[2].length);
+let examSet = { source: 'all', kind: 'mix', n: '10' };
+function openExam() {
+  const pick = (name, list) => `<select name="${name}">${list.map(([k, t]) => `<option value="${k}" ${examSet[name] === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  dlg.innerHTML = `<h2>Kendi testini kur</h2><form id="exam"><label>Hangi kelimeler${pick('source', sources().map(([k, t, l]) => [k, `${t} (${l.length})`]))}</label>
+    <label>Soru türü${pick('kind', voice ? KINDS : KINDS.filter(k => k[0] !== 'listen' && k[0] !== 'dictate'))}</label><label>En fazla kaç soru${pick('n', [['10', '10'], ['20', '20'], ['30', '30']])}</label>
+    <div><button class="btn">Başla</button><button type="button" class="btn quiet" data-act="dlg-close">Vazgeç</button></div></form>`;
+  dlg.showModal();
+}
+function startExam(d) {
+  examSet = d; const src = sources().find(x => x[0] === d.source);
+  dlg.close(); begin(E.exam(src[2], d.kind, +d.n, !!voice, Math.random), { mode: 'exam' });
+}
+// Yanlış çıkanlar: listede olmayanlar tek dokunuşla eklenir.
+const missedBlock = () => {
+  const extra = quiz.missed.filter(w => !E.find(state, w.en)).length;
+  return `${quiz.missed.length ? `<h2>Bilemediklerin</h2><ul class="rows plain">${quiz.missed.map(w => `<li><strong>${esc(w.en)}</strong>${esc(w.tr)}</li>`).join('')}</ul>` : ''}
+    ${extra ? `<button class="btn" data-act="add-missed">${extra} kelimeyi listeme ekle</button>` : ''}`;
+};
+function finishExam() {
+  frame(`${card('Test bitti', `${quiz.right} / ${quiz.right + quiz.wrong} doğru`, quiz.missed.length ? '' : '<p>Hepsini bildin.</p>')}${missedBlock()}
+    <div class="end">${quiz.missed.length ? '<button class="btn quiet" data-act="exam-again">Yanlışlarımı yeniden çöz</button>' : ''}<button class="btn ${quiz.missed.length ? 'quiet' : ''}" data-act="close">Bitir</button></div>`);
+}
+
+/* Seviye testi */
+const placeItems = level => E.exam(WORDS.filter(w => w.level === level), 'en-tr', E.LEVEL_ASK, false, Math.random);
+function startPlacement() { begin(placeItems(E.LEVELS[0]), { mode: 'place', byLevel: [0] }); }
+function placeAnswer(ok) {
+  const q = quiz.q; if (q.done) return; q.done = true;
+  if (ok) { quiz.right++; quiz.byLevel[quiz.byLevel.length - 1]++; } else { quiz.wrong++; quiz.missed.push(q.w); }
+  quiz.at++; show();
+}
+function placeNext() {
+  const r = E.placement(quiz.byLevel);
+  if (r.ask) { quiz.byLevel.push(0); quiz.items.push(...placeItems(r.ask)); return show(); }
+  setLevel(r.level);
+  frame(`${card('Kelime seviyen', r.level, `<p>${r.top ? 'Listedeki en üst seviyeyi de geçtin.' : 'Bu seviyenin kelimeleri sana uygun.'}</p>`)}
+    <p class="soft small">Kısa bir testin tahmini: yalnızca kelime bilgisine bakar, resmî bir sınav sonucu değildir.</p>${missedBlock()}
+    <div class="end"><button class="btn quiet" data-act="place-words">${r.level} kelimelerine bak</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
+}
+
+/* Eşleştirme */
+const PAIRS = 6, bestTime = () => +keep('befu.eslesme') || 0;
+function startMatch() {
+  const mine = state.words.filter(w => w.status !== 'queue'), ws = E.pairs(mine, WORDS.filter(w => w.level === scanLevel), PAIRS, Math.random);
+  quiz = { mode: 'match', items: ws, at: 0, slips: 0, sel: null, from: Date.now(), missed: [] };
+  full.hidden = false; document.body.style.overflow = 'hidden';
+  const col = side => `<div>${E.shuffle(ws.map((w, i) => [w[side], i]), Math.random).map(([t, i]) => `<button data-act="match-tap" data-side="${side}" data-i="${i}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>`;
+  frame(`<h1 class="ask">Kelimeyi anlamıyla eşle</h1><div class="opts match">${col('en')}${col('tr')}</div><p id="hint" role="status"></p>`);
+}
+function matchTap(b) {
+  const a = quiz.sel, set = (el, on) => el.setAttribute('aria-pressed', on);
+  if (!a || a.dataset.side === b.dataset.side) { if (a) set(a, false); quiz.sel = a === b ? null : b; if (quiz.sel) set(b, true); if (b.dataset.side === 'en' && quiz.sel) say(b.textContent); return; }
+  set(a, false); quiz.sel = null;
+  const w = quiz.items[b.dataset.side === 'en' ? b.dataset.i : a.dataset.i];
+  if (a.dataset.i !== b.dataset.i) {
+    quiz.slips++; if (!quiz.missed.includes(w)) quiz.missed.push(w);
+    for (const x of [a, b]) { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 600); }
+    $('#hint').textContent = 'Bu ikisi eşleşmiyor.'; return;
+  }
+  for (const x of [a, b]) { x.classList.remove('bad'); x.classList.add('ok'); x.disabled = true; }
+  $('#hint').textContent = `${w.en}: ${w.tr}`; quiz.at++;
+  full.querySelector('.bar i').style.width = 100 * quiz.at / quiz.items.length + '%';
+  if (quiz.at === quiz.items.length) { const q = quiz, secs = Math.max(1, Math.round((Date.now() - q.from) / 1000)); setTimeout(() => { if (quiz === q) finishMatch(secs); }, 700); }
+}
+function finishMatch(secs) {
+  const old = bestTime(), best = !quiz.slips && (!old || secs < old); if (best) keep('befu.eslesme', secs);
+  frame(`${card('Hepsi eşleşti', `${secs} saniye`, `<p>${quiz.slips ? `${quiz.slips} yanlış deneme` : 'Hiç yanlış yapmadın'}${best ? ', yeni en iyi süren' : ''}</p>`)}${missedBlock()}
+    <div class="end"><button class="btn" data-act="match">Yeniden oyna</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
+}
+
 function show() {
+  const wordOf = i => i.word || byId(i.id);
   let item = quiz.items[quiz.at];
-  while (item && !byId(item.id)) item = quiz.items[++quiz.at];
-  if (!item) return finish();
-  const w = byId(item.id);
+  while (item && !wordOf(item)) item = quiz.items[++quiz.at];
+  if (!item) return quiz.mode === 'place' ? placeNext() : finish();
+  const w = wordOf(item);
   if (item.intro) {
     frame(`${card('Yeni kelime', w.en, `<p>${esc(w.tr)}</p>${hear(w)}`)}${w.ex ? `<p>${esc(w.ex)}</p>` : ''}<div class="end"><button class="btn" data-act="next">Anladım</button></div>`);
     return say(w.en);
   }
-  const type = item.mute ? 'en-tr' : E.kind(w, !!voice);
+  const canHear = !!voice && !item.mute, type = item.kind ? E.usable(w, item.kind, canHear) : E.kind(w, canHear);
   const q = quiz.q = { w, item, type, done: false, tried: false, answer: type === 'en-tr' || type === 'listen' ? w.tr : w.en };
-  if (type === 'write') {
+  if (type === 'spell' || type === 'build') return showTiles(q);
+  if (type === 'write' || type === 'dictate') {
     const gap = E.cloze(w);
-    frame(`${card('İngilizcesini yaz', w.tr, gap ? `<p>${esc(gap)}</p>` : `<p>${esc(w.en[0])} ile başlıyor</p>`)}
+    frame(`${type === 'dictate' ? card('Duyduğunu yaz', '', hear(w)) : card('İngilizcesini yaz', w.tr, gap ? `<p>${esc(gap)}</p>` : `<p>${esc(w.en[0])} ile başlıyor</p>`)}
       <form id="typed"><input id="answer" aria-label="Cevabın" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
       <p id="hint" role="status" hidden></p>
-      <div id="act"><button class="btn">Kontrol et</button><button type="button" class="btn quiet" data-act="give-up">Bilmiyorum</button></div></form><div id="out"></div>`);
+      <div id="act"><button class="btn">Kontrol et</button><button type="button" class="btn quiet" data-act="give-up">Bilmiyorum</button>${type === 'dictate' ? MUTE : ''}</div></form><div id="out"></div>`);
+    if (type === 'dictate') say(w.en);
     return $('#answer').focus();
   }
   const pool = WORDS.concat(state.words), field = q.answer === w.tr ? 'tr' : 'en';
@@ -193,7 +309,7 @@ function show() {
   const top = { 'en-tr': () => card('Anlamı hangisi?', w.en, voice ? hear(w) : ''), 'tr-en': () => card('İngilizcesi hangisi?', w.tr),
     cloze: () => card('Boşluğa hangisi gelir?', E.cloze(w)), listen: () => card('Dinle, anlamını bul', '', hear(w)) }[type]();
   frame(`${top}<div class="opts">${q.opts.map((o, i) => `<button data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
-    ${type === 'listen' ? '<button class="link" data-act="mute">Şu an dinleyemiyorum</button>' : ''}<div id="out"></div>`);
+    ${quiz.mode === 'place' ? '<button class="btn quiet" data-act="place-skip" style="margin-top:14px">Bilmiyorum</button>' : ''}${type === 'listen' ? MUTE : ''}<div id="out"></div>`);
   if (type === 'listen') say(w.en);
 }
 
@@ -202,13 +318,14 @@ function settle(ok) {
   q.done = true;
   const w = q.w, r = q.item.scored ? E.answer(state, w, ok, today()) : null;
   save();
-  if (r) { ok ? quiz.right++ : quiz.wrong++; if (r.learned) quiz.learned.push(w.en); }
-  if (!ok) quiz.items.push({ id: w.id });
-  const note = !r ? 'Pekiştirme sorusu, adımını değiştirmez.'
+  const own = quiz.mode === 'exam';
+  if (r || own) { ok ? quiz.right++ : quiz.wrong++; if (r && r.learned) quiz.learned.push(w.en); }
+  if (!ok) own ? quiz.missed.push(w) : quiz.items.push({ id: w.id });
+  const note = own ? '' : !r ? 'Pekiştirme sorusu, adımını değiştirmez.'
     : r.learned ? 'Yedinci adım: bu kelimeyi öğrendin!'
     : r.review ? (ok ? 'Hâlâ aklında.' : `Tekrar çalışılacaklara döndü, ${r.to}. adımdan devam.`)
     : r.from === r.to ? 'Merdivenin başında, birazdan yine sorulacak.' : `${r.from}. adımdan ${r.to}. adıma ${ok ? 'çıktı' : 'indi'}.`;
-  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}" role="status"><strong>${ok ? 'Doğru' : 'Yanlış'}: ${esc(w.en)}</strong><p>${esc(w.tr)}</p>${w.ex ? `<p class="small">${esc(w.ex)}</p>` : ''}${w.note ? `<p class="small">Notun: ${esc(w.note)}</p>` : ''}${steps(w, true)}<p class="small">${note}</p></div>
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}" role="status"><strong>${ok ? 'Doğru' : 'Yanlış'}: ${esc(w.en)}</strong><p>${esc(w.tr)}</p>${w.ex ? `<p class="small">${esc(w.ex)}</p>` : ''}${w.note ? `<p class="small">Notun: ${esc(w.note)}</p>` : ''}${own ? '' : steps(w, true) + `<p class="small">${note}</p>`}</div>
     <button class="btn" data-act="next">Devam</button>`;
   say(w.en);
   const b = $('#out .btn'); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
@@ -216,6 +333,7 @@ function settle(ok) {
 
 function finish() {
   quiz.at = quiz.items.length;
+  if (quiz.mode === 'exam') return finishExam();
   const n = quiz.right + quiz.wrong, more = state.words.some(w => E.isDue(w, today()));
   frame(`${card(n ? 'Test bitti' : 'Tekrar bitti', n ? `${quiz.right} / ${n} doğru` : 'Eline sağlık')}
     ${quiz.learned.length ? `<h2>Öğrendiklerin</h2><p>${quiz.learned.map(esc).join(', ')}</p>` : ''}
@@ -226,6 +344,7 @@ function finish() {
 function pick(i) {
   const q = quiz.q; if (q.done) return;
   const ok = q.opts[i] === q.answer;
+  if (quiz.mode === 'place') return placeAnswer(ok);
   full.querySelectorAll('.opts button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.answer) b.className = 'ok'; else if (k === i) b.className = 'bad'; });
   const m = full.querySelector('[data-act=mute]'); if (m) m.remove();
   settle(ok);
@@ -234,7 +353,8 @@ function submitTyped() {
   const q = quiz.q; if (q.done) return;
   const input = $('#answer'), hint = $('#hint');
   if (!input.value.trim()) return input.focus();
-  const res = E.check(q.w, input.value, WORDS.concat(state.words));
+  let res = E.check(q.w, input.value, WORDS.concat(state.words));
+  if (res === 'synonym' && q.type === 'dictate') res = 'wrong';
   if (res === 'synonym' || (res === 'close' && !q.tried)) {
     if (res === 'close') q.tried = true;
     hint.hidden = false;
@@ -847,7 +967,7 @@ const acts = {
   ...chatActs,
   'go-add': b => { tab = 'add'; addMode = b.dataset.mode; render(); scrollTo(0, 0); },
   'add-mode': b => { addMode = b.dataset.mode; render(); },
-  level: b => { scanLevel = b.dataset.level; render(); },
+  level: b => { setLevel(b.dataset.level); render(); },
   'list-mode': b => { listMode = b.dataset.mode; render(); },
   say: b => say(b.dataset.text),
   know: () => { const w = scanNext(); if (!w) return; state.known.push(w.en); lastScan = { known: w.en }; save(); render(); },
@@ -859,11 +979,21 @@ const acts = {
   },
   start: () => begin(E.session(state, today(), Math.random)),
   'start-missed': () => begin(E.shuffle(missed(), Math.random).map(w => ({ id: w.id }))),
-  'start-free': () => begin(E.shuffle(state.words.filter(w => w.status !== 'queue'), Math.random).slice(0, 15).map(w => ({ id: w.id }))),
+  'exam-open': openExam, placement: startPlacement, match: startMatch, 'match-tap': matchTap,
+  'exam-again': () => begin(quiz.missed.map(w => ({ word: w, kind: (quiz.items.find(i => i.word === w) || {}).kind })), { mode: 'exam' }),
+  'place-skip': () => placeAnswer(false),
+  'place-words': () => { tab = 'add'; addMode = 'scan'; close(); scrollTo(0, 0); },
+  'add-missed': b => {
+    let n = 0; for (const w of quiz.missed) if (E.add(state, w, new Date()).word) n++;
+    lastScan = null; save(); b.remove(); toast(`${n} kelime listene eklendi`);
+  },
+  tile: b => { const q = quiz.q, i = +b.dataset.i; if (q.done || q.put.includes(i)) return; q.put.push(i); paintTiles(); },
+  'tile-back': () => { quiz.q.put.pop(); paintTiles(); },
+  'tiles-check': checkTiles,
   pick: b => pick(+b.dataset.i),
   mute: () => { quiz.items[quiz.at].mute = true; show(); },
   next: () => { quiz.at++; show(); },
-  'give-up': () => { if (!quiz.q.done) endTyped(false); },
+  'give-up': () => { const q = quiz.q; if (!q.done) q.tiles ? endTiles(false) : endTyped(false); },
   close,
   edit: b => edit(byId(b.dataset.id)),
   'dlg-close': () => dlg.close(),
@@ -884,6 +1014,7 @@ document.addEventListener('submit', e => {
   if (friendForms[f.id]) return busy(f, () => friendForms[f.id](d, f));
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
+  if (f.id === 'exam') return startExam(d);
   if (f.id === 'own') {
     const base = WORDS.find(w => E.normEn(w.en) === E.normEn(d.en)) || {};
     const r = E.add(state, { ...d, pos: base.pos, level: base.level }, new Date());
