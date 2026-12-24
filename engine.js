@@ -13,7 +13,7 @@ var Engine = (function () {
   }
 
   function empty() {
-    return { version: 1, words: [], known: [], history: {} };
+    return { version: 1, words: [], notes: [], known: [], history: {} };
   }
 
   function norm(s) {
@@ -37,7 +37,7 @@ var Engine = (function () {
     if (find(state, en)) return { error: 'duplicate' };
     const word = {
       id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 8),
-      en, tr, ex: String(input.ex || '').trim(), pos: input.pos || '', level: input.level || '',
+      en, tr, ex: String(input.ex || '').trim(), note: '', pos: input.pos || '', level: input.level || '',
       status: 'queue', streak: 0, day: 0, today: 0,
       right: 0, wrong: 0, missDay: 0, stage: 0, due: 0, learnedDay: 0
     };
@@ -177,22 +177,38 @@ var Engine = (function () {
     return n;
   }
 
+  const num = v => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+  const str = v => (typeof v === 'string' ? v : '');
+  const okId = v => /^[a-z0-9]+$/.test(str(v));
+
+  // Dışarıdan gelen tek kaydı doğrular; kullanılamazsa null.
+  function cleanWord(r) {
+    if (!r || !okId(r.id) || !normEn(str(r.en)) || !str(r.tr).trim()) return null;
+    const w = { id: r.id, en: r.en, tr: r.tr, ex: str(r.ex), note: str(r.note), pos: str(r.pos), level: str(r.level),
+      status: ['queue', 'active', 'learned'].includes(r.status) ? r.status : 'queue' };
+    for (const k of ['streak', 'day', 'today', 'right', 'wrong', 'missDay', 'stage', 'due', 'learnedDay']) w[k] = num(r[k]);
+    w.streak = w.status === 'learned' ? GOAL : Math.min(GOAL - 1, w.streak);
+    return w;
+  }
+  function cleanNote(r) {
+    if (!r || !okId(r.id)) return null;
+    return { id: r.id, title: str(r.title), text: str(r.text), at: num(r.at) };
+  }
+
   // Yedekten gelen veriyi doğrular; bozuksa null döner.
   function restore(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.words)) return null;
-    const num = v => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
-    const str = v => (typeof v === 'string' ? v : '');
     const state = empty(), ids = new Set();
+    const fresh = r => {
+      const id = okId(r.id) && !ids.has(r.id) ? r.id : 'r' + ids.size + Math.random().toString(36).slice(2, 8);
+      ids.add(id); return { ...r, id };
+    };
     for (const r of raw.words) {
-      if (!r || !normEn(str(r.en)) || !str(r.tr).trim() || find(state, r.en)) continue;
-      let id = str(r.id);
-      if (!/^[a-z0-9]+$/.test(id) || ids.has(id)) id = 'r' + state.words.length + Math.random().toString(36).slice(2, 8);
-      ids.add(id);
-      const w = { id, en: r.en, tr: r.tr, ex: str(r.ex), pos: str(r.pos), level: str(r.level),
-        status: ['queue', 'active', 'learned'].includes(r.status) ? r.status : 'queue' };
-      for (const k of ['streak', 'day', 'today', 'right', 'wrong', 'missDay', 'stage', 'due', 'learnedDay']) w[k] = num(r[k]);
-      w.streak = w.status === 'learned' ? GOAL : Math.min(GOAL - 1, w.streak);
-      state.words.push(w);
+      const w = r && cleanWord(fresh(r));
+      if (w && !find(state, w.en)) state.words.push(w);
+    }
+    for (const r of Array.isArray(raw.notes) ? raw.notes : []) {
+      const n = r && cleanNote(fresh(r)); if (n) state.notes.push(n);
     }
     if (Array.isArray(raw.known)) state.known = raw.known.filter(k => typeof k === 'string');
     for (const [d, h] of Object.entries(raw.history || {})) {
@@ -203,5 +219,5 @@ var Engine = (function () {
   }
 
   return { GOAL, DROP, PER_DAY, ACTIVE_MAX, REVIEWS, dayOf, empty, norm, normEn, find, add, fill, isDue, answer,
-    shuffle, session, cloze, kind, options, sameMeaning, distance, check, dayStreak, restore };
+    shuffle, session, cloze, kind, options, sameMeaning, distance, check, dayStreak, restore, cleanWord, cleanNote };
 })();

@@ -48,7 +48,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--hot)}
 .steps{display:flex;gap:3px;flex:none}.steps i{width:7px;height:20px;border-radius:3px;background:var(--line)}
 .steps i.on{background:var(--sun2)}.steps.done i{background:var(--hot)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.nums b{display:block;font-size:44px;line-height:1;font-weight:800}
+.nums b{display:block;font-size:38px;line-height:1;font-weight:800}
 .days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:150px}
 .days div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:var(--soft)}
 .days i{display:block;background:var(--sun2);border-radius:5px 5px 0 0;min-height:3px}
@@ -74,6 +74,14 @@ input:focus,textarea:focus{outline:0;border-color:var(--hot)}
 .result strong{font-size:20px}.result p{margin:4px 0}
 .steps.big{margin-top:10px}.steps.big i{flex:1;height:12px;background:light-dark(#fff,#0005)}.steps.big i.on{background:var(--sun2)}.steps.big.done i{background:var(--hot)}
 .end{margin-top:auto;padding-top:14px}
+textarea.short{min-height:76px}
+.err{color:var(--hot);font-weight:600;font-size:15px;margin:0}.err:empty{display:none}
+.btn:disabled{opacity:.6;cursor:default}
+.who{display:flex;align-items:center;gap:16px}.who p{margin:4px 0 0}.who h1{font-size:30px;overflow-wrap:anywhere}
+.ava{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;background:#2a1238;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:800}
+.rows em{display:block;font-style:normal;color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rows small{flex:none;color:var(--soft)}
+.bar .gap{background:none}
+#n-title{border:0;font-size:26px;font-weight:800;padding:14px 0 6px}#n-text{border:0;flex:1;padding:0;resize:none;line-height:1.6}
 dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px));max-height:85dvh;overflow:auto}
 dialog::backdrop{background:#1a0b24b3}
 dialog h2{margin-top:0}

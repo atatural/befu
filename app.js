@@ -1,25 +1,39 @@
 {
-const KEY = 'yedi.v1', E = Engine;
+// Kayıt adları eski addan kaldı; değişirse cihazdaki kelimeler bulunamaz.
+const GUEST = 'yedi.v1', E = Engine;
 const $ = s => document.querySelector(s);
 const view = $('#view'), full = $('#full'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const today = () => E.dayOf(new Date());
 const byId = id => state.words.find(w => w.id === id);
 
+// Hesap açıkken veri o hesaba ait ayrı bir kutuda durur.
+const store = () => Api.user() ? 'yedi.u.' + Api.user().id : GUEST;
+let box = Sync.blank(), snap = {}, me = readMe(), syncState = '', syncing = null, syncTimer = 0, authMode = 'in', noteQuery = '', openNote = null;
 let state = load(), tab = 'home', addMode = 'scan', scanLevel = 'B1', listMode = 'active', query = '';
 let quiz = null, lastScan = null, toastTimer = 0;
 
 function load() {
   let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { return E.empty(); }
+  box = Sync.blank(); snap = {};
+  try { raw = localStorage.getItem(store()); } catch (e) { return E.empty(); }
   if (!raw) return E.empty();
-  try { const s = E.restore(JSON.parse(raw)); if (s) return s; } catch (e) {}
+  try {
+    const d = JSON.parse(raw), s = E.restore(d);
+    if (s) { box = Sync.clean(d.sync); snap = Sync.snapshot(s); return s; }
+  } catch (e) {}
   // Okunamayan veri silinmez, kenara alınır.
-  try { localStorage.setItem(KEY + '.bozuk', raw); } catch (e) {}
+  try { localStorage.setItem(store() + '.bozuk', raw); } catch (e) {}
   return E.empty();
 }
+function readMe() { try { return JSON.parse(localStorage.getItem('yedi.profil')) || null; } catch (e) { return null; } }
+function keepMe(p) { me = p; try { p ? localStorage.setItem('yedi.profil', JSON.stringify(p)) : localStorage.removeItem('yedi.profil'); } catch (e) {} }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  if (Api.user()) { snap = Sync.track(box, snap, state, Date.now()); syncSoon(); }
+  write();
+}
+function write() {
+  try { localStorage.setItem(store(), JSON.stringify(Api.user() ? { ...state, sync: box } : state)); }
   catch (e) { toast('Kaydedilemedi: tarayıcı depolamaya izin vermiyor'); }
 }
 function toast(text) {
@@ -53,7 +67,7 @@ const missed = () => state.words.filter(w => w.missDay === today());
 /* Ekranlar */
 function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
-  view.innerHTML = { home, add, list, stats }[tab]();
+  view.innerHTML = { home, add, list, notes, profile }[tab]();
 }
 
 function home() {
@@ -119,19 +133,19 @@ function list() {
     <div id="rows">${rows()}</div></div>`;
 }
 
-function stats() {
+function statsBody() {
   const t = today(), days = Array.from({ length: 14 }, (_, i) => t - 13 + i);
   const n = d => { const h = state.history[d]; return h ? h.right + h.wrong : 0; }, max = Math.max(1, ...days.map(n));
   const total = Object.values(state.history).reduce((a, h) => [a[0] + h.right, a[1] + h.right + h.wrong], [0, 0]);
   const hard = state.words.filter(w => w.wrong > 0 && w.status !== 'learned').sort((a, b) => b.wrong - a.wrong).slice(0, 5);
-  return `<header class="top"><h1>İlerleme</h1><div class="nums" style="margin-top:20px">
-      <div><b>${count('learned')}</b>öğrenilen</div><div><b>${E.dayStreak(state, t)}</b>gün üst üste</div><div><b>${total[1] ? '%' + Math.round(100 * total[0] / total[1]) : '–'}</b>doğru cevap</div></div></header>
-    <div class="body"><h2 style="margin-top:4px">Son 14 günde cevapladığın sorular</h2>
+  return { nums: `<div class="nums">
+      <div><b>${count('learned')}</b>öğrenilen</div><div><b>${E.dayStreak(state, t)}</b>gün üst üste</div><div><b>${total[1] ? '%' + Math.round(100 * total[0] / total[1]) : '–'}</b>doğru cevap</div></div>`,
+    body: `<h2>Son 14 günde cevapladığın sorular</h2>
     <div class="days">${days.map(d => `<div>${n(d) || ''}<i style="height:${n(d) / max * 70}%"></i>${new Date(d * 864e5).getUTCDate()}</div>`).join('')}</div>
     ${hard.length ? `<h2>En çok zorlayanlar</h2><ul class="rows">${hard.map(w => `<li><button data-act="edit" data-id="${w.id}"><span><strong>${esc(w.en)}</strong>${esc(w.tr)}</span><small>${w.wrong} yanlış</small></button></li>`).join('')}</ul>` : ''}
-    <h2>Yedek</h2><p class="soft small">Kelimelerin yalnızca bu cihazda durur. Arada bir yedek almak iyi olur.</p>
+    <h2>Yedek</h2><p class="soft small">${Api.user() ? 'Kelimelerin hesabında duruyor. İstersen ayrıca dosya olarak da saklayabilirsin.' : 'Kelimelerin yalnızca bu cihazda durur. Arada bir yedek almak iyi olur.'}</p>
     <div class="pair"><button class="btn quiet" data-act="export">Yedek al</button><button class="btn quiet" data-act="import">Yedekten yükle</button></div>
-    <input id="file" type="file" accept=".json,application/json" hidden></div>`;
+    <input id="file" type="file" accept=".json,application/json" hidden>` };
 }
 
 /* Test */
@@ -144,7 +158,7 @@ function begin(items) {
 function close() {
   if (synth) synth.cancel();
   quiz = null; full.hidden = true; full.innerHTML = ''; document.body.style.overflow = '';
-  render();
+  render(); syncNow();
 }
 function frame(inner) {
   const p = Math.round(100 * quiz.at / quiz.items.length);
@@ -193,7 +207,7 @@ function settle(ok) {
     : r.learned ? 'Yedinci adım: bu kelimeyi öğrendin!'
     : r.review ? (ok ? 'Hâlâ aklında.' : `Tekrar çalışılacaklara döndü, ${r.to}. adımdan devam.`)
     : r.from === r.to ? 'Merdivenin başında, birazdan yine sorulacak.' : `${r.from}. adımdan ${r.to}. adıma ${ok ? 'çıktı' : 'indi'}.`;
-  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}" role="status"><strong>${ok ? 'Doğru' : 'Yanlış'}: ${esc(w.en)}</strong><p>${esc(w.tr)}</p>${w.ex ? `<p class="small">${esc(w.ex)}</p>` : ''}${steps(w, true)}<p class="small">${note}</p></div>
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}" role="status"><strong>${ok ? 'Doğru' : 'Yanlış'}: ${esc(w.en)}</strong><p>${esc(w.tr)}</p>${w.ex ? `<p class="small">${esc(w.ex)}</p>` : ''}${w.note ? `<p class="small">Notun: ${esc(w.note)}</p>` : ''}${steps(w, true)}<p class="small">${note}</p></div>
     <button class="btn" data-act="next">Devam</button>`;
   say(w.en);
   const b = $('#out .btn'); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
@@ -236,6 +250,7 @@ function edit(w) {
     <label>İngilizce kelime<input id="e-en" name="en" lang="en" autocapitalize="none" autocorrect="off" required maxlength="80" value="${esc(w.en)}"></label>
     <label>Türkçe anlamı<input id="e-tr" name="tr" required maxlength="120" value="${esc(w.tr)}"></label>
     <label>Örnek cümle<input id="e-ex" name="ex" lang="en" maxlength="240" value="${esc(w.ex)}"></label>
+    <label>Bu kelimeyle ilgili notun<textarea id="e-note" name="note" maxlength="1000" class="short">${esc(w.note)}</textarea></label>
     <p class="soft small">${w.right} doğru, ${w.wrong} yanlış</p>
     <div><button class="btn">Kaydet</button><button type="button" class="btn quiet" data-act="dlg-close">Vazgeç</button>
     <button type="button" class="link" data-act="delete" data-id="${w.id}">Kelimeyi sil</button></div></form>`;
@@ -243,7 +258,7 @@ function edit(w) {
 }
 
 async function exportData() {
-  const name = 'yedi-yedek.json', file = new File([JSON.stringify(state)], name, { type: 'application/json' });
+  const name = 'befu-yedek.json', file = new File([JSON.stringify(state)], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -252,15 +267,240 @@ async function exportData() {
 }
 async function importData(file) {
   let s = null; try { s = E.restore(JSON.parse(await file.text())); } catch (e) {}
-  if (!s) return toast('Bu dosya bir Yedi yedeği değil');
+  if (!s) return toast('Bu dosya bir Befu yedeği değil');
   dlg.innerHTML = `<h2>Yedek yüklensin mi?</h2><p>Yedekte ${s.words.length} kelime var. Bu cihazdaki ${state.words.length} kelimenin ve ilerlemenin yerine geçecek.</p><button class="btn" id="do-import">Yükle</button><button class="btn quiet" data-act="dlg-close">Vazgeç</button>`;
   $('#do-import').onclick = () => { state = s; lastScan = null; save(); dlg.close(); render(); toast('Yedek yüklendi'); };
   dlg.showModal();
 }
 
+/* Notlar */
+let noteTimer = 0;
+const when = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+function noteRows() {
+  const q = E.norm(noteQuery), hit = (...s) => !q || s.some(x => E.norm(x).includes(q));
+  const own = state.notes.filter(n => hit(n.title, n.text)).sort((a, b) => b.at - a.at), onWords = state.words.filter(w => w.note && hit(w.en, w.note));
+  if (!own.length && !onWords.length) return `<p class="soft">${q ? 'Aramana uyan not yok.' : 'Henüz not yok. Gramer kuralı, duyduğun bir cümle, aklında kalsın istediğin her şeyi yazabilirsin.'}</p>`;
+  return `<ul class="rows">${own.map(n => `<li><button data-act="note-open" data-id="${n.id}"><span><strong>${esc(n.title || 'Başlıksız')}</strong><em>${esc(n.text.slice(0, 90))}</em></span><small>${when(n.at)}</small></button></li>`).join('')}</ul>
+    ${onWords.length ? `<h2>Kelime notları</h2><ul class="rows">${onWords.map(w => `<li><button data-act="edit" data-id="${w.id}"><span><strong>${esc(w.en)}</strong><em>${esc(w.note)}</em></span></button></li>`).join('')}</ul>` : ''}`;
+}
+function notes() {
+  return `<header class="top"><h1>Notlar</h1></header><div class="body"><button class="btn" data-act="note-new">Yeni not</button>
+    <input id="note-search" type="search" placeholder="Notlarda ara" aria-label="Notlarda ara" value="${esc(noteQuery)}" autocomplete="off" style="margin-top:14px"><div id="note-rows">${noteRows()}</div></div>`;
+}
+function showNote(n) {
+  openNote = n; full.hidden = false; document.body.style.overflow = 'hidden'; full.setAttribute('aria-label', 'Not');
+  full.innerHTML = `<div class="qwrap"><div class="bar"><button data-act="note-close">Bitti</button><div class="gap"></div><button data-act="note-delete">Sil</button></div>
+    <input id="n-title" aria-label="Başlık" placeholder="Başlık" maxlength="120" value="${esc(n.title)}"><textarea id="n-text" aria-label="Not" placeholder="Notunu yaz" maxlength="20000">${esc(n.text)}</textarea></div>`;
+  (n.title || n.text ? $('#n-text') : $('#n-title')).focus({ preventScroll: true });
+}
+function flushNote() {
+  clearTimeout(noteTimer);
+  if (!openNote || !$('#n-title')) return;
+  const title = $('#n-title').value.trim(), text = $('#n-text').value;
+  if (title === openNote.title && text === openNote.text) return;
+  Object.assign(openNote, { title, text, at: Date.now() });
+  const i = state.notes.findIndex(n => n.id === openNote.id);
+  if (i < 0) state.notes.push(openNote); else state.notes[i] = openNote;
+  save();
+}
+function closeNote(remove) {
+  flushNote(); const n = openNote; openNote = null;
+  if (remove || (!n.title && !n.text.trim())) { state.notes = state.notes.filter(x => x.id !== n.id); save(); }
+  full.hidden = true; full.innerHTML = ''; document.body.style.overflow = ''; full.setAttribute('aria-label', 'Test');
+  render(); syncNow();
+}
+
+/* Hesap */
+const MSG = { network: 'Bağlantı yok. İnternetini kontrol edip tekrar dene.', invalid_credentials: 'E-posta ya da şifre yanlış.',
+  user_already_exists: 'Bu e-postayla bir hesap var. Giriş yapmayı dene.', email_exists: 'Bu e-postayla bir hesap var. Giriş yapmayı dene.',
+  weak_password: 'Bu şifre çok zayıf. Daha uzun bir şifre seç.', same_password: 'Yeni şifre eskisiyle aynı olamaz.',
+  email_address_invalid: 'Bu e-posta adresi geçerli görünmüyor.', validation_failed: 'Bu e-posta adresi geçerli görünmüyor.',
+  over_request_rate_limit: 'Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.', signup_disabled: 'Şu an yeni hesap açılamıyor.',
+  expired: 'Oturumun sona ermiş. Yeniden giriş yap.', 23505: 'Bu kullanıcı adı alınmış. Başka bir tane dene.', no_session: 'Hesap açıldı ama e-posta onayı bekleniyor.' };
+const said = e => MSG[e.code] || 'Bir şeyler ters gitti, tekrar dene. (' + e.code + ')';
+async function busy(form, job) {
+  const b = form.querySelector('.btn'), out = form.querySelector('.err');
+  if (b.disabled) return;
+  b.disabled = true; if (out) out.textContent = '';
+  try { await job(); } catch (e) { if (!e.code) console.error(e); const t = said(e); if (out && out.isConnected) out.textContent = t; else toast(t); }
+  b.disabled = false;
+}
+const avatar = () => me && me.photo ? `<img class="ava" src="${esc(me.photo)}" alt="Profil fotoğrafın">` : `<span class="ava" aria-hidden="true">${esc(((me && (me.display_name || me.username)) || 'B')[0].toLocaleUpperCase('tr'))}</span>`;
+const syncText = () => ({ busy: 'Eşitleniyor', ok: 'Her şey hesabına kaydedildi', offline: 'Çevrimdışı, bağlanınca kaydedilecek', error: 'Eşitlenemedi, birazdan yeniden denenecek' }[syncState] || '');
+const userField = v => `<label>Kullanıcı adı<input id="username" name="username" value="${esc(v || '')}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" title="3-20 karakter: harf, rakam ve alt çizgi. Türkçe harf olmaz."></label>`;
+
+function profile() {
+  const u = Api.user(), s = statsBody();
+  let head, top = '';
+  if (u && !Api.expired() && me && me.username) {
+    head = `<div class="who">${avatar()}<div><h1>${esc(me.display_name || me.username)}</h1><p>@${esc(me.username)}</p></div></div>${me.status_text ? `<p>${esc(me.status_text)}</p>` : ''}`;
+    top = `<div class="pair"><button class="btn quiet" data-act="edit-profile">Profili düzenle</button><button class="btn quiet" data-act="account">Hesap</button></div><p class="soft small" id="sync" role="status">${syncText()}</p>`;
+  } else if (u && !Api.expired()) {
+    head = '<h1>Son bir adım</h1>';
+    top = me && me.missing ? `<form id="make-profile">${userField('')}<p class="err" role="alert"></p><button class="btn">Profili oluştur</button></form>` : '<p class="soft">Profilin yükleniyor.</p><button class="btn quiet" data-act="retry">Yeniden dene</button>';
+  } else if (Api.ready()) {
+    const up = authMode === 'up' && !u;
+    head = `<h1>${u ? 'Yeniden giriş yap' : 'Hesabın'}</h1><p>${u ? 'Oturumun sona ermiş. Kelimelerin bu cihazda duruyor, girince eşitlenir.' : 'Hesap açarsan kelimelerin ve notların telefon değişse de kaybolmaz.'}</p>`;
+    top = `${u ? '' : `<div class="seg"><button data-act="auth-mode" data-mode="in" aria-pressed="${!up}">Giriş yap</button><button data-act="auth-mode" data-mode="up" aria-pressed="${up}">Hesap aç</button></div>`}
+      <form id="${up ? 'sign-up' : 'sign-in'}">${up ? userField('') : ''}<label>E-posta<input id="email" name="email" type="email" autocomplete="username" required value="${esc(u ? u.email : '')}"></label>
+      <label>Şifre<input id="password" name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required minlength="${up ? 8 : 1}" maxlength="72"></label>
+      ${up ? '<p class="soft small">En az 8 karakter. Şifreni bir yere not et: şifre sıfırlama henüz yok. Bu cihazdaki kelimelerin ve notların hesabına aktarılır.</p>' : ''}
+      <p class="err" role="alert"></p><button class="btn">${up ? 'Hesap aç' : 'Giriş yap'}</button></form>`;
+  } else { head = '<h1>İlerleme</h1>'; }
+  return `<header class="top">${head}</header><div class="body">${top}<div style="margin-top:${top ? 28 : 4}px">${s.nums}</div>${s.body}</div>`;
+}
+
+const typing = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName);
+function refreshView() { if (!quiz && !openNote && !dlg.open && !typing()) render(); }
+function setSync(s) { syncState = s; const el = $('#sync'); if (el) el.textContent = syncText(); }
+function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 2500); }
+
+function syncNow() {
+  if (!Api.user() || Api.expired() || !Api.ready()) return Promise.resolve();
+  if (!syncing) syncing = runSync().finally(() => { syncing = null; });
+  return syncing;
+}
+async function runSync() {
+  const id = Api.user().id, same = () => Api.user() && Api.user().id === id;
+  clearTimeout(syncTimer); setSync('busy');
+  try {
+    // Küçük bir pay bırakılır; aynı kaydı yeniden almak zararsızdır.
+    const since = box.cursor ? new Date(Date.parse(box.cursor) - 10000).toISOString() : '', rows = [];
+    for (;;) { const page = await Api.pull(since, rows.length); rows.push(...page); if (page.length < 500) break; }
+    if (!same()) return;
+    // Test ya da not açıkken gelenler ekrandaki kaydı değiştirmesin; kapanınca yeniden eşitlenir.
+    if (!quiz && !openNote && !dlg.open) {
+      const before = JSON.stringify(state);
+      snap = Sync.track(box, snap, state, Date.now());
+      Sync.merge(box, state, rows, Date.now()); snap = Sync.snapshot(state);
+      E.fill(state); snap = Sync.track(box, snap, state, Date.now()); write();
+      if (JSON.stringify(state) !== before) refreshView();
+    }
+    const out = Sync.outgoing(box, state);
+    for (let i = 0; i < out.length; i += 200) {
+      const part = out.slice(i, i + 200); await Api.push(part);
+      if (!same()) return;
+      Sync.sent(box, part); write();
+    }
+    setSync('ok');
+  } catch (e) {
+    if (!same()) return;
+    if (!e.code) console.error(e);
+    setSync(e.code === 'network' ? 'offline' : 'error');
+    if (e.code === 'expired') refreshView();
+  }
+}
+
+async function loadMe() {
+  try {
+    const p = await Api.profile();
+    if (!p) keepMe({ missing: true });
+    else {
+      const old = me || {}; let photo = old.avatar_path === p.avatar_path ? old.photo : '';
+      keepMe({ ...p, photo });
+      if (p.avatar_path && !photo) keepMe({ ...me, photo: await dataUrl(await Api.getAvatar(p.avatar_path)) });
+    }
+  } catch (e) { if (!e.code) console.error(e); }
+  if (tab === 'profile') refreshView();
+}
+const dataUrl = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+
+// Girişten önce cihazda biriken kelimeler hesaba katılır.
+async function entered() {
+  let guest = null;
+  try { guest = E.restore(JSON.parse(localStorage.getItem(GUEST))); } catch (e) {}
+  keepMe(null); state = load();
+  if (guest) Sync.join(state, guest);
+  snap = Sync.track(box, snap, state, Date.now()); write();
+  if (guest && localStorage.getItem(store())) localStorage.removeItem(GUEST);
+  lastScan = null;
+  if (document.activeElement) document.activeElement.blur();
+}
+async function makeProfile(username) {
+  await Api.createProfile({ username: username.toLowerCase(), display_name: username });
+}
+function left() { keepMe(null); syncState = ''; lastScan = null; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
+
+const accountForms = {
+  async 'sign-up'(d) {
+    await Api.signUp(d.email.trim(), d.password); await entered();
+    try { await makeProfile(d.username); } catch (e) { toast(said(e)); }
+    await loadMe(); render(); syncNow();
+  },
+  async 'sign-in'(d) { await Api.signIn(d.email.trim(), d.password); await entered(); render(); await loadMe(); await syncNow(); },
+  async 'make-profile'(d) { await makeProfile(d.username); document.activeElement.blur(); await loadMe(); render(); },
+  async 'save-profile'(d) {
+    const p = { username: d.username.toLowerCase(), display_name: d.display_name.trim(), status_text: d.status_text.trim() };
+    await Api.updateProfile(p); keepMe({ ...me, ...p }); dlg.close(); render(); toast('Profil kaydedildi');
+  },
+  async 'new-password'(d) { await Api.setPassword(d.password); dlg.close(); toast('Şifren değişti'); },
+  async 'delete-account'(d) {
+    if (d.confirm.trim().toLowerCase().replace(/^@/, '') !== me.username) { $('#delete-account .err').textContent = 'Kullanıcı adın eşleşmiyor.'; return; }
+    if (me.avatar_path) await Api.dropAvatar(me.avatar_path);
+    await Api.deleteMe();
+    const key = store(), copy = JSON.stringify(state);
+    Api.forget(); localStorage.setItem(GUEST, copy); localStorage.removeItem(key); left(); toast('Hesabın silindi');
+  }
+};
+const accountActs = {
+  'note-new': () => showNote({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), title: '', text: '', at: Date.now() }),
+  'note-open': b => showNote({ ...state.notes.find(n => n.id === b.dataset.id) }),
+  'note-close': () => closeNote(),
+  'note-delete': b => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Silmek için tekrar dokun'; return; } closeNote(true); toast('Not silindi'); },
+  'auth-mode': b => { authMode = b.dataset.mode; render(); },
+  retry: () => loadMe(),
+  'edit-profile': () => {
+    dlg.innerHTML = `<h2>Profili düzenle</h2><div class="who">${avatar()}<div><button class="link" data-act="pick-photo">Fotoğraf seç</button>${me.avatar_path ? '<br><button class="link" data-act="drop-photo">Fotoğrafı kaldır</button>' : ''}</div></div><input id="photo" type="file" accept="image/*" hidden>
+      <form id="save-profile"><label>Adın<input id="display_name" name="display_name" maxlength="40" value="${esc(me.display_name)}"></label>${userField(me.username)}
+      <label>Durumun<input id="status_text" name="status_text" maxlength="120" placeholder="Bugün 20 kelime hedefim var" value="${esc(me.status_text)}"></label>
+      <p class="err" role="alert"></p><div><button class="btn">Kaydet</button><button type="button" class="btn quiet" data-act="dlg-close">Vazgeç</button></div></form>`;
+    if (!dlg.open) dlg.showModal();
+  },
+  'pick-photo': () => $('#photo').click(),
+  'drop-photo': async () => {
+    const old = me.avatar_path;
+    try { await Api.updateProfile({ avatar_path: null }); keepMe({ ...me, avatar_path: null, photo: '' }); dlg.close(); render(); Api.dropAvatar(old).catch(() => {}); } catch (e) { toast(said(e)); }
+  },
+  account: () => {
+    dlg.innerHTML = `<h2>Hesap</h2><p class="soft small">${esc(Api.user().email)}</p><button class="btn quiet" data-act="sign-out">Çıkış yap</button>
+      <h2 style="margin-top:28px">Şifre değiştir</h2><form id="new-password"><label>Yeni şifre<input id="np" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label><p class="err" role="alert"></p><button class="btn quiet">Şifreyi değiştir</button></form>
+      <h2>Hesabı sil</h2><p class="soft small">Profilin, fotoğrafın ve sunucudaki her şey kalıcı olarak silinir. Kelimelerin bu cihazda kalır.</p><form id="delete-account"><label>Onaylamak için kullanıcı adını yaz<input id="confirm" name="confirm" autocapitalize="none" autocomplete="off" required></label><p class="err" role="alert"></p><button class="btn quiet">Hesabı kalıcı olarak sil</button></form>
+      <button class="link" data-act="dlg-close">Kapat</button>`;
+    dlg.showModal();
+  },
+  'sign-out': async b => {
+    b.disabled = true; dlg.close(); await syncNow(); await syncNow();
+    if (Object.keys(box.dirty).length) {
+      dlg.innerHTML = `<h2>Kaydedilmemiş değişiklik var</h2><p>Son değişikliklerin hesabına henüz ulaşmadı. Şimdi çıkarsan bu cihazdan silinirler.</p><button class="btn" data-act="dlg-close">Vazgeç</button><button class="btn quiet" data-act="sign-out-now">Yine de çık</button>`;
+      return dlg.showModal();
+    }
+    await accountActs['sign-out-now']();
+  },
+  'sign-out-now': async () => { localStorage.removeItem(store()); await Api.signOut(); left(); }
+};
+
+async function setPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const n = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 320;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - n) / 2, (img.naturalHeight - n) / 2, n, n, 0, 0, 320, 320);
+    // Yeniden çizildiği için konum gibi gizli fotoğraf bilgileri yüklenmez.
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85)), old = me.avatar_path;
+    const path = await Api.putAvatar(blob); await Api.updateProfile({ avatar_path: path });
+    keepMe({ ...me, avatar_path: path, photo: await dataUrl(blob) });
+    if (old) Api.dropAvatar(old).catch(() => {});
+    if (dlg.open) dlg.querySelector('.ava').outerHTML = avatar(); else render();
+    toast('Fotoğrafın değişti');
+  } catch (e) { toast(e.code && MSG[e.code] ? said(e) : 'Bu fotoğraf yüklenemedi. Başka bir tane dene.'); }
+  URL.revokeObjectURL(url);
+}
+dlg.addEventListener('close', () => { if (tab === 'profile') refreshView(); });
+
 /* Olaylar */
 const acts = {
   tab: b => { tab = b.dataset.tab; render(); scrollTo(0, 0); },
+  ...accountActs,
   'go-add': b => { tab = 'add'; addMode = b.dataset.mode; render(); scrollTo(0, 0); },
   'add-mode': b => { addMode = b.dataset.mode; render(); },
   level: b => { scanLevel = b.dataset.level; render(); },
@@ -296,6 +536,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, d = Object.fromEntries(new FormData(f));
+  if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
   if (f.id === 'own') {
     const base = WORDS.find(w => E.normEn(w.en) === E.normEn(d.en)) || {};
@@ -317,23 +558,35 @@ document.addEventListener('submit', e => {
     const w = byId(f.dataset.id), same = E.find(state, d.en);
     if (!E.normEn(d.en) || !d.tr.trim()) return toast('Kelime ve anlam boş olamaz');
     if (same && same !== w) return toast('Bu kelime zaten listende');
-    Object.assign(w, { en: d.en.trim(), tr: d.tr.trim(), ex: d.ex.trim() });
+    Object.assign(w, { en: d.en.trim(), tr: d.tr.trim(), ex: d.ex.trim(), note: d.note.trim() });
     save(); dlg.close(); render();
   }
 });
-document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
+document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); }
+  if (e.target.id === 'note-search') { noteQuery = e.target.value; $('#note-rows').innerHTML = noteRows(); }
+  if (e.target.id === 'n-title' || e.target.id === 'n-text') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 600); }
+});
 document.addEventListener('change', e => {
   if (e.target.id === 'en') {
     const w = WORDS.find(x => E.normEn(x.en) === E.normEn(e.target.value));
     if (w) { if (!$('#tr').value) $('#tr').value = w.tr; if (!$('#ex').value) $('#ex').value = w.ex; }
   }
+  if (e.target.id === 'photo' && e.target.files[0]) { setPhoto(e.target.files[0]); e.target.value = ''; }
   if (e.target.id === 'file' && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ''; }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && quiz) close(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && quiz) close(); else if (e.key === 'Escape' && openNote) closeNote(); });
 // Uygulama arka plandan dönünce gün değişmiş olabilir.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !quiz && !dlg.open && tab === 'home') render(); });
+document.addEventListener('visibilitychange', () => { 
+  if (document.hidden) return flushNote();
+  if (!quiz && !dlg.open && !openNote && tab === 'home') render();
+  syncNow();
+});
+window.addEventListener('online', () => syncNow());
+// Uygulama iki sekmede açıksa biri diğerinin kaydını ezmesin.
+window.addEventListener('storage', e => { if (e.key === store() && !quiz && !openNote) { state = load(); refreshView(); } });
 
 render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (Api.user()) { loadMe(); syncNow(); }
 }
