@@ -1,7 +1,7 @@
 // Cihazdaki veriyle hesaptaki veriyi birleştirir. Ağ işi yapmaz; testler: tests/sync.test.js
 var Sync = (function () {
   // v: tanınan kayıt türleri artınca yükselir; eski kutu her şeyi baştan çeker, yeni türler atlanmış olmaz.
-  const V = 2, blank = () => ({ v: V, cursor: '', meta: {}, dirty: {} });
+  const V = 3, blank = () => ({ v: V, cursor: '', meta: {}, dirty: {} });
 
   function clean(raw) {
     const b = blank();
@@ -19,6 +19,7 @@ var Sync = (function () {
     for (const d in state.history) m['day:' + d] = state.history[d];
     for (const k of state.known) m['known:' + k] = {};
     for (const e of state.exams) m['exam:' + e.id] = e;
+    for (const l of state.lessons) m['lesson:' + l.id] = l;
     return m;
   }
   function snapshot(state) {
@@ -83,6 +84,9 @@ var Sync = (function () {
       } else if (r.kind === 'exam') {
         const e = r.deleted ? null : Exam.clean({ ...r.data, id: r.id });
         if (r.deleted) state.exams = state.exams.filter(x => x.id !== r.id); else if (e) put(state.exams, e); else continue;
+      } else if (r.kind === 'lesson') {
+        const l = r.deleted ? null : Lesson.clean({ ...r.data, id: r.id });
+        if (r.deleted) state.lessons = state.lessons.filter(x => x.id !== r.id); else if (l) put(state.lessons, l); else continue;
       } else if (r.kind === 'known') {
         state.known = state.known.filter(x => x !== r.id);
         if (!r.deleted) state.known.push(r.id);
@@ -110,6 +114,10 @@ var Sync = (function () {
     for (const n of guest.notes) if (!state.notes.some(x => x.id === n.id)) state.notes.push(n);
     for (const k of guest.known) if (!state.known.includes(k)) state.known.push(k);
     for (const e of guest.exams) if (!state.exams.some(x => x.id === e.id)) state.exams.push(e);
+    for (const l of guest.lessons) {
+      const o = state.lessons.find(x => x.id === l.id);
+      if (!o) state.lessons.push(l); else if (l.stage > o.stage) Object.assign(o, l);
+    }
     for (const d in guest.history) state.history[d] = maxDay(state.history[d], guest.history[d]);
   }
 

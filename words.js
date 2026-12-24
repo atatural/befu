@@ -76,6 +76,56 @@ tomorrow|adv|yarın|See you tomorrow at the office.
 often|adv|sık sık|We often eat fish on Fridays.
 sometimes|adv|bazen|I sometimes go to work by bus.
 here|adv|burada|My brother works here.
+student|n|öğrenci|Every student has a book.
+doctor|n|doktor|The doctor is in the hospital.
+nurse|n|hemşire|My sister is a nurse.
+car|n|araba|Our car is very old.
+Turkish|adj|Türk, Türkçe|Turkish coffee is very strong.
+German|adj|Alman, Almanca|My friend speaks German at home.
+English|adj|İngiliz, İngilizce|I read an English book.
+Turkey|n|Türkiye|Ankara is a city in Turkey.
+Germany|n|Almanya|Berlin is a city in Germany.
+Canada|n|Kanada|It is very cold in Canada.
+book|n|kitap|This book is very good.
+phone|n|telefon|Where is my phone?
+key|n|anahtar|I can't find my car key.
+bag|n|çanta|My bag is on the chair.
+egg|n|yumurta|I eat an egg for breakfast.
+umbrella|n|şemsiye|Take an umbrella, it is raining.
+mother|n|anne|My mother is a teacher.
+father|n|baba|His father works in a bank.
+sister|n|kız kardeş, abla|My sister is six years old.
+brother|n|erkek kardeş, ağabey|My brother is a student.
+son|n|oğul|Their son is a doctor.
+daughter|n|kız evlat|Their daughter goes to school.
+wife|n|karı, kadın eş|His wife is a teacher.
+husband|n|koca, erkek eş|Her husband is from Canada.
+go|v|gitmek|We go to the sea every summer.
+breakfast|n|kahvaltı|I eat breakfast at seven.
+coffee|n|kahve|I drink coffee in the morning.
+tea|n|çay|Would you like a cup of tea?
+hospital|n|hastane|She works in a hospital.
+bank|n|banka|The bank is closed on Sunday.
+study|v|ders çalışmak, okumak|I study in the library.
+watch|v|izlemek|We watch a film every Friday.
+evening|n|akşam|I read in the evening.
+like|v|beğenmek, hoşlanmak|I like your new shoes.
+want|v|istemek|I want a glass of water.
+fish|n|balık|We eat fish on Fridays.
+meat|n|et|She doesn't eat meat.
+cheese|n|peynir|I eat bread and cheese.
+music|n|müzik|I listen to music in the car.
+Monday|n|pazartesi|The week starts on Monday.
+Sunday|n|pazar günü|We sleep late on Sunday.
+winter|n|kış|It is cold in winter.
+afternoon|n|öğleden sonra|See you in the afternoon.
+dog|n|köpek|The dog is in the garden.
+cat|n|kedi|The cat is under the table.
+pet|n|evcil hayvan|A cat is a good pet.
+garden|n|bahçe|There are apple trees in the garden.
+park|n|park|The children are in the park.
+bicycle|n|bisiklet|I go to work by bicycle.
+time|n|zaman, vakit|I don't have time today.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?

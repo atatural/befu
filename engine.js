@@ -13,7 +13,7 @@ var Engine = (function () {
   }
 
   function empty() {
-    return { version: 1, words: [], notes: [], known: [], history: {}, exams: [] };
+    return { version: 1, words: [], notes: [], known: [], history: {}, exams: [], lessons: [] };
   }
 
   function norm(s) {
@@ -265,6 +265,9 @@ var Engine = (function () {
     }
     for (const r of Array.isArray(raw.exams) ? raw.exams : []) {
       const e = Exam.clean(r); if (e && !state.exams.some(x => x.id === e.id)) state.exams.push(e);
+    }
+    for (const r of Array.isArray(raw.lessons) ? raw.lessons : []) {
+      const l = Lesson.clean(r); if (l && !state.lessons.some(x => x.id === l.id)) state.lessons.push(l);
     }
     fill(state);
     return state;

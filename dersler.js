@@ -1,0 +1,453 @@
+// A1 dersleri. Her satır bir harfle başlar:
+// D konuşan|İngilizce|Türkçe      K kural      X örnek|Türkçe      T yanlış|doğru|neden
+// W kelimeler (words.js'te olmalı)   N harf|açıklama (soruların son sütunu bu harfi gösterir)
+// Sorular: t soru|doğru|yanlış|yanlış|N (tanı)   g boşluklu cümle|cevap|Türkçe|N (yaz)
+//   b Türkçe|cümle|fazladan kelime|N (sırala)   c Türkçe|cümle|N (çevir)   l cümle|yanlış|yanlış|N (dinle seç)   e cümle|Türkçe|N (dinle yaz)
+// Birden fazla doğru " / " ile ayrılır. *yıldız* İngilizce örneği gösterir.
+// Soruların kimliği dersteki sırasıdır: yeni soru yalnızca dersin sonuna eklenir.
+var UNITS = [
+  { id: 'u1', title: 'Ben ve çevrem', lessons: ['a1', 'a2', 'a3', 'a4', 'a5'] },
+  { id: 'u2', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] }
+];
+var LESSONS = Object.entries({
+'a1|Merhaba, ben…|Kendini tanıtmak': `
+D Tom|Hello! I am Tom.|Merhaba! Ben Tom.
+D Elif|Hi, Tom! I'm Elif.|Selam Tom! Ben Elif.
+D Tom|Nice to meet you, Elif.|Tanıştığımıza memnun oldum Elif.
+D Elif|Nice to meet you too. I'm a student.|Ben de memnun oldum. Ben öğrenciyim.
+D Tom|I am a teacher.|Ben öğretmenim.
+D Elif|You are a good teacher!|Siz iyi bir öğretmensiniz!
+K Türkçede "-im" ve "-sin" kelimeye yapışır. İngilizcede bu iş için ayrı bir kelime gerekir: *I am*, *you are*.
+K *You* hem "sen" hem "siz" demektir.
+K Konuşurken kısalır: *I'm*, *you're*.
+X I am tired.|Yorgunum.
+X You are happy.|Mutlusun.
+X I'm a doctor.|Ben doktorum.
+T I tired.|I am tired.|Türkçedeki "-um" ekinin karşılığı "am". Yazmazsan cümle eksik kalır.
+W student, teacher, doctor, friend, happy, tired, hungry, good
+N b|"Yorgunum"daki "-um" eki İngilizcede *am* olur. Atlanmaz.
+N y|*I* her zaman *am* ile, *you* her zaman *are* ile kullanılır.
+N k|*I'm* = I am, *you're* = you are.
+N m|Meslek söylerken başına *a* gelir: a doctor, a student.
+N n|Bu bir kalıp, olduğu gibi söylenir: *Nice to meet you*.
+t I ___ tired.|am|are|is|y
+t You ___ a student.|are|am|is|y
+t Ben doktorum.|I am a doctor.|I a doctor.|I are a doctor.|b
+t Sen mutlusun.|You are happy.|You happy.|You am happy.|b
+t ___ am hungry.|I|You|Hello|y
+t ___ a good friend.|You're|You|You am|k
+t Yorgunum.|I'm tired.|I tired.|Am tired.|b
+g I ___ a teacher.|am|Ben öğretmenim.|y
+g You ___ hungry.|are|Sen açsın.|y
+g ___ are a good student.|You|Sen iyi bir öğrencisin.|y
+b Ben öğrenciyim.|I am a student.|are|y
+b Sen iyi bir arkadaşsın.|You are a good friend.|am|y
+b Tanıştığımıza memnun oldum.|Nice to meet you.|are|n
+b Sen doktorsun.|You are a doctor.|am|y
+c Açım.|I am hungry.|b
+c Sen yorgunsun.|You are tired.|b
+l I'm happy.|You're happy.|I'm hungry.|k
+l You're a teacher.|I'm a teacher.|You're a student.|k
+l I'm tired.|You're tired.|I'm Tom.|k
+e I am a student.|Ben öğrenciyim.|m`,
+
+'a2|O kim?|Başkasından söz etmek': `
+D Anna|This is my friend, Ali.|Bu arkadaşım Ali.
+D Tom|Is he a teacher?|O öğretmen mi?
+D Anna|No, he is not a teacher. He is a nurse.|Hayır, öğretmen değil. O hemşire.
+D Tom|And Elif?|Peki ya Elif?
+D Anna|She is a student. She is very young.|O öğrenci. Çok genç.
+D Tom|The house is big!|Ev büyükmüş!
+D Anna|Yes, but it is cold.|Evet ama soğuk.
+K Türkçede herkes "o". İngilizcede üçe ayrılır: erkek için *he*, kadın için *she*, eşya ve hayvan için *it*.
+K Üçü de *is* alır: *he is*, *she is*, *it is*.
+K "Değil" demek için *not* eklenir: *he is not*, *I am not*, *you are not*.
+K Kısaları: *he's*, *she's*, *it's*, *isn't*, *aren't*.
+X She is a nurse.|O (kadın) hemşire.
+X He isn't tired.|O (erkek) yorgun değil.
+X It is a small car.|O küçük bir araba.
+T She teacher.|She is a teacher.|Araya "is" girer. Türkçede görünmediği için en çok unutulan kelime budur.
+W nurse, young, old, big, small, cold, hot, car, house
+N c|Kadın için *she*, erkek için *he*, eşya için *it*.
+N i|*He, she, it* her zaman *is* alır ve *is* atlanmaz.
+N d|*Not*, am / is / are kelimesinden sonra gelir: she is not.
+N k|*isn't* = is not, *aren't* = are not. *I'm not* başka türlü kısalmaz.
+t Elif ___ a student.|is|are|am|i
+t Ali yorgun. ___ is tired.|He|She|It|c
+t Anna hemşire. ___ is a nurse.|She|He|It|c
+t Araba eski. ___ is old.|It|He|She|c
+t O hemşire. (Ali)|He is a nurse.|He a nurse.|She is a nurse.|i
+t Elif yaşlı değil.|Elif is not old.|Elif not is old.|Elif not old.|d
+t I ___ hungry.|'m not|not|isn't|k
+g The house ___ big.|is|Ev büyük.|i
+g Tom is ___ a student.|not|Tom öğrenci değil.|d
+g It ___ hot.|is / 's|O sıcak.|i
+b O çok genç. (Anna)|She is very young.|he|c
+b O öğretmen değil. (Tom)|He is not a teacher.|she|d
+b Araba küçük değil.|The car is not small.|are|d
+b Aç değilim.|I am not hungry.|is|d
+c O mutlu. (Elif)|She is happy.|c
+c O doktor. (Ali)|He is a doctor.|c
+l She's a doctor.|He's a doctor.|She's a teacher.|c
+l He isn't tired.|He's tired.|She isn't tired.|k
+l It's cold.|It isn't cold.|It's old.|k
+e She is a nurse.|O (kadın) hemşire.|c`,
+
+'a3|Nerelisin?|Soru sormak, ülkeler': `
+D Emma|Hi! What is your name?|Selam! Adın ne?
+D Ali|My name is Ali. Are you English?|Adım Ali. Sen İngiliz misin?
+D Emma|No, I'm not. I'm German. Where are you from?|Hayır, değilim. Almanım. Sen nerelisin?
+D Ali|I'm from Turkey.|Türkiye'denim.
+D Emma|Who are they?|Onlar kim?
+D Ali|They are Elif and Anna. We are friends.|Onlar Elif ve Anna. Biz arkadaşız.
+D Emma|Are they students?|Onlar öğrenci mi?
+D Ali|Yes, they are.|Evet, öyleler.
+K Soruda *am / is / are* başa geçer: *You are* → *Are you?* Türkçedeki "mi" için ayrı kelime yoktur.
+K Soru kelimesi en başa gelir: *what* (ne), *where* (nerede), *who* (kim).
+K *We* (biz) ve *they* (onlar) da *are* alır.
+X Are you Turkish?|Türk müsün?
+X Where is she from?|O nereli?
+X We are from Canada.|Biz Kanadalıyız.
+T You are from where?|Where are you from?|Türkçedeki sırayla değil: önce soru kelimesi, sonra "are", sonra kişi.
+W Turkish, German, English, Turkey, Germany, Canada, name, city
+N s|Soruda *am / is / are* kişinin önüne geçer: Is he…?
+N q|Önce soru kelimesi, sonra *am / is / are*, sonra kişi.
+N w|*What* ne, *where* nerede, *who* kim.
+N a|*We, you, they* her zaman *are* alır.
+N r|Kısa cevapta kısaltma yapılmaz: Yes, I am. Hayırda olur: No, I'm not.
+t Türk müsün?|Are you Turkish?|You are Turkish?|You Turkish?|s
+t ___ are you from?|Where|Who|What|w
+t ___ is your name?|What|Where|Who|w
+t They ___ from Germany.|are|is|am|a
+t O (Ali) öğretmen mi?|Is he a teacher?|He is a teacher?|Are he a teacher?|s
+t Are you a student? Yes, I ___.|am|are|is|r
+t O (Emma) nereli?|Where is she from?|Where she is from?|She where from?|q
+g We ___ friends.|are|Biz arkadaşız.|a
+g ___ is she? She is Anna.|Who|O kim? O Anna.|w
+g ___ they from Canada?|Are|Onlar Kanadalı mı?|s
+b Nerelisin?|Where are you from?|is|q
+b Onlar kim?|Who are they?|is|q
+b Biz öğrenciyiz.|We are students.|is|a
+b O (Elif) Alman mı?|Is she German?|are|s
+c Aç mısın?|Are you hungry?|s
+c Biz Türkiye'deniz.|We are from Turkey.|a
+l Where are you from?|Who are you?|Where is he from?|w
+l Is he German?|He is German.|Is she German?|s
+l They are Turkish.|Are they Turkish?|We are Turkish.|a
+e Who is she?|O (kadın) kim?|w`,
+
+'a4|Bu ne?|Eşyalar, tek ve çok': `
+D Can|What is this?|Bu ne?
+D Emma|It's a key.|O bir anahtar.
+D Can|And what is that?|Peki şu ne?
+D Emma|That is an umbrella.|Şu bir şemsiye.
+D Can|Is this your bag?|Bu senin çantan mı?
+D Emma|Yes, it is. Two books, one phone and an apple.|Evet. İki kitap, bir telefon ve bir elma.
+D Can|Three apples!|Üç elma!
+K Yakındaki için *this* (bu), uzaktaki için *that* (şu, o).
+K Tek bir şey söylerken başına *a* gelir. Kelime sesli harf sesiyle başlıyorsa *an* olur: *an apple*.
+K Birden fazlaysa sona *-s* gelir ve başındaki *a* gider: *a book* → *books*.
+K Türkçede "iki kitap" deriz, İngilizcede sayıdan sonra da çoğul gerekir: *two books*.
+X This is a phone.|Bu bir telefon.
+X That is an egg.|Şu bir yumurta.
+X They are keys.|Onlar anahtar.
+T two book|two books|Sayı çokluğu zaten söylese de İngilizcede "-s" atılmaz.
+W book, phone, key, bag, apple, egg, umbrella, table, chair
+N t|Yakındaki *this*, uzaktaki *that*.
+N a|Sesli harf sesiyle başlayan tek şeyin önüne *an*, ötekilere *a* gelir.
+N p|Birden fazlaysa kelime *-s* alır, sayı olsa bile.
+N o|Çoğul kelimenin önüne *a / an* gelmez.
+t This is ___ umbrella.|an|a|two|a
+t This is ___ key.|a|an|two|a
+t İki kitap|two books|two book|a two books|p
+t Şu bir masa. (uzakta)|That is a table.|This is a table.|That is table.|t
+t Onlar sandalye.|They are chairs.|They are a chairs.|They are chair.|o
+t It is ___ egg.|an|a|three|a
+t Bu bir telefon. (elinde)|This is a phone.|This is phone.|That is a phone.|t
+g That is ___ apple.|an|Şu bir elma.|a
+g What is ___? It's a bag.|this / that|Bu ne? O bir çanta.|t
+g It is ___ book.|a|O bir kitap.|a
+b Üç anahtar|three keys|key|p
+b Bu bir yumurta. (yakında)|This is an egg.|a|a
+b Onlar kitap değil.|They are not books.|book|p
+b Şu ne? (uzakta)|What is that?|are|t
+c Bu bir araba. (yakında)|This is a car.|a
+c İki elma|two apples|p
+l two phones|a phone|three phones|p
+l That is a chair.|This is a chair.|That is a table.|t
+l They are books.|It is a book.|They are bags.|p
+e This is an apple.|Bu bir elma.|a`,
+
+'a5|Ailem|Kimin olduğunu söylemek': `
+D Mary|Is this your family?|Bu senin ailen mi?
+D Ali|Yes. This is my mother. Her name is Zeynep.|Evet. Bu annem. Adı Zeynep.
+D Mary|And who is he?|Peki o kim?
+D Ali|He is my brother. His name is Mert.|O benim kardeşim. Adı Mert.
+D Mary|Is that Mert's car?|Şu Mert'in arabası mı?
+D Ali|No, it is our father's car. Their house is very big!|Hayır, babamızın arabası. Onların evi çok büyük!
+K Türkçede "annem" tek kelime. İngilizcede sahibi başa ayrı yazılır: *my mother*.
+K *I* → *my*, *you* → *your*, *he* → *his*, *she* → *her*, *we* → *our*, *they* → *their*.
+K *His* ya da *her*, sahibine göre seçilir: Ali'nin annesi *his mother*, Elif'in babası *her father*.
+K İsimle söylerken *'s* gelir: *Ali's car* (Ali'nin arabası).
+X My sister is a doctor.|Kız kardeşim doktor.
+X Her brother is young.|Onun (kadının) erkek kardeşi genç.
+X This is Anna's phone.|Bu Anna'nın telefonu.
+T Ali and her mother|Ali and his mother|Anne kadın ama sahibi Ali, yani erkek. Bu yüzden "his".
+W mother, father, sister, brother, son, daughter, family, wife, husband
+N h|Sahibi erkekse *his*, kadınsa *her*. Sahip olunan kişiye bakılmaz.
+N m|Sahibi kelimenin önünde ayrı yazılır: my, your, his, her, our, their.
+N s|İsimden sonra *'s* gelir: Ali's car. Sıra Türkçedeki gibi: önce sahibi.
+N b|Bunlarda da *is / are* gerekir: My mother is…
+t Annem|my mother|I mother|mother my|m
+t Ali'nin kızı: ___ daughter|his|her|he|h
+t Elif'in kocası: ___ husband|her|his|she|h
+t Tom'un arabası|Tom's car|Tom car|car Tom's|s
+t We are a family. This is ___ house.|our|their|we|m
+t Babam öğretmen.|My father is a teacher.|My father a teacher.|I father is a teacher.|b
+t They are happy. ___ son is a doctor.|Their|They|Our|m
+g ___ name is Emma. (Emma söylüyor)|My|Benim adım Emma.|m
+g This is Ali. ___ wife is a nurse.|His|Bu Ali. Karısı hemşire.|h
+g This is Anna. ___ sister is a student.|Her|Bu Anna. Kız kardeşi öğrenci.|h
+b Erkek kardeşim yaşlı değil, o genç.|My brother is not old, he is young.|she|b
+b Bu Elif'in çantası.|This is Elif's bag.|her|s
+b Senin kız kardeşin nerede?|Where is your sister?|you|m
+b Onların evi küçük.|Their house is small.|they|m
+c Adın ne?|What is your name?|m
+c Kız kardeşim öğrenci.|My sister is a student.|b
+l His son is young.|Her son is young.|His son is old.|h
+l This is our car.|This is their car.|This is your car.|m
+l Anna's mother is a doctor.|Anna is a doctor.|Anna's father is a doctor.|s
+e Her name is Mary.|Onun adı Mary.|h`,
+
+'a6|Her gün|Ne yaptığını anlatmak': `
+D Tom|You are tired, Ali.|Yorgunsun Ali.
+D Ali|Yes. I get up at six every day.|Evet. Her gün altıda kalkıyorum.
+D Tom|And then?|Sonra?
+D Ali|I eat breakfast and I go to work.|Kahvaltı ederim ve işe giderim.
+D Tom|We get up late. We drink coffee and read.|Biz geç kalkarız. Kahve içer, kitap okuruz.
+D Ali|You live well! My friends work every day.|İyi yaşıyorsunuz! Arkadaşlarım her gün çalışır.
+K Her zaman ya da sık yaptığın şey için fiili olduğu gibi söylersin: *I work*, *you work*, *we work*, *they work*.
+K Fiil varken *am / are* eklenmez. "Çalışırım" = *I work*.
+K Sıra Türkçeden farklı: önce kişi, sonra fiil, sonra gerisi. "Ben kahve içerim" → *I drink coffee*.
+K *Every day* (her gün) genelde sona gelir.
+X I drink tea every day.|Her gün çay içerim.
+X They live in Germany.|Almanya'da yaşıyorlar.
+X We go to school.|Okula gideriz.
+T I am go to work.|I go to work.|"Go" zaten fiil. "Am" yalnızca "yorgunum, öğrenciyim" gibi fiilsiz cümlelerde gelir.
+W get up, eat, drink, go, work, live, read, sleep, breakfast, coffee, tea
+N f|Fiil varsa *am / are* gelmez: I work.
+N o|Sıra: kişi, fiil, gerisi. I drink tea.
+N b|Fiil yoksa *am / are* gerekir: I am tired.
+N g|"-e, -a gitmek" *go to* ile söylenir: go to school.
+t Her gün çalışırım.|I work every day.|I am work every day.|I every day work.|f
+t Çay içeriz.|We drink tea.|We tea drink.|We are drink tea.|o
+t They ___ in Canada.|live|are live|are|f
+t I ___ tired every day.|am|go|work|b
+t Okula giderim.|I go to school.|I go school.|I am go to school.|g
+t You ___ a book every day.|read|are|are read|f
+t Arkadaşlarım kahve içer.|My friends drink coffee.|My friends coffee drink.|My friends are drink coffee.|o
+g I ___ up at six.|get|Altıda kalkarım.|f
+g We go ___ work every day.|to|Her gün işe gideriz.|g
+g They ___ breakfast every day.|eat|Her gün kahvaltı ederler.|f
+b Almanya'da yaşıyorum.|I live in Germany.|am|f
+b Her gün kahve içerim.|I drink coffee every day. / Every day I drink coffee.|am|o
+b Onlar okula gider.|They go to school.|are|f
+b Geç kalkarız.|We get up late.|are|f
+c Çay içerim.|I drink tea.|o
+c Biz Türkiye'de yaşıyoruz.|We live in Turkey.|f
+l We work every day.|They work every day.|We walk every day.|f
+l I eat breakfast.|I eat bread.|You eat breakfast.|o
+l They live in Turkey.|We live in Turkey.|They live in Germany.|f
+e I go to work.|İşe giderim.|g`,
+
+'a7|O ne yapar?|He, she, it ve -s': `
+D Emma|Where is Mert?|Mert nerede?
+D Elif|He is at work. He works in a hospital.|İşte. Bir hastanede çalışıyor.
+D Emma|And your sister?|Peki kız kardeşin?
+D Elif|She goes to school. She studies English.|O okula gidiyor. İngilizce çalışıyor.
+D Emma|Your father is a teacher, yes?|Baban öğretmen, değil mi?
+D Elif|Yes. He teaches German and he watches TV every evening!|Evet. Almanca öğretiyor ve her akşam televizyon izliyor!
+K *He, she, it* ve tek bir kişi için fiile *-s* gelir: *I work* ama *she works*.
+K *go, watch, teach* gibi fiiller *-es* alır: *goes, watches, teaches*.
+K *study* gibi sessiz harf + y ile bitenler *-ies* olur: *studies*. *play* yalnızca *-s* alır: *plays*.
+K *My brother* de "he" demektir, yani *-s* ister.
+X Ali works in a bank.|Ali bankada çalışır.
+X She lives in a big city.|O büyük bir şehirde yaşar.
+X My mother reads every evening.|Annem her akşam okur.
+T She work in a bank.|She works in a bank.|Çoğul -s ile karıştırma: burada -s "tek bir kişi yapıyor" demek.
+W hospital, bank, office, school, study, watch, teach, evening
+N s|*He, she, it* ya da tek kişi varsa fiil *-s* alır.
+N e|*go, watch, teach* fiilleri *-es* alır: goes, watches, teaches.
+N y|Sessiz harf + y ile biten fiil *-ies* olur: studies.
+N n|*I, you, we, they* ile *-s* gelmez.
+N f|Fiil varsa *is* gelmez: She works.
+t She ___ in an office.|works|work|is work|s
+t My friends ___ in a bank.|work|works|is work|n
+t Kız kardeşim okula gider.|My sister goes to school.|My sister go to school.|My sister is go to school.|e
+t Tom ___ English.|studies|studys|study|y
+t Babam çay içer.|My father drinks tea.|My father drink tea.|My father is drinks tea.|s
+t I ___ TV every evening.|watch|watches|am watch|n
+t Ali ve Elif İzmir'de yaşar.|Ali and Elif live in Izmir.|Ali and Elif lives in Izmir.|Ali and Elif is live in Izmir.|n
+g My brother ___ in a hospital. (work)|works|Erkek kardeşim hastanede çalışır.|s
+g She ___ German. (teach)|teaches|Almanca öğretir.|e
+g They ___ coffee. (drink)|drink|Kahve içerler.|n
+b O (Ali) her akşam okur.|He reads every evening. / Every evening he reads.|read|s
+b Annem bir okulda çalışır.|My mother works in a school.|is|f
+b Anna büyük bir evde yaşar.|Anna lives in a big house.|live|s
+b O (Elif) işe gider.|She goes to work.|go|e
+c O (Tom) kahve içer.|He drinks coffee.|s
+c O (Anna) bir bankada çalışır.|She works in a bank.|s
+l He works in an office.|She works in an office.|He works in a hospital.|s
+l She goes to school.|She goes to work.|They go to school.|e
+l My brother studies English.|My brothers study English.|My brother is English.|y
+e She lives in Turkey.|O (kadın) Türkiye'de yaşar.|s`,
+
+'a8|Sever misin?|Sormak ve "yapmam" demek': `
+D Anna|Do you like fish, Ali?|Balık sever misin Ali?
+D Ali|No, I don't. But I like cheese.|Hayır, sevmem. Ama peynir severim.
+D Anna|Does your brother eat meat?|Kardeşin et yer mi?
+D Ali|Yes, he does. But he doesn't drink milk.|Evet, yer. Ama süt içmez.
+D Anna|What do you want?|Ne istersin?
+D Ali|I want coffee, please.|Kahve istiyorum, lütfen.
+D Anna|I don't want coffee. I want tea.|Ben kahve istemiyorum. Çay istiyorum.
+K "-mem, -mez" için *don't* kullanılır: *I don't like*. *He, she, it* ile *doesn't* olur.
+K Soru *do* ile başlar: *Do you like…?* *He, she, it* ile *does*: *Does she like…?*
+K *-s* yalnızca bir kez görünür. *Does / doesn't* gelince fiil yalın kalır: *She doesn't like*.
+K Kısa cevap: *Yes, I do.* / *No, she doesn't.*
+X I don't eat meat.|Et yemem.
+X Does he speak English?|İngilizce konuşur mu?
+X What do they want?|Ne istiyorlar?
+T She doesn't likes tea.|She doesn't like tea.|"-s" zaten "does" içinde. İkinci kez yazılmaz.
+W like, want, speak, fish, meat, milk, cheese, music
+N d|*I, you, we, they* → *do / don't*. *He, she, it* → *does / doesn't*.
+N s|*Does / doesn't* varsa fiil *-s* almaz.
+N q|Fiilli soruda başa *do / does* gelir, *are / is* değil.
+N k|Kısa cevapta fiil değil *do / does* tekrarlanır.
+t Çay sever misin?|Do you like tea?|You like tea?|Are you like tea?|q
+t She ___ meat.|doesn't eat|don't eat|doesn't eats|s
+t Süt içmem.|I don't drink milk.|I not drink milk.|I am not drink milk.|d
+t ___ your sister speak English?|Does|Do|Is|d
+t Do they want coffee? No, they ___.|don't|aren't|doesn't|k
+t O (Ali) balık sever mi?|Does he like fish?|Does he likes fish?|Is he like fish?|s
+t What ___ you want?|do|are|does|q
+g I ___ like cheese.|don't / do not|Peynir sevmem.|d
+g ___ you speak German?|Do|Almanca konuşur musun?|q
+g He doesn't ___ in a bank. (work)|work|Bankada çalışmaz.|s
+b O (Elif) müzik sever mi?|Does she like music?|is|q
+b Et yemeyiz.|We don't eat meat.|aren't|d
+b Kardeşim kahve içmez.|My brother doesn't drink coffee.|drinks|s
+b Nerede yaşıyorsun?|Where do you live?|are|q
+c Balık sevmem.|I don't like fish.|d
+c İngilizce konuşur musun?|Do you speak English?|q
+l She doesn't like milk.|She likes milk.|He doesn't like milk.|d
+l Do you want tea?|Do they want tea?|Do you want meat?|q
+l We don't work every day.|We work every day.|They don't work every day.|d
+e Do you like music?|Müzik sever misin?|q`,
+
+'a9|Saat kaçta?|Zaman söylemek': `
+D Tom|What time do you get up?|Saat kaçta kalkarsın?
+D Mary|I usually get up at seven o'clock.|Genelde yedide kalkarım.
+D Tom|Do you work on Monday?|Pazartesi çalışır mısın?
+D Mary|Yes. I start at nine in the morning and finish at five.|Evet. Sabah dokuzda başlar, beşte bitiririm.
+D Tom|And on Sunday?|Peki pazar?
+D Mary|I never work on Sunday! I sometimes sleep in the afternoon.|Pazar asla çalışmam! Bazen öğleden sonra uyurum.
+D Tom|I am always tired in winter.|Ben kışın hep yorgunum.
+K Türkçede hepsi "-de" ya da ekssiz söylenir. İngilizcede üç ayrı kelime var:
+K *at* saatle: *at seven*. *on* günle: *on Monday*. *in* daha uzun zamanla: *in the morning, in May, in winter*.
+K "Geceleyin" bir istisnadır: *at night*.
+K *always, usually, often, sometimes, never* fiilden önce gelir: *I never work*. *am / is / are* varsa ondan sonra: *I am always tired*.
+X She starts at nine.|Dokuzda başlar.
+X We usually eat at home.|Genelde evde yeriz.
+X It is cold in winter.|Kışın hava soğuktur.
+T in Monday|on Monday|Gün adlarıyla her zaman "on".
+T I don't never work.|I never work.|"Never" zaten olumsuz. Yanına "don't" gelmez.
+W Monday, Sunday, winter, afternoon, start, finish, always, usually, sometimes, never
+N a|Saatle *at*: at nine. "Geceleyin" de *at night*.
+N o|Gün adıyla *on*: on Sunday.
+N i|Ay, mevsim ve "the morning / afternoon / evening" ile *in*.
+N v|*Always, usually, never* fiilden önce, *am / is / are* kelimesinden sonra gelir.
+N n|*Never* varken *don't* kullanılmaz.
+N s|Saat sorarken *what time* başa gelir, sonra *do*, kişi ve fiil.
+t I get up ___ seven.|at|on|in|a
+t She doesn't work ___ Sunday.|on|in|at|o
+t We drink tea ___ the evening.|in|at|on|i
+t It is hot ___ May.|in|on|at|i
+t Asla kahve içmem.|I never drink coffee.|I don't never drink coffee.|I drink never coffee.|n
+t He ___ late.|is always|always is|does always|v
+t Geceleyin çalışırlar.|They work at night.|They work in night.|They work on night.|a
+g They start ___ nine o'clock.|at|Saat dokuzda başlarlar.|a
+g I go to school ___ Monday.|on|Pazartesi okula giderim.|o
+g She reads ___ the morning.|in|Sabahları okur.|i
+b Genelde yedide bitiririm.|I usually finish at seven.|on|v
+b Pazar günü asla çalışmaz. (Ali)|He never works on Sunday.|doesn't|n
+b Saat kaçta kalkarsın?|What time do you get up?|are|s
+b Kışın hep yorgunuz.|We are always tired in winter. / In winter we are always tired.|on|v
+c Yedide kalkarım.|I get up at seven. / I get up at 7. / I get up at seven o'clock.|a
+c Pazartesi çalışırım.|I work on Monday. / I work on Mondays. / On Monday I work. / On Mondays I work.|o
+l I finish at five.|I finish at nine.|I start at five.|a
+l She never drinks milk.|She sometimes drinks milk.|She never drinks tea.|v
+l We work in the afternoon.|We work in the morning.|We walk in the afternoon.|i
+e He starts at nine.|O dokuzda başlar.|a`,
+
+'a10|Sahip olduklarım|"Var" demek': `
+D Emma|Do you have a pet, Can?|Evcil hayvanın var mı Can?
+D Can|Yes, I have a dog. My sister has two cats.|Evet, bir köpeğim var. Kız kardeşimin iki kedisi var.
+D Emma|Do you have a garden?|Bahçeniz var mı?
+D Can|No, we don't have a garden, but we have a big park here.|Hayır, bahçemiz yok ama burada büyük bir park var.
+D Emma|Does your brother have a dog?|Erkek kardeşinin köpeği var mı?
+D Can|No, he doesn't have time!|Hayır, onun vakti yok!
+K Türkçede "bir köpeğim var" deriz. İngilizcede "ben bir köpeğe sahibim" gibi kurulur: *I have a dog*.
+K *He, she, it* ile *have* değişir: *she has*.
+K "Yok" ve soru, öteki fiiller gibi: *I don't have*, *Do you have…?*, *She doesn't have*.
+K İngiltere'de *I have got* ya da *I've got* da duyarsın, aynı anlama gelir.
+X I have a sister.|Bir kız kardeşim var.
+X He has a new bicycle.|Yeni bir bisikleti var.
+X We don't have money.|Paramız yok.
+T My dog is there.|I have a dog.|"Köpeğim var" cümlesinde kişi başa geçer, sonra "have" gelir.
+W dog, cat, pet, garden, park, bicycle, money, time, new
+N h|"Benim … var" → *I have*. Kişi başa gelir.
+N s|*He, she, it* ile *has*.
+N d|"Yok" → *don't have*. *He, she, it* ile *doesn't have*.
+N q|Soru *do / does* ile, fiil *have* kalır: Does she have…?
+N g|*I've got* = I have.
+t Bir kedim var.|I have a cat.|I am a cat.|My cat is.|h
+t My mother ___ a new car.|has|have|is|s
+t Vaktimiz yok.|We don't have time.|We haven't time have.|We are not time.|d
+t ___ you have a bicycle?|Do|Are|Does|q
+t Tom doesn't ___ a garden.|have|has|is|d
+t I've got a dog.|Köpeğim var.|Köpek aldım.|Ben köpeğim.|g
+t Ali'nin iki kız kardeşi var.|Ali has two sisters.|Ali have two sisters.|Ali's two sisters is.|s
+g She ___ a cat.|has / has got|Onun bir kedisi var.|s
+g They ___ a big house.|have / have got|Büyük bir evleri var.|h
+g Does he ___ a pet?|have|Evcil hayvanı var mı?|q
+b Bir erkek kardeşim var.|I have a brother.|am|h
+b Paran var mı?|Do you have money?|are|q
+b Annemin yeni bir telefonu var.|My mother has a new phone.|have|s
+b Köpeğimiz yok.|We don't have a dog.|aren't|d
+c Bir arabam var.|I have a car. / I have got a car.|h
+c Vaktim yok.|I don't have time. / I have no time.|d
+l She has a dog.|He has a dog.|She has a cat.|s
+l I don't have a car.|I have a car.|I don't have a cat.|d
+l Do you have a bicycle?|Do they have a bicycle?|Do you have a garden?|q
+e He has two cats.|Onun (erkek) iki kedisi var.|s`
+}).map(([head, text]) => {
+  const [id, title, goal] = head.split('|');
+  const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
+  for (const line of text.trim().split('\n')) {
+    const p = line.slice(2).split('|'), k = line[0];
+    const add = q => { const n = l.asks.length; l.asks.push({ id: id + '-' + n, type: k, note: p[p.length - 1], ...q }); };
+    if (k === 'D') l.talk.push({ who: p[0], en: p[1], tr: p[2] });
+    else if (k === 'K') l.rule.push(p[0]);
+    else if (k === 'X') l.samples.push({ en: p[0], tr: p[1] });
+    else if (k === 'T') l.traps.push({ bad: p[0], good: p[1], why: p[2] });
+    else if (k === 'W') l.words = p[0].split(', ');
+    else if (k === 'N') l.notes[p[0]] = p[1];
+    else if (k === 't') add({ q: p[0], right: p[1], opts: p.slice(1, 4) });
+    else if (k === 'g') add({ q: p[0], accept: p[1].split(' / '), tr: p[2] });
+    else if (k === 'b') add({ tr: p[0], accept: p[1].split(' / '), extra: p[2] });
+    else if (k === 'c') add({ tr: p[0], accept: p[1].split(' / ') });
+    else if (k === 'l') add({ right: p[0], opts: p.slice(0, 3) });
+    else if (k === 'e') add({ accept: [p[0]], tr: p[1] });
+  }
+  return l;
+});

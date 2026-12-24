@@ -148,3 +148,10 @@ dialog h2{margin-top:0}
 table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:center;font-weight:600}th:first-child{text-align:left}thead th{color:var(--soft);font-size:14px}tbody tr:last-child{font-weight:800}
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 details{margin:14px 0}summary{font-weight:700;min-height:44px;padding:10px 0;cursor:pointer}
+.ders{padding:0}.ders button>i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-style:normal;font-weight:800}
+.ders .on{background:var(--okbg);color:var(--ok)}.ders .now{background:var(--sun);color:var(--on-sun)}
+.talk{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}.talk small{color:var(--soft);font-weight:600}
+.talk button{display:block;width:100%;text-align:left;background:var(--field);border-radius:16px;padding:10px 16px;font-size:19px;font-weight:600}
+.talk em{display:block;font-style:normal;font-weight:400;font-size:16px;color:var(--soft)}
+.trap{background:var(--badbg);border-radius:18px;padding:12px 18px}.trap p{margin:4px 0}.trap+.trap{margin-top:10px}
+.words .pal>button:first-child{width:46px;padding:6px 0;text-align:center}
