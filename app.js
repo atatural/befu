@@ -156,6 +156,131 @@ function setPick(b) {
   const again = [...document.querySelectorAll('#picks [aria-pressed=true]')].find(x => x.dataset.en === en); if (again) again.focus({ preventScroll: true });
 }
 
+/* Elle yazılan kelimenin anlamları. look: ekrandaki sonuç, want: son sorulan kelime */
+let look = null, want = '', lookTimer = 0, lookStop = null;
+const lookBox = html => { const b = $('#look'); if (b) b.innerHTML = html; };
+const sameWord = (a, b) => a.trim().toLocaleLowerCase('tr') === b.trim().toLocaleLowerCase('tr');
+// Hazır listedeki kelimenin özenle yazılmış anlamı ve cümlesi internetsiz de gelir.
+function withReady(q, r) {
+  const w = READY.get(E.normEn(r && r.toTr.length ? r.en : q));
+  if (!w) return r;
+  const mine = w.tr.split(',').map(t => ({ text: t.trim(), hint: '', kind: '' })), have = new Set(mine.map(x => E.norm(x.text)));
+  const base = r || { q, en: w.en, via: '', english: true, turkish: false, wrong: '', toEn: [], tips: [], toTr: [] };
+  return { ...base, english: true, tips: [], toTr: [...mine.map(m => base.toTr.find(x => E.norm(x.text) === E.norm(m.text)) || m), ...base.toTr.filter(x => !have.has(E.norm(x.text)))] };
+}
+async function findWord(q, signal) {
+  let r = null;
+  try { r = await Sozluk.lookup(q, signal); } catch (e) { if (e.name === 'AbortError' || !READY.has(E.normEn(q))) throw e; }
+  return withReady(q, r);
+}
+function lookSoon(now) {
+  clearTimeout(lookTimer);
+  const q = $('#en').value.trim();
+  if (sameWord(q, want) && (look || lookStop)) return;
+  if (lookStop) lookStop.abort();
+  // Kendiliğinden doldurduğumuz anlam yeni kelimede kalmasın.
+  if (look && $('#tr').value === look.auto) $('#tr').value = '';
+  if (look && look.ex && $('#ex').value === look.ex) $('#ex').value = '';
+  look = null; lookStop = null; want = '';
+  if (E.norm(q).length < 2) return lookBox('');
+  lookTimer = setTimeout(() => lookNow(q), now ? 0 : 700);
+}
+async function lookNow(q) {
+  clearTimeout(lookTimer);
+  const stop = lookStop = new AbortController(), slow = setTimeout(() => stop.abort(), 12000);
+  want = q; lookBox('<p class="soft small">Anlamlarına bakıyorum…</p>');
+  let r = null, failed = false;
+  try { r = await findWord(q, stop.signal); } catch (e) { failed = true; }
+  clearTimeout(slow);
+  if (lookStop !== stop || !$('#own')) return;
+  lookStop = null;
+  look = { q, r, failed, side: r && !r.toTr.length && r.toEn.length || /[çğışöü]/i.test(q) && r && r.toEn.length ? 'en' : 'tr', picked: '', auto: '', ex: '', all: false };
+  if (r) pickMeaning(first(), true);
+  paintLook();
+}
+const options = () => look.side === 'en' ? look.r.toEn : look.r.toTr;
+const first = () => (options()[0] || {}).text || '';
+const parts = () => $('#tr').value.split(',').map(x => x.trim()).filter(Boolean);
+function pickMeaning(text, auto) {
+  const tr = $('#tr');
+  if (look.side === 'en') {
+    look.picked = text;
+    if (!tr.value.trim() || tr.value === look.auto) tr.value = look.auto = look.q.toLocaleLowerCase('tr');
+  } else if (auto) { if (!tr.value.trim()) tr.value = look.auto = text; }
+  else {
+    // Bizim seçtiğimiz ilk anlam, kullanıcı başkasını seçince yerini ona bırakır.
+    if (look.auto && tr.value === look.auto && E.norm(text) !== E.norm(look.auto)) tr.value = '';
+    const now = parts(), at = now.findIndex(x => E.norm(x) === E.norm(text));
+    at < 0 ? now.push(text) : now.splice(at, 1);
+    tr.value = now.join(', '); look.auto = '';
+  }
+  const w = READY.get(E.normEn(look.side === 'en' ? look.picked : look.r.en)), ex = $('#ex');
+  if (w && (!ex.value || ex.value === look.ex)) ex.value = look.ex = w.ex; else if (!w && look.ex && ex.value === look.ex) ex.value = look.ex = '';
+}
+function paintLook() {
+  const btn = $('#own .btn'), r = look && look.r;
+  btn.textContent = 'Kelimeyi ekle';
+  if (!look) return;
+  if (look.failed) return lookBox('<p class="soft small">Şu an sözlüğe bakamadım. Anlamını kendin yazıp ekleyebilirsin.</p>');
+  const list = options(), tips = r.tips.length ? `<div class="chips">${r.tips.map(t => `<button type="button" data-act="look-tip" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
+  if (!list.length) return lookBox(tips
+    ? `<p class="warn"><strong>“${esc(look.q)}” yanlış yazılmış olabilir.</strong> Bunu mu demek istedin?</p>${tips}`
+    : r.english || r.turkish ? '<p class="soft small">Kelimeyi buldum ama karşılığı sözlükte yok. Anlamını sen yaz.</p>'
+    : `<p class="warn"><strong>“${esc(look.q)}” sözlükte yok.</strong> Yazımını bir daha kontrol et.</p>`);
+  const toEn = look.side === 'en', now = parts().map(E.norm), target = toEn ? look.picked : r.en, on = x => toEn ? x.text === look.picked : now.includes(E.norm(x.text));
+  btn.textContent = `“${target}” kelimesini ekle`;
+  lookBox(`${E.find(state, target) ? `<p class="warn"><strong>“${esc(target)}” zaten listende.</strong></p>` : ''}
+    ${!toEn && r.via ? `<p class="soft small">“${esc(r.via)}”, “${esc(r.en)}” kelimesinin bir hâli. “${esc(r.en)}” olarak eklenecek.</p>` : ''}
+    <strong>${toEn ? 'İngilizcesi hangisi?' : 'Anlamını seç, birden fazla olabilir'}</strong>
+    <ul class="means">${(look.all ? list : list.slice(0, 4)).map(x => `<li><button type="button" data-act="look-pick" data-text="${esc(x.text)}" aria-pressed="${on(x)}">${icon('tamam')}<span><b>${esc(x.text)}</b>${x.kind || x.hint ? `<small>${esc([x.kind, x.hint].filter(Boolean).join(', '))}</small>` : ''}</span></button></li>`).join('')}</ul>
+    ${!look.all && list.length > 4 ? `<button type="button" class="link" data-act="look-all">${list.length - 4} anlam daha</button>` : ''}
+    ${r.toEn.length && r.toTr.length ? `<button type="button" class="link" data-act="look-side">${toEn ? `İngilizce “${esc(r.en)}” demek istedim` : `Türkçe “${esc(look.q)}” demek istedim`}</button>` : ''}
+    <p class="soft small">Anlamlar: Vikisözlük</p>`);
+}
+const lookActs = {
+  'look-pick': b => { pickMeaning(b.dataset.text); const t = b.dataset.text; paintLook(); const n = [...document.querySelectorAll('#look [data-act=look-pick]')].find(x => x.dataset.text === t); if (n) n.focus({ preventScroll: true }); },
+  'look-all': () => { look.all = true; paintLook(); },
+  'look-tip': b => { $('#en').value = b.dataset.q; lookSoon(true); },
+  'look-side': () => { if (look.auto === $('#tr').value) $('#tr').value = ''; look.auto = ''; look.all = false; look.side = look.side === 'en' ? 'tr' : 'en'; pickMeaning(first(), true); paintLook(); }
+};
+async function addOwn(d, f) {
+  const q = d.en.trim();
+  if (!sameWord(q, want) || lookStop) { if (lookStop) lookStop.abort(); await lookNow(q); if (!f.isConnected || !look) return; }
+  const r = look.r, tr = $('#tr').value.trim(), unsure = r && !options().length && !r.english && !r.turkish;
+  if (unsure && !look.sure) { look.sure = true; $('#look').scrollIntoView({ block: 'center' }); return toast(tr ? 'Yazımından eminsen tekrar dokun' : 'Bu kelimeyi bulamadım, yazımını kontrol et'); }
+  if (!tr) { $('#tr').focus(); return toast('Anlamını bulamadım, sen yazar mısın?'); }
+  const en = !r ? q : look.side === 'en' ? look.picked || q : r.toTr.length ? r.en : q, base = READY.get(E.normEn(en)) || {};
+  const a = E.add(state, { en, tr, ex: $('#ex').value, pos: base.pos, level: base.level }, new Date());
+  if (a.error) return toast(a.error === 'duplicate' ? `“${en}” zaten listende` : 'Kelimeyi ve anlamını yaz');
+  logPick(en); save(); f.reset(); look = null; want = ''; $('#own .btn').textContent = 'Kelimeyi ekle'; lookBox(''); $('#en').focus(); toast(`${a.word.en}: ${a.word.tr}`, true);
+}
+const BULK_MAX = 40;
+async function addBulk(d) {
+  const lines = d.lines.split('\n').map(s => s.trim()).filter(Boolean), bad = [], rest = [];
+  let n = 0, dup = 0, asked = 0, off = false;
+  const jobs = lines.map((line, i) => ({ line, i, m: line.match(/^(.+?)\s*(?:=|\t|:|\s[-–]\s)\s*(.+)$/) }));
+  const queue = jobs.filter(j => !j.m && (++asked <= BULK_MAX || (rest.push(j), false)));
+  if (queue.length) toast('Anlamlarına bakıyorum…');
+  // Sözlüğü yormamak için aynı anda üç kelime sorulur.
+  await Promise.all([1, 2, 3].map(async () => {
+    while (queue.length) {
+      const j = queue.shift();
+      try {
+        const r = await findWord(j.line);
+        if (r.toTr.length && !(/[çğışöü]/i.test(j.line) && r.toEn.length)) j.word = { en: r.en, tr: r.toTr.slice(0, 2).map(x => x.text).join(', ') };
+        else if (r.toEn.length) j.word = { en: r.toEn[0].text, tr: j.line.toLocaleLowerCase('tr') };
+      } catch (e) { off = true; }
+    }
+  }));
+  for (const j of jobs) {
+    const w = j.m ? { en: j.m[1], tr: j.m[2] } : j.word, base = w && READY.get(E.normEn(w.en)) || {};
+    const r = w ? E.add(state, { ex: base.ex, pos: base.pos, level: base.level, ...w }, new Date()) : { error: 'empty' };
+    if (r.word) { n++; logPick(r.word.en); } else if (r.error === 'duplicate') dup++; else bad.push(j.line);
+  }
+  save(); if ($('#lines')) $('#lines').value = bad.join('\n');
+  toast([`${n} kelime eklendi`, dup && `${dup} tanesi zaten vardı`, bad.length && (off ? `${bad.length} kelimeye bakamadım, bağlantını kontrol et` : rest.length ? `kalan ${bad.length} satır için tekrar bas` : `${bad.length} tanesini bulamadım`)].filter(Boolean).join(', '));
+}
+
 const scanNext = () => WORDS.find(w => w.level === scanLevel && !state.known.includes(w.en) && !E.find(state, w.en));
 function add() {
   const seg = `<div class="seg">${[['scan', 'Hazır liste'], ['own', 'Elle yaz'], ['bulk', 'Toplu']].map(([k, t]) =>
@@ -171,13 +296,14 @@ function add() {
       : '<p>Bu seviyedeki kelimelerin hepsine baktın. Başka bir seviye seç ya da kendi kelimelerini yaz.</p>'}
       <div id="picks">${pickRows()}</div>`;
   } else if (addMode === 'own') {
-    body = `<form id="own"><label>İngilizce kelime<input id="en" name="en" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" required maxlength="80"></label>
-      <label>Türkçe anlamı<input id="tr" name="tr" autocomplete="off" required maxlength="120"></label>
+    look = null;
+    body = `<form id="own"><label>Kelime (İngilizce ya da Türkçe)<input id="en" name="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" required maxlength="80"></label>
+      <div id="look" aria-live="polite"><p class="soft small">Yaz, anlamlarını senin için bulayım.</p></div>
+      <label>Türkçe anlamı<input id="tr" name="tr" autocomplete="off" placeholder="Boş bırakırsan ben doldururum" maxlength="120"></label>
       <label>Örnek cümle (istersen)<input id="ex" name="ex" lang="en" autocomplete="off" maxlength="240"></label>
-      <button class="btn">Kelimeyi ekle</button></form>
-      <p class="soft small">Kelime hazır listede varsa anlamı ve cümlesi kendiliğinden dolar.</p>`;
+      <button class="btn">Kelimeyi ekle</button></form>`;
   } else {
-    body = `<form id="bulk"><label>Her satıra bir kelime: kelime = anlam<textarea id="lines" name="lines" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="stubborn = inatçı&#10;to whisper = fısıldamak"></textarea></label>
+    body = `<form id="bulk"><label>Her satıra bir kelime yaz<textarea id="lines" name="lines" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="stubborn&#10;reliable&#10;whisper = fısıldamak"></textarea></label><p class="soft small">Anlamını yazmadıklarını sözlükten bulurum. Kendin yazmak istersen: kelime = anlam</p>
       <button class="btn">Hepsini ekle</button></form>`;
   }
   return `<header class="top"><h1>Kelime ekle</h1></header><div class="body">${seg}${body}</div>`;
@@ -1036,6 +1162,7 @@ const acts = {
   say: b => say(b.dataset.text),
   know: () => { const w = scanNext(); if (!w) return; state.known.push(w.en); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}`, true); },
   'dont-know': () => { const w = scanNext(); if (!w) return; E.add(state, w, new Date()); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}`, true); },
+  ...lookActs,
   'pick-set': setPick,
   'picks-all': () => { allPicks = true; $('#picks').innerHTML = pickRows(); },
   start: () => begin(E.session(state, today(), Math.random)),
@@ -1076,22 +1203,8 @@ document.addEventListener('submit', e => {
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
   if (f.id === 'exam') return startExam(d);
-  if (f.id === 'own') {
-    const base = WORDS.find(w => E.normEn(w.en) === E.normEn(d.en)) || {};
-    const r = E.add(state, { ...d, pos: base.pos, level: base.level }, new Date());
-    if (r.error) return toast(r.error === 'duplicate' ? 'Bu kelime zaten listende' : 'Kelimeyi ve anlamını yaz');
-    save(); f.reset(); $('#en').focus(); toast(`${r.word.en} eklendi`);
-  }
-  if (f.id === 'bulk') {
-    const bad = []; let n = 0, dup = 0;
-    for (const line of d.lines.split('\n').map(s => s.trim()).filter(Boolean)) {
-      const m = line.match(/^(.+?)\s*(?:=|\t|:|\s[-–]\s)\s*(.+)$/);
-      const r = m ? E.add(state, { en: m[1], tr: m[2] }, new Date()) : { error: 'empty' };
-      if (r.word) n++; else if (r.error === 'duplicate') dup++; else bad.push(line);
-    }
-    save(); $('#lines').value = bad.join('\n');
-    toast([`${n} kelime eklendi`, dup && `${dup} tanesi zaten vardı`, bad.length && `${bad.length} satır anlaşılamadı`].filter(Boolean).join(', '));
-  }
+  if (f.id === 'own') return busy(f, () => addOwn(d, f));
+  if (f.id === 'bulk') return busy(f, () => addBulk(d));
   if (f.id === 'edit') {
     const w = byId(f.dataset.id), same = E.find(state, d.en);
     if (!E.normEn(d.en) || !d.tr.trim()) return toast('Kelime ve anlam boş olamaz');
@@ -1101,15 +1214,13 @@ document.addEventListener('submit', e => {
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); }
+  if (e.target.id === 'en') lookSoon();
+  if (e.target.id === 'tr' && look && look.r && options().length) paintLook();
   if (e.target.id === 'msg') growMsg();
   if (e.target.id === 'note-search') { noteQuery = e.target.value; $('#note-rows').innerHTML = noteRows(); }
   if (e.target.id === 'n-title' || e.target.id === 'n-text') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 600); }
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'en') {
-    const w = WORDS.find(x => E.normEn(x.en) === E.normEn(e.target.value));
-    if (w) { if (!$('#tr').value) $('#tr').value = w.tr; if (!$('#ex').value) $('#ex').value = w.ex; }
-  }
   if (e.target.id === 'push-toggle') setPush(e.target);
   if (e.target.id === 'share-progress') setSharing(e.target);
   if (e.target.id === 'photo' && e.target.files[0]) { setPhoto(e.target.files[0]); e.target.value = ''; }
