@@ -74,6 +74,14 @@ input:focus,textarea:focus{outline:0;border-color:var(--hot)}
 .result strong{font-size:20px}.result p{margin:4px 0}
 .steps.big{margin-top:10px}.steps.big i{flex:1;height:12px;background:light-dark(#fff,#0005)}.steps.big i.on{background:var(--sun2)}.steps.big.done i{background:var(--hot)}
 .end{margin-top:auto;padding-top:14px}
+#tabs button{position:relative}#tabs [data-badge]::after{content:attr(data-badge);position:absolute;top:-5px;right:0;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--hot);color:var(--on-hot);font-size:13px;line-height:20px;font-weight:700}
+.rows .ava{flex:none}.ava.sm{width:46px;height:46px;font-size:20px}
+.pal{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.rows .mini{width:auto;flex:none;border:0;border-radius:12px;padding:6px 12px;background:var(--field);font-weight:700;font-size:15px}.rows .mini.main{background:var(--hot);color:var(--on-hot)}
+.rows .did{color:var(--ok);font-weight:700}
+.check{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:17px;min-height:44px}.check input{flex:none;width:24px;min-height:24px;height:24px;margin:1px 0 0;accent-color:var(--hot)}
+.check small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.pick{max-height:34dvh;overflow:auto}
 textarea.short{min-height:76px}
 .err{color:var(--hot);font-weight:600;font-size:15px;margin:0}.err:empty{display:none}
 .btn:disabled{opacity:.6;cursor:default}

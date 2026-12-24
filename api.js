@@ -72,7 +72,7 @@ var Api = (function () {
       + (since ? '&synced_at=gte.' + encodeURIComponent(since) : '')),
     push: rows => call('POST', '/rest/v1/items?on_conflict=user_id,kind,id', { body: rows, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }),
 
-    profile: async () => (await call('GET', '/rest/v1/profiles?select=username,display_name,status_text,avatar_path&id=eq.' + uid()))[0] || null,
+    profile: async () => (await call('GET', '/rest/v1/profiles?select=username,display_name,status_text,avatar_path,share_progress&id=eq.' + uid()))[0] || null,
     createProfile: p => call('POST', '/rest/v1/profiles', { body: { ...p, id: uid() }, headers: { Prefer: 'return=minimal' } }),
     updateProfile: p => call('PATCH', '/rest/v1/profiles?id=eq.' + uid(), { body: p, headers: { Prefer: 'return=minimal' } }),
 
@@ -83,6 +83,8 @@ var Api = (function () {
     },
     getAvatar: path => call('GET', '/storage/v1/object/authenticated/avatars/' + path, { blob: true }),
     dropAvatar: path => call('DELETE', '/storage/v1/object/avatars', { body: { prefixes: [path] } }),
+    // Arkadaşlık işlerinin hepsi sunucudaki işlevlerden geçer.
+    rpc: (name, body) => call('POST', '/rest/v1/rpc/' + name, { body: body || {} }),
     deleteMe: () => call('POST', '/rest/v1/rpc/delete_me', { body: {} })
   };
 })();

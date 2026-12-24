@@ -68,6 +68,7 @@ const missed = () => state.words.filter(w => w.missDay === today());
 function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
   view.innerHTML = { home, add, list, notes, profile }[tab]();
+  badge();
 }
 
 function home() {
@@ -334,13 +335,15 @@ function profile() {
   let head, top = '';
   if (u && !Api.expired() && me && me.username) {
     head = `<div class="who">${avatar()}<div><h1>${esc(me.display_name || me.username)}</h1><p>@${esc(me.username)}</p></div></div>${me.status_text ? `<p>${esc(me.status_text)}</p>` : ''}`;
-    top = `<div class="pair"><button class="btn quiet" data-act="edit-profile">Profili düzenle</button><button class="btn quiet" data-act="account">Hesap</button></div><p class="soft small" id="sync" role="status">${syncText()}</p>`;
+    const seg = `<div class="seg" id="prof-seg">${profSeg()}</div>`;
+    if (profTab === 'friends') return `<header class="top">${head}</header><div class="body">${seg}${friends()}</div>`;
+    top = seg + `<div class="pair"><button class="btn quiet" data-act="edit-profile">Profili düzenle</button><button class="btn quiet" data-act="account">Hesap</button></div><p class="soft small" id="sync" role="status">${syncText()}</p>`;
   } else if (u && !Api.expired()) {
     head = '<h1>Son bir adım</h1>';
     top = me && me.missing ? `<form id="make-profile">${userField('')}<p class="err" role="alert"></p><button class="btn">Profili oluştur</button></form>` : '<p class="soft">Profilin yükleniyor.</p><button class="btn quiet" data-act="retry">Yeniden dene</button>';
   } else if (Api.ready()) {
     const up = authMode === 'up' && !u;
-    head = `<h1>${u ? 'Yeniden giriş yap' : 'Hesabın'}</h1><p>${u ? 'Oturumun sona ermiş. Kelimelerin bu cihazda duruyor, girince eşitlenir.' : 'Hesap açarsan kelimelerin ve notların telefon değişse de kaybolmaz.'}</p>`;
+    head = `<h1>${u ? 'Yeniden giriş yap' : invite ? '@' + esc(invite) + ' seni çağırıyor' : 'Hesabın'}</h1><p>${!u && invite ? 'Arkadaş olmak için hesap aç ya da giriş yap. Uygulama ana ekranında kuruluysa oradan girip bu kullanıcı adını eklemen yeterli.' : u ? 'Oturumun sona ermiş. Kelimelerin bu cihazda duruyor, girince eşitlenir.' : 'Hesap açarsan kelimelerin ve notların telefon değişse de kaybolmaz.'}</p>`;
     top = `${u ? '' : `<div class="seg"><button data-act="auth-mode" data-mode="in" aria-pressed="${!up}">Giriş yap</button><button data-act="auth-mode" data-mode="up" aria-pressed="${up}">Hesap aç</button></div>`}
       <form id="${up ? 'sign-up' : 'sign-in'}">${up ? userField('') : ''}<label>E-posta<input id="email" name="email" type="email" autocomplete="username" required value="${esc(u ? u.email : '')}"></label>
       <label>Şifre<input id="password" name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required minlength="${up ? 8 : 1}" maxlength="72"></label>
@@ -348,6 +351,174 @@ function profile() {
       <p class="err" role="alert"></p><button class="btn">${up ? 'Hesap aç' : 'Giriş yap'}</button></form>`;
   } else { head = '<h1>İlerleme</h1>'; }
   return `<header class="top">${head}</header><div class="body">${top}<div style="margin-top:${top ? 28 : 4}px">${s.nums}</div>${s.body}</div>`;
+}
+
+/* Arkadaşlar */
+const INVITE = 'befu.davet', faces = new Map();
+let profTab = 'me', circle = null, inbox = [], circleErr = '', invite = localStorage.getItem(INVITE) || '';
+const signedIn = () => !!(Api.user() && !Api.expired() && me && me.username);
+const waiting = () => circle ? circle.filter(p => p.state === 'in').length + inbox.length : 0;
+const nameOf = p => p.display_name || p.username;
+const person = id => (circle || []).find(p => p.id === id);
+const plain = w => ({ en: w.en, tr: w.tr, ex: w.ex, pos: w.pos, level: w.level });
+
+// Davet linki: adresin sonundaki #ekle=kullaniciadi
+function readInvite() {
+  const m = location.hash.match(/^#ekle=([A-Za-z0-9_]{3,20})$/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname);
+  setInvite(m[1].toLowerCase()); tab = 'profile'; profTab = 'friends'; authMode = Api.user() ? 'in' : 'up';
+}
+function setInvite(name) { invite = name; try { name ? localStorage.setItem(INVITE, name) : localStorage.removeItem(INVITE); } catch (e) {} }
+
+function badge() {
+  const n = signedIn() ? waiting() : 0, b = $('#tabs [data-tab=profile]');
+  n ? b.dataset.badge = n : delete b.dataset.badge;
+  b.setAttribute('aria-label', n ? `Profil, ${n} yeni` : 'Profil');
+}
+async function loadCircle() {
+  if (!signedIn()) return;
+  const id = Api.user().id, same = () => Api.user() && Api.user().id === id;
+  try {
+    const [people, lists] = await Promise.all([Api.rpc('friend_list', { today: today() }), Api.rpc('list_inbox')]);
+    if (!same()) return;
+    circle = people; inbox = lists; circleErr = '';
+  } catch (e) { if (!e.code) console.error(e); if (!same()) return; circleErr = said(e); }
+  paintCircle();
+  for (const p of circle || []) if (p.avatar_path && !faces.has(p.avatar_path)) {
+    faces.set(p.avatar_path, '');
+    Api.getAvatar(p.avatar_path).then(b => { faces.set(p.avatar_path, URL.createObjectURL(b)); paintCircle(); }, () => faces.delete(p.avatar_path));
+  }
+}
+function paintCircle() {
+  badge();
+  const c = $('#circle'); if (c) c.innerHTML = circleBody();
+  const s = $('#prof-seg'); if (s) s.innerHTML = profSeg();
+}
+const face = p => p.avatar_path && faces.get(p.avatar_path) ? `<img class="ava sm" src="${faces.get(p.avatar_path)}" alt="">` : `<span class="ava sm" aria-hidden="true">${esc(nameOf(p)[0].toLocaleUpperCase('tr'))}</span>`;
+const profSeg = () => [['me', 'Profilim'], ['friends', 'Arkadaşlar' + (waiting() ? ` (${waiting()})` : '')]].map(([k, t]) =>
+  `<button data-act="prof-tab" data-mode="${k}" aria-pressed="${profTab === k}">${t}</button>`).join('');
+
+function progressLine(p) {
+  if (!p.sharing) return 'İlerlemesini paylaşmıyor';
+  return `${p.learned} öğrenilen, ${p.streak ? p.streak + ' gün üst üste' : 'seri yok'}`;
+}
+function friends() {
+  return `${invite && invite !== me.username ? `<div class="result ok"><strong>@${esc(invite)} seni davet etti</strong><p>İstek gönderirsen, onaylayınca arkadaş olursunuz.</p><div class="pair" style="margin-top:10px"><button class="btn quiet" data-act="invite-drop">Vazgeç</button><button class="btn" data-act="invite-yes">İstek gönder</button></div></div>` : ''}
+    <form id="add-friend"><label>Kullanıcı adıyla ekle<input id="friend-name" name="name" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" required maxlength="21" placeholder="kullanici_adi"></label>
+    <p class="err" role="alert"></p><div class="pair"><button type="button" class="btn quiet" data-act="invite-link">Davet linki</button><button class="btn">İstek gönder</button></div></form>
+    <div id="circle">${circleBody()}</div>
+    <h2>Gizlilik</h2><label class="check"><input type="checkbox" id="share-progress" ${me.share_progress === false ? '' : 'checked'}><span>Arkadaşlarım ilerlememi görsün<small>Öğrendiğin kelime sayısı, günlük serin ve bugün çalışıp çalışmadığın. Kelimelerin ve notların görünmez.</small></span></label>`;
+}
+function circleBody() {
+  if (!circle) return circleErr ? `<p class="err">${esc(circleErr)}</p><button class="btn quiet" data-act="circle-retry">Yeniden dene</button>` : '<p class="soft">Arkadaşların yükleniyor.</p>';
+  const of = s => circle.filter(p => p.state === s), pals = of('friend').sort((a, b) => (b.streak || 0) - (a.streak || 0) || nameOf(a).localeCompare(nameOf(b), 'tr'));
+  const row = (p, extra) => `<li class="pal">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>@${esc(p.username)}</em></span>${extra}</li>`;
+  const small = (act, p, t, main) => `<button class="mini${main ? ' main' : ''}" data-act="${act}" data-id="${p.id}">${t}</button>`;
+  const part = (title, list, f) => list.length ? `<h2>${title}</h2><ul class="rows">${list.map(f).join('')}</ul>` : '';
+  return `${circleErr ? `<p class="err">${esc(circleErr)}</p>` : ''}
+    ${part('Gelen istekler', of('in'), p => row(p, small('friend-no', p, 'Reddet') + small('friend-yes', p, 'Kabul et', true)))}
+    ${part('Sana gelen listeler', inbox, l => `<li><button data-act="list-open" data-id="${l.id}"><span><strong>${esc(l.title || 'Kelime listesi')}</strong><em>${esc(nameOf(l))} gönderdi</em></span><small>${l.words.length} kelime</small></button></li>`)}
+    <h2>Arkadaşların</h2>${pals.length ? `<ul class="rows">${pals.map(p => `<li><button data-act="friend-open" data-id="${p.id}">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>${progressLine(p)}</em></span>${p.worked_today ? '<small class="did">Bugün çalıştı</small>' : ''}</button></li>`).join('')}</ul>` : '<p class="soft">Henüz arkadaşın yok. Kullanıcı adını yaz ya da davet linkini gönder.</p>'}
+    ${part('Yanıt bekleyenler', of('out'), p => row(p, small('friend-remove', p, 'Geri al')))}
+    ${part('Engellediklerin', of('blocked'), p => row(p, small('friend-unblock', p, 'Engeli kaldır')))}`;
+}
+
+const ASKED = { sent: 'İstek gönderildi', accepted: 'Artık arkadaşsınız', already: 'Zaten arkadaşsınız', waiting: 'Bu kişiye zaten istek göndermiştin' };
+const REFUSED = { not_found: 'Bu kullanıcı adında biri bulunamadı.', self: 'Bu senin kullanıcı adın.', blocked: 'Bu kişiyi engellemişsin. Önce engeli kaldır.', limit: 'Yanıt bekleyen çok fazla isteğin var. Birkaçını geri al.', no_profile: 'Önce profilini oluştur.' };
+// Başarılıysa boş, değilse gösterilecek açıklama döner.
+async function ask(name) {
+  const r = await Api.rpc('friend_request', { name });
+  if (!ASKED[r]) return REFUSED[r] || 'İstek gönderilemedi.';
+  toast(ASKED[r]); await loadCircle(); return '';
+}
+async function friendAct(b, name, body, done) {
+  if (b.disabled) return;
+  b.disabled = true;
+  try { await Api.rpc(name, body); if (dlg.open) dlg.close(); toast(done); await loadCircle(); }
+  catch (e) { toast(said(e)); }
+  b.disabled = false;
+}
+const sure = (b, text) => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = text; return false; };
+
+let sendTo = null, sendFrom = 'active';
+const sendable = () => state.words.filter(w => sendFrom === 'all' || w.status === sendFrom).slice(0, 200);
+function sendRows() {
+  const ws = sendable();
+  return ws.length ? ws.map(w => `<label class="check"><input type="checkbox" name="w" value="${w.id}" checked><span>${esc(w.en)}<small>${esc(w.tr)}</small></span></label>`).join('') : '<p class="soft">Bu bölümde kelime yok.</p>';
+}
+function sendDialog() {
+  dlg.innerHTML = `<h2>${esc(nameOf(sendTo))} için liste</h2><div class="seg">${[['active', 'Çalıştığım'], ['learned', 'Öğrendiğim'], ['all', 'Hepsi']].map(([k, t]) => `<button data-act="send-from" data-mode="${k}" aria-pressed="${sendFrom === k}">${t}</button>`).join('')}</div>
+    <form id="send-list"><label>Listenin adı<input id="list-title" name="title" maxlength="60" placeholder="Bu haftanın kelimeleri"></label><div class="pick">${sendRows()}</div>
+    <p class="soft small">Yalnızca kelime, anlam ve örnek cümle gider. Notların ve ilerlemen gitmez.</p><p class="err" role="alert"></p>
+    <div><button class="btn">Gönder</button><button type="button" class="btn quiet" data-act="dlg-close">Vazgeç</button></div></form>`;
+  if (!dlg.open) dlg.showModal();
+}
+const friendForms = {
+  async 'add-friend'(d) {
+    const err = await ask(d.name.trim());
+    if (err) { const o = $('#add-friend .err'); if (o) o.textContent = err; } else { const i = $('#friend-name'); if (i) i.value = ''; }
+  },
+  async 'send-list'(d, f) {
+    const ids = new FormData(f).getAll('w'), out = f.querySelector('.err');
+    if (!ids.length) { out.textContent = 'En az bir kelime seç.'; return; }
+    const r = await Api.rpc('send_list', { who: sendTo.id, title: d.title.trim(), words: ids.map(byId).filter(Boolean).map(plain) });
+    if (r !== 'sent') { out.textContent = { not_friend: 'Artık arkadaş değilsiniz.', limit: 'Bu arkadaşında bekleyen çok liste var. Önce onlara baksın.' }[r] || 'Liste gönderilemedi.'; return; }
+    dlg.close(); toast('Liste gönderildi');
+  }
+};
+const friendActs = {
+  'prof-tab': b => { profTab = b.dataset.mode; if (document.activeElement) document.activeElement.blur(); render(); if (profTab === 'friends') loadCircle(); },
+  'circle-retry': () => loadCircle(),
+  'invite-drop': () => { setInvite(''); render(); },
+  'invite-yes': async b => {
+    b.disabled = true;
+    try { const err = await ask(invite); if (err) toast(err); setInvite(''); render(); } catch (e) { toast(said(e)); b.disabled = false; }
+  },
+  'invite-link': async () => {
+    const url = location.origin + location.pathname + '#ekle=' + me.username, text = `Befu'da birlikte İngilizce kelime çalışalım. Kullanıcı adım: ${me.username}`;
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Davet linki kopyalandı'); }
+    catch (e) { dlg.innerHTML = `<h2>Davet linkin</h2><p style="overflow-wrap:anywhere;user-select:all">${esc(url)}</p><button class="btn quiet" data-act="dlg-close">Kapat</button>`; dlg.showModal(); }
+  },
+  'friend-yes': b => friendAct(b, 'friend_answer', { who: b.dataset.id, yes: true }, 'Artık arkadaşsınız'),
+  'friend-no': b => friendAct(b, 'friend_answer', { who: b.dataset.id, yes: false }, 'İstek reddedildi'),
+  'friend-remove': b => {
+    const pal = person(b.dataset.id), isPal = pal && pal.state === 'friend';
+    if (isPal && !sure(b, 'Emin misin? Çıkarmak için tekrar dokun')) return;
+    friendAct(b, 'friend_remove', { who: b.dataset.id }, isPal ? 'Arkadaşlıktan çıkarıldı' : 'İstek geri alındı');
+  },
+  'friend-block': b => { if (sure(b, 'Emin misin? Engellemek için tekrar dokun')) friendAct(b, 'block_user', { who: b.dataset.id }, 'Engellendi'); },
+  'friend-unblock': b => friendAct(b, 'unblock_user', { who: b.dataset.id }, 'Engel kaldırıldı'),
+  'friend-open': b => {
+    const p = person(b.dataset.id); if (!p) return;
+    dlg.innerHTML = `<div class="who">${face(p)}<div><h2 style="margin:0">${esc(nameOf(p))}</h2><p class="soft">@${esc(p.username)}</p></div></div>${p.status_text ? `<p>${esc(p.status_text)}</p>` : ''}
+      ${p.sharing ? `<div class="nums" style="margin:20px 0 8px"><div><b>${p.learned}</b>öğrenilen</div><div><b>${p.streak}</b>gün üst üste</div></div><p>${p.worked_today ? 'Bugün çalıştı.' : 'Bugün henüz çalışmadı.'}</p>` : '<p class="soft">İlerlemesini paylaşmıyor.</p>'}
+      <button class="btn" data-act="send-open" data-id="${p.id}">Kelime listesi gönder</button><button class="btn quiet" data-act="dlg-close">Kapat</button>
+      <button class="link" data-act="friend-remove" data-id="${p.id}">Arkadaşlıktan çıkar</button><br><button class="link" data-act="friend-block" data-id="${p.id}">Engelle</button>`;
+    dlg.showModal();
+  },
+  'send-open': b => { sendTo = person(b.dataset.id); sendFrom = count('active') ? 'active' : 'all'; if (sendTo) sendDialog(); },
+  'send-from': b => { const t = $('#list-title').value; sendFrom = b.dataset.mode; sendDialog(); $('#list-title').value = t; },
+  'list-open': b => {
+    const l = inbox.find(x => x.id === b.dataset.id); if (!l) return;
+    const fresh = l.words.filter(w => !E.find(state, w.en)).length;
+    dlg.innerHTML = `<h2>${esc(l.title || 'Kelime listesi')}</h2><p class="soft">${esc(nameOf(l))} gönderdi</p><ul class="rows pick">${l.words.map(w => `<li class="pal"><span><strong>${esc(w.en)}</strong>${esc(w.tr)}</span>${E.find(state, w.en) ? '<small>Listende var</small>' : ''}</li>`).join('')}</ul>
+      ${fresh ? `<button class="btn" data-act="list-take" data-id="${l.id}">${fresh} kelimeyi ekle</button>` : ''}<button class="btn quiet" data-act="dlg-close">Sonra bakarım</button><button class="link" data-act="list-drop" data-id="${l.id}">Listeyi sil</button>`;
+    dlg.showModal();
+  },
+  'list-take': b => {
+    const l = inbox.find(x => x.id === b.dataset.id); if (!l || b.disabled) return;
+    let n = 0; for (const w of l.words) if (E.add(state, w, new Date()).word) n++;
+    lastScan = null; save(); friendAct(b, 'drop_list', { share: l.id }, `${n} kelime eklendi`);
+  },
+  'list-drop': b => { if (sure(b, 'Silmek için tekrar dokun')) friendAct(b, 'drop_list', { share: b.dataset.id }, 'Liste silindi'); }
+};
+async function setSharing(box) {
+  const v = box.checked; box.disabled = true;
+  try { await Api.updateProfile({ share_progress: v }); keepMe({ ...me, share_progress: v }); toast(v ? 'Arkadaşların ilerlemeni görebilir' : 'İlerlemen artık gizli'); }
+  catch (e) { box.checked = !v; toast(said(e)); }
+  box.disabled = false;
 }
 
 const typing = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName);
@@ -402,6 +573,7 @@ async function loadMe() {
     }
   } catch (e) { if (!e.code) console.error(e); }
   if (tab === 'profile') refreshView();
+  loadCircle();
 }
 const dataUrl = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
 
@@ -419,7 +591,7 @@ async function entered() {
 async function makeProfile(username) {
   await Api.createProfile({ username: username.toLowerCase(), display_name: username });
 }
-function left() { keepMe(null); syncState = ''; lastScan = null; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
+function left() { keepMe(null); circle = null; inbox = []; circleErr = ''; profTab = 'me'; for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; lastScan = null; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
 
 const accountForms = {
   async 'sign-up'(d) {
@@ -501,6 +673,7 @@ dlg.addEventListener('close', () => { if (tab === 'profile') refreshView(); });
 const acts = {
   tab: b => { tab = b.dataset.tab; render(); scrollTo(0, 0); },
   ...accountActs,
+  ...friendActs,
   'go-add': b => { tab = 'add'; addMode = b.dataset.mode; render(); scrollTo(0, 0); },
   'add-mode': b => { addMode = b.dataset.mode; render(); },
   level: b => { scanLevel = b.dataset.level; render(); },
@@ -536,6 +709,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, d = Object.fromEntries(new FormData(f));
+  if (friendForms[f.id]) return busy(f, () => friendForms[f.id](d, f));
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
   if (f.id === 'own') {
@@ -571,6 +745,7 @@ document.addEventListener('change', e => {
     const w = WORDS.find(x => E.normEn(x.en) === E.normEn(e.target.value));
     if (w) { if (!$('#tr').value) $('#tr').value = w.tr; if (!$('#ex').value) $('#ex').value = w.ex; }
   }
+  if (e.target.id === 'share-progress') setSharing(e.target);
   if (e.target.id === 'photo' && e.target.files[0]) { setPhoto(e.target.files[0]); e.target.value = ''; }
   if (e.target.id === 'file' && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ''; }
 });
@@ -579,12 +754,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && quiz) clos
 document.addEventListener('visibilitychange', () => { 
   if (document.hidden) return flushNote();
   if (!quiz && !dlg.open && !openNote && tab === 'home') render();
-  syncNow();
+  syncNow(); loadCircle();
 });
-window.addEventListener('online', () => syncNow());
+window.addEventListener('online', () => { syncNow(); loadCircle(); });
+window.addEventListener('hashchange', () => { readInvite(); if (invite) refreshView(); });
 // Uygulama iki sekmede açıksa biri diğerinin kaydını ezmesin.
 window.addEventListener('storage', e => { if (e.key === store() && !quiz && !openNote) { state = load(); refreshView(); } });
 
+readInvite();
 render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
