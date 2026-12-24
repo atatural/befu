@@ -89,10 +89,27 @@ function home() {
     : `${due ? '<button class="btn" data-act="start">Teste başla</button>' : '<button class="btn" data-act="go-add" data-mode="scan">Yeni kelime ekle</button>'}
        ${miss ? `<button class="btn quiet" data-act="start-missed">Bugünkü yanlışlarım (${miss})</button>` : ''}
        <p class="soft small">${count('active')} kelime çalışılıyor${count('queue') ? `, ${count('queue')} kelime sırada bekliyor` : ''}.</p>
+       <div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>
+       <div id="panel">${panel()}</div>${lastNote()}
        <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ['placement', 'Seviye testi', 'A1 ile C1 arasında yerini gör']]
          .map(([a, t, d]) => `<li><button data-act="${a}"><span><strong>${t}</strong>${d}</span></button></li>`).join('')}</ul>
        <p class="soft small">Bunlar alıştırma içindir, kelimelerin adımını değiştirmez.</p>`}
   </div>`;
+}
+
+const answered = () => { const h = state.history[today()]; return h ? h.right + h.wrong : 0; };
+function lastNote() {
+  const n = state.notes.slice().sort((a, b) => b.at - a.at)[0];
+  return n ? `<h2>Son notun</h2><ul class="rows"><li><button data-act="note-open" data-id="${n.id}"><span><strong>${esc(n.title || 'Başlıksız')}</strong><em>${esc(n.text.slice(0, 90))}</em></span><small>${when(n.at)}</small></button></li></ul>` : '';
+}
+// Bugün ekranındaki arkadaş bölümü: önce bekleyenler, sonra kim çalışmış.
+function panel() {
+  if (!signedIn() || !circle) return '';
+  const asks = circle.filter(p => p.state === 'in').length, pals = circle.filter(p => p.state === 'friend')
+    .sort((a, b) => !!unread[b.id] - !!unread[a.id] || !!b.worked_today - !!a.worked_today || (b.streak || 0) - (a.streak || 0) || nameOf(a).localeCompare(nameOf(b), 'tr'));
+  const news = [asks && `${asks} arkadaşlık isteği`, inbox.length && `${inbox.length} kelime listesi`].filter(Boolean).join(', ');
+  return `${news ? `<button class="btn quiet" data-act="go-friends">${news} seni bekliyor</button>` : ''}
+    <h2>Arkadaşların bugün</h2>${pals.length ? `<ul class="rows">${pals.slice(0, 5).map(palRow).join('')}</ul>${pals.length > 5 ? '<button class="link" data-act="go-friends">Hepsini gör</button>' : ''}` : '<p class="soft">Henüz arkadaşın yok.</p><button class="btn quiet" data-act="go-friends">Arkadaş ekle</button>'}`;
 }
 
 const scanNext = () => WORDS.find(w => w.level === scanLevel && !state.known.includes(w.en) && !E.find(state, w.en));
@@ -516,6 +533,7 @@ async function loadCircle() {
 function paintCircle() {
   badge();
   const c = $('#circle'); if (c) c.innerHTML = circleBody();
+  const h = $('#panel'); if (h) h.innerHTML = panel();
   const s = $('#prof-seg'); if (s) s.innerHTML = profSeg();
 }
 const face = p => p.avatar_path && faces.get(p.avatar_path) ? `<img class="ava sm" src="${faces.get(p.avatar_path)}" alt="">` : `<span class="ava sm" aria-hidden="true">${esc(nameOf(p)[0].toLocaleUpperCase('tr'))}</span>`;
@@ -533,6 +551,7 @@ function friends() {
     <div id="circle">${circleBody()}</div>
     <h2>Gizlilik</h2><label class="check"><input type="checkbox" id="share-progress" ${me.share_progress === false ? '' : 'checked'}><span>Arkadaşlarım ilerlememi görsün<small>Öğrendiğin kelime sayısı, günlük serin ve bugün çalışıp çalışmadığın. Kelimelerin ve notların görünmez.</small></span></label>${pushRow()}`;
 }
+const palRow = p => `<li class="pal"><button data-act="friend-open" data-id="${p.id}">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>${progressLine(p)}</em>${p.worked_today ? '<small class="did">Bugün çalıştı</small>' : ''}</span></button><button class="mini${unread[p.id] ? ' main' : ''}" data-act="chat-open" data-id="${p.id}">${unread[p.id] ? unread[p.id] + ' yeni mesaj' : 'Mesaj'}</button></li>`;
 function circleBody() {
   if (!circle) return circleErr ? `<p class="err">${esc(circleErr)}</p><button class="btn quiet" data-act="circle-retry">Yeniden dene</button>` : '<p class="soft">Arkadaşların yükleniyor.</p>';
   const of = s => circle.filter(p => p.state === s), pals = of('friend').sort((a, b) => (b.streak || 0) - (a.streak || 0) || nameOf(a).localeCompare(nameOf(b), 'tr'));
@@ -542,7 +561,7 @@ function circleBody() {
   return `${circleErr ? `<p class="err">${esc(circleErr)}</p>` : ''}
     ${part('Gelen istekler', of('in'), p => row(p, small('friend-no', p, 'Reddet') + small('friend-yes', p, 'Kabul et', true)))}
     ${part('Sana gelen listeler', inbox, l => `<li><button data-act="list-open" data-id="${l.id}"><span><strong>${esc(l.title || 'Kelime listesi')}</strong><em>${esc(nameOf(l))} gönderdi</em></span><small>${l.words.length} kelime</small></button></li>`)}
-    <h2>Arkadaşların</h2>${pals.length ? `<ul class="rows">${pals.map(p => `<li class="pal"><button data-act="friend-open" data-id="${p.id}">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>${progressLine(p)}</em>${p.worked_today ? '<small class="did">Bugün çalıştı</small>' : ''}</span></button><button class="mini${unread[p.id] ? ' main' : ''}" data-act="chat-open" data-id="${p.id}">${unread[p.id] ? unread[p.id] + ' yeni mesaj' : 'Mesaj'}</button></li>`).join('')}</ul>` : '<p class="soft">Henüz arkadaşın yok. Kullanıcı adını yaz ya da davet linkini gönder.</p>'}
+    <h2>Arkadaşların</h2>${pals.length ? `<ul class="rows">${pals.map(palRow).join('')}</ul>` : '<p class="soft">Henüz arkadaşın yok. Kullanıcı adını yaz ya da davet linkini gönder.</p>'}
     ${part('Yanıt bekleyenler', of('out'), p => row(p, small('friend-remove', p, 'Geri al')))}
     ${part('Engellediklerin', of('blocked'), p => row(p, small('friend-unblock', p, 'Engeli kaldır')))}`;
 }
@@ -654,7 +673,7 @@ async function loadUnread() {
   try { const r = await Api.rpc('unread'); if (!Api.user() || Api.user().id !== id) return; unread = Object.fromEntries(r.map(x => [x.who, x.n])); }
   catch (e) { if (!e.code) console.error(e); return; }
   if (chat) delete unread[chat.who.id];
-  const c = $('#circle'); if (c && !c.contains(document.activeElement)) paintCircle(); else badge();
+  const c = $('#circle') || $('#panel'); if (c && !c.contains(document.activeElement)) paintCircle(); else badge();
 }
 const clock = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 function bubbles() {
@@ -961,7 +980,8 @@ dlg.addEventListener('close', () => { if (tab === 'profile') refreshView(); });
 
 /* Olaylar */
 const acts = {
-  tab: b => { tab = b.dataset.tab; render(); scrollTo(0, 0); },
+  tab: b => { tab = b.dataset.tab; render(); scrollTo(0, 0); if (tab === 'home') loadCircle(); },
+  'go-friends': () => { tab = 'profile'; profTab = 'friends'; render(); scrollTo(0, 0); loadCircle(); },
   ...accountActs,
   ...friendActs,
   ...chatActs,

@@ -48,7 +48,8 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--hot)}
 .steps{display:flex;gap:3px;flex:none}.steps i{width:7px;height:20px;border-radius:3px;background:var(--line)}
 .steps i.on{background:var(--sun2)}.steps.done i{background:var(--hot)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.nums b{display:block;font-size:38px;line-height:1;font-weight:800}
+.nums.mine{margin-top:22px}.nums b{display:block;font-size:38px;line-height:1;font-weight:800}
+.nums.mine{margin:22px 0 18px}.nums.mine b{font-size:30px}
 .days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:150px}
 .days div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:var(--soft)}
 .days i{display:block;background:var(--sun2);border-radius:5px 5px 0 0;min-height:3px}
