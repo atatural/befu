@@ -364,6 +364,8 @@ const plain = w => ({ en: w.en, tr: w.tr, ex: w.ex, pos: w.pos, level: w.level }
 
 // Davet linki: adresin sonundaki #ekle=kullaniciadi
 function readInvite() {
+  const c = location.hash.match(/^#sohbet=([a-z0-9_]{3,20})$/);
+  if (c) { history.replaceState(null, '', location.pathname); pendingChat = c[1]; tab = 'profile'; profTab = 'friends'; return openPending(); }
   const m = location.hash.match(/^#ekle=([A-Za-z0-9_]{3,20})$/);
   if (!m) return;
   history.replaceState(null, '', location.pathname);
@@ -372,8 +374,9 @@ function readInvite() {
 function setInvite(name) { invite = name; try { name ? localStorage.setItem(INVITE, name) : localStorage.removeItem(INVITE); } catch (e) {} }
 
 function badge() {
-  const n = signedIn() ? waiting() : 0, b = $('#tabs [data-tab=profile]');
+  const n = signedIn() ? waiting() + unreadTotal() : 0, b = $('#tabs [data-tab=profile]');
   n ? b.dataset.badge = n : delete b.dataset.badge;
+  if (navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {});
   b.setAttribute('aria-label', n ? `Profil, ${n} yeni` : 'Profil');
 }
 async function loadCircle() {
@@ -382,7 +385,7 @@ async function loadCircle() {
   try {
     const [people, lists] = await Promise.all([Api.rpc('friend_list', { today: today() }), Api.rpc('list_inbox')]);
     if (!same()) return;
-    circle = people; inbox = lists; circleErr = '';
+    circle = people; inbox = lists; circleErr = ''; openPending(); loadUnread();
   } catch (e) { if (!e.code) console.error(e); if (!same()) return; circleErr = said(e); }
   paintCircle();
   for (const p of circle || []) if (p.avatar_path && !faces.has(p.avatar_path)) {
@@ -408,7 +411,7 @@ function friends() {
     <form id="add-friend"><label>Kullanıcı adıyla ekle<input id="friend-name" name="name" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" required maxlength="21" placeholder="kullanici_adi"></label>
     <p class="err" role="alert"></p><div class="pair"><button type="button" class="btn quiet" data-act="invite-link">Davet linki</button><button class="btn">İstek gönder</button></div></form>
     <div id="circle">${circleBody()}</div>
-    <h2>Gizlilik</h2><label class="check"><input type="checkbox" id="share-progress" ${me.share_progress === false ? '' : 'checked'}><span>Arkadaşlarım ilerlememi görsün<small>Öğrendiğin kelime sayısı, günlük serin ve bugün çalışıp çalışmadığın. Kelimelerin ve notların görünmez.</small></span></label>`;
+    <h2>Gizlilik</h2><label class="check"><input type="checkbox" id="share-progress" ${me.share_progress === false ? '' : 'checked'}><span>Arkadaşlarım ilerlememi görsün<small>Öğrendiğin kelime sayısı, günlük serin ve bugün çalışıp çalışmadığın. Kelimelerin ve notların görünmez.</small></span></label>${pushRow()}`;
 }
 function circleBody() {
   if (!circle) return circleErr ? `<p class="err">${esc(circleErr)}</p><button class="btn quiet" data-act="circle-retry">Yeniden dene</button>` : '<p class="soft">Arkadaşların yükleniyor.</p>';
@@ -419,7 +422,7 @@ function circleBody() {
   return `${circleErr ? `<p class="err">${esc(circleErr)}</p>` : ''}
     ${part('Gelen istekler', of('in'), p => row(p, small('friend-no', p, 'Reddet') + small('friend-yes', p, 'Kabul et', true)))}
     ${part('Sana gelen listeler', inbox, l => `<li><button data-act="list-open" data-id="${l.id}"><span><strong>${esc(l.title || 'Kelime listesi')}</strong><em>${esc(nameOf(l))} gönderdi</em></span><small>${l.words.length} kelime</small></button></li>`)}
-    <h2>Arkadaşların</h2>${pals.length ? `<ul class="rows">${pals.map(p => `<li><button data-act="friend-open" data-id="${p.id}">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>${progressLine(p)}</em></span>${p.worked_today ? '<small class="did">Bugün çalıştı</small>' : ''}</button></li>`).join('')}</ul>` : '<p class="soft">Henüz arkadaşın yok. Kullanıcı adını yaz ya da davet linkini gönder.</p>'}
+    <h2>Arkadaşların</h2>${pals.length ? `<ul class="rows">${pals.map(p => `<li class="pal"><button data-act="friend-open" data-id="${p.id}">${face(p)}<span><strong>${esc(nameOf(p))}</strong><em>${progressLine(p)}</em>${p.worked_today ? '<small class="did">Bugün çalıştı</small>' : ''}</span></button><button class="mini${unread[p.id] ? ' main' : ''}" data-act="chat-open" data-id="${p.id}">${unread[p.id] ? unread[p.id] + ' yeni mesaj' : 'Mesaj'}</button></li>`).join('')}</ul>` : '<p class="soft">Henüz arkadaşın yok. Kullanıcı adını yaz ya da davet linkini gönder.</p>'}
     ${part('Yanıt bekleyenler', of('out'), p => row(p, small('friend-remove', p, 'Geri al')))}
     ${part('Engellediklerin', of('blocked'), p => row(p, small('friend-unblock', p, 'Engeli kaldır')))}`;
 }
@@ -435,7 +438,7 @@ async function ask(name) {
 async function friendAct(b, name, body, done) {
   if (b.disabled) return;
   b.disabled = true;
-  try { await Api.rpc(name, body); if (dlg.open) dlg.close(); toast(done); await loadCircle(); }
+  try { await Api.rpc(name, body); if (dlg.open) dlg.close(); if (chat && /remove|block/.test(name)) closeChat(); toast(done); await loadCircle(); }
   catch (e) { toast(said(e)); }
   b.disabled = false;
 }
@@ -494,8 +497,8 @@ const friendActs = {
     const p = person(b.dataset.id); if (!p) return;
     dlg.innerHTML = `<div class="who">${face(p)}<div><h2 style="margin:0">${esc(nameOf(p))}</h2><p class="soft">@${esc(p.username)}</p></div></div>${p.status_text ? `<p>${esc(p.status_text)}</p>` : ''}
       ${p.sharing ? `<div class="nums" style="margin:20px 0 8px"><div><b>${p.learned}</b>öğrenilen</div><div><b>${p.streak}</b>gün üst üste</div></div><p>${p.worked_today ? 'Bugün çalıştı.' : 'Bugün henüz çalışmadı.'}</p>` : '<p class="soft">İlerlemesini paylaşmıyor.</p>'}
-      <button class="btn" data-act="send-open" data-id="${p.id}">Kelime listesi gönder</button><button class="btn quiet" data-act="dlg-close">Kapat</button>
-      <button class="link" data-act="friend-remove" data-id="${p.id}">Arkadaşlıktan çıkar</button><br><button class="link" data-act="friend-block" data-id="${p.id}">Engelle</button>`;
+      ${chat ? '' : `<button class="btn" data-act="chat-open" data-id="${p.id}">Mesaj yaz</button>`}<button class="btn ${chat ? '' : 'quiet'}" data-act="send-open" data-id="${p.id}">Kelime listesi gönder</button><button class="btn quiet" data-act="dlg-close">Kapat</button>
+      <button class="link" data-act="friend-remove" data-id="${p.id}">Arkadaşlıktan çıkar</button><br><button class="link" data-act="friend-block" data-id="${p.id}">Engelle</button><br><button class="link" data-act="report-open" data-id="${p.id}">Şikâyet et</button>`;
     dlg.showModal();
   },
   'send-open': b => { sendTo = person(b.dataset.id); sendFrom = count('active') ? 'active' : 'all'; if (sendTo) sendDialog(); },
@@ -521,8 +524,174 @@ async function setSharing(box) {
   box.disabled = false;
 }
 
+/* Mesajlar */
+const drafts = new Map(), NOTIFY = 'befu.bildirim';
+let chat = null, unread = {}, chatTimer = 0, pendingChat = '';
+const unreadTotal = () => Object.values(unread).reduce((a, n) => a + n, 0);
+async function loadUnread() {
+  if (!signedIn() || document.hidden) return;
+  const id = Api.user().id;
+  try { const r = await Api.rpc('unread'); if (!Api.user() || Api.user().id !== id) return; unread = Object.fromEntries(r.map(x => [x.who, x.n])); }
+  catch (e) { if (!e.code) console.error(e); return; }
+  if (chat) delete unread[chat.who.id];
+  const c = $('#circle'); if (c && !c.contains(document.activeElement)) paintCircle(); else badge();
+}
+const clock = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+function bubbles() {
+  let day = '';
+  return chat.list.map(m => {
+    const d = when(m.created_at), head = d === day ? '' : `<p class="day">${d}</p>`; day = d;
+    const inner = `<span>${esc(m.body)}</span><small>${clock(m.created_at)}</small>`;
+    return head + (m.mine ? `<button class="msg mine" data-act="msg-tap" data-id="${m.id}" aria-label="Mesajın: ${esc(m.body)}">${inner}</button>` : `<div class="msg">${inner}</div>`);
+  }).join('');
+}
+function openChat(p) {
+  if (dlg.open) dlg.close();
+  if (chat) closeChat(true);
+  const c = chat = { who: p, list: [], more: false };
+  full.hidden = false; document.body.style.overflow = 'hidden'; full.setAttribute('aria-label', 'Sohbet');
+  full.innerHTML = `<div class="qwrap chat"><div class="bar"><button data-act="chat-close">Geri</button>${face(p)}<strong>${esc(nameOf(p))}</strong><button data-act="chat-menu" data-id="${p.id}">Seçenekler</button></div>
+    <div id="msgs" role="log" aria-label="Mesajlar"><p class="soft">Mesajlar yükleniyor.</p></div>
+    <form id="say"><textarea id="msg" name="body" rows="1" maxlength="1000" aria-label="Mesajın" placeholder="Mesaj yaz">${esc(drafts.get(p.id) || '')}</textarea><button class="btn">Gönder</button></form></div>`;
+  fitChat();
+  pullChat(c, true);
+}
+function paintChat(stick) {
+  const box = $('#msgs'); if (!box) return;
+  const near = stick || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  box.innerHTML = (chat.more ? '<button class="link" data-act="chat-more">Daha eskiler</button>' : '') + (chat.list.length ? bubbles() : `<p class="soft">Henüz mesaj yok. ${esc(nameOf(chat.who))} için ilk mesajı yaz.</p>`);
+  if (near) box.scrollTop = box.scrollHeight;
+}
+function addMessages(c, rows) {
+  const have = new Set(c.list.map(m => m.id));
+  c.list = c.list.concat(rows.filter(m => !have.has(m.id))).sort((a, b) => a.id - b.id);
+}
+async function pullChat(c, first) {
+  clearTimeout(chatTimer);
+  if (chat !== c) return;
+  if (!document.hidden) try {
+    const last = c.seen || 0, rows = await Api.rpc('chat_page', first ? { who: c.who.id } : { who: c.who.id, after_id: last });
+    if (chat !== c) return;
+    if (first) c.more = rows.length === 50;
+    if (first || rows.length) {
+      addMessages(c, rows); c.seen = Math.max(last, ...rows.map(m => m.id)); paintChat(first);
+      const theirs = rows.filter(m => !m.mine).map(m => m.id);
+      if (theirs.length) { await Api.rpc('mark_read', { who: c.who.id, upto: Math.max(...theirs) }); delete unread[c.who.id]; badge(); }
+    }
+    first = false; c.ready = true;
+  } catch (e) {
+    if (!e.code) console.error(e);
+    if (chat === c && !c.ready) $('#msgs').innerHTML = `<p class="err">${esc(said(e))}</p>`;
+  }
+  if (chat === c) { clearTimeout(chatTimer); chatTimer = setTimeout(() => pullChat(c, first), 4000); }
+}
+function closeChat(quiet) {
+  const t = $('#msg'); if (t) t.value.trim() ? drafts.set(chat.who.id, t.value) : drafts.delete(chat.who.id);
+  clearTimeout(chatTimer); chat = null; full.hidden = true; full.innerHTML = ''; full.style.height = ''; full.style.top = ''; document.body.style.overflow = ''; full.setAttribute('aria-label', 'Test');
+  if (!quiet) { render(); loadUnread(); }
+}
+// iPhone klavyesi açılınca yazı alanı altında kalmasın.
+function fitChat() {
+  const vv = window.visualViewport; if (!chat || !vv) return;
+  const box = $('#msgs'), near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  full.style.height = vv.height + 'px'; full.style.top = vv.offsetTop + 'px';
+  if (near) box.scrollTop = box.scrollHeight;
+}
+if (window.visualViewport) for (const n of ['resize', 'scroll']) visualViewport.addEventListener(n, fitChat);
+function openPending() {
+  if (!pendingChat || !circle || quiz || openNote) return;
+  const p = circle.find(x => x.username === pendingChat && x.state === 'friend'); pendingChat = '';
+  if (p) openChat(p);
+}
+
+/* Bildirim */
+const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const onPhone = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const pushOn = () => canPush() && Notification.permission === 'granted' && localStorage.getItem(NOTIFY) === Api.user().id;
+function pushRow() {
+  if (!canPush()) return `<h2>Bildirimler</h2><p class="soft">${onPhone() ? 'Mesaj gelince bildirim almak için Befu\'yu Safari\'den ana ekrana ekle ve oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.'}</p>`;
+  return `<h2>Bildirimler</h2><label class="check"><input type="checkbox" id="push-toggle" ${pushOn() ? 'checked' : ''}><span>Mesaj gelince haber ver<small>Bildirimde yalnızca gönderenin adı görünür, mesajın içeriği görünmez.</small></span></label>`;
+}
+async function subscribe() {
+  const key = await Api.rpc('push_public_key');
+  if (!key) throw Object.assign(new Error('no_push'), { code: 'no_push' });
+  const reg = await navigator.serviceWorker.ready, raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+  const j = sub.toJSON();
+  await Api.rpc('push_save', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+}
+async function unsubscribe() {
+  localStorage.removeItem(NOTIFY);
+  if (!canPush()) return;
+  const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+  if (!sub) return;
+  await Api.rpc('push_drop', { endpoint: sub.endpoint }).catch(() => {});
+  await sub.unsubscribe();
+}
+async function setPush(box) {
+  const on = box.checked; box.disabled = true;
+  try {
+    if (on) {
+      if (await Notification.requestPermission() !== 'granted') { box.checked = false; toast('Bildirime izin verilmedi. Telefonun Ayarlar bölümünden açabilirsin.'); }
+      else { await subscribe(); localStorage.setItem(NOTIFY, Api.user().id); toast('Bildirimler açık'); }
+    } else { await unsubscribe(); toast('Bildirimler kapalı'); }
+  } catch (e) { if (!e.code || typeof e.code === 'number') console.error(e); box.checked = pushOn(); toast(MSG[e.code] || 'Bildirimler açılamadı, biraz sonra tekrar dene.'); }
+  box.disabled = false;
+}
+// Telefonun adresi zamanla değişebilir; uygulama açılınca tazelenir.
+function renewPush() { if (signedIn() && pushOn()) subscribe().catch(() => {}); }
+
+const WHY = [['rahatsiz', 'Rahatsız ediyor'], ['uygunsuz', 'Uygunsuz içerik'], ['spam', 'İstenmeyen mesaj'], ['diger', 'Başka bir sebep']];
+const chatForms = {
+  async say(d, f) {
+    const c = chat, t = $('#msg'), text = d.body.trim(); if (!text) return t.focus();
+    const r = await Api.rpc('send_message', { who: c.who.id, body: text });
+    if (r.result !== 'sent') return toast({ not_friend: 'Artık arkadaş değilsiniz.', limit: 'Çok hızlı yazıyorsun. Bir dakika bekle.' }[r.result] || 'Mesaj gönderilemedi.');
+    drafts.delete(c.who.id);
+    if (chat !== c) return;
+    addMessages(c, [{ id: r.id, mine: true, body: text, created_at: r.created_at }]); t.value = ''; growMsg(); paintChat(true); t.focus();
+  },
+  async report(d, f) {
+    const id = f.dataset.id, r = await Api.rpc('report_user', { who: id, reason: d.reason, note: d.note });
+    if (r !== 'sent') { f.querySelector('.err').textContent = r === 'limit' ? 'Bugün çok fazla şikâyet gönderdin. Yarın tekrar dene.' : 'Bu kişi şikâyet edilemedi.'; return; }
+    if (d.block) await Api.rpc('block_user', { who: id });
+    dlg.close(); if (chat && d.block) closeChat(); toast(d.block ? 'Şikâyetin iletildi, kişi engellendi' : 'Şikâyetin iletildi'); loadCircle();
+  }
+};
+function growMsg() { const t = $('#msg'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 4) + 'px'; }
+const chatActs = {
+  'chat-open': b => { const p = person(b.dataset.id); if (p) openChat(p); },
+  'chat-close': () => closeChat(),
+  'chat-menu': b => friendActs['friend-open'](b),
+  'chat-more': async b => {
+    const c = chat, box = $('#msgs'); b.disabled = true;
+    try {
+      const rows = await Api.rpc('chat_page', { who: c.who.id, before_id: c.list[0].id }); if (chat !== c) return;
+      const from = box.scrollHeight - box.scrollTop; c.more = rows.length === 50; addMessages(c, rows); paintChat(); box.scrollTop = box.scrollHeight - from;
+    } catch (e) { toast(said(e)); b.disabled = false; }
+  },
+  'msg-tap': b => {
+    const m = chat.list.find(x => x.id === +b.dataset.id); if (!m) return;
+    dlg.innerHTML = `<h2>Mesajın</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.body)}</p><button class="btn quiet" data-act="msg-delete" data-id="${m.id}">Mesajı iki taraftan da sil</button><button class="btn quiet" data-act="dlg-close">Kapat</button>`;
+    dlg.showModal();
+  },
+  'msg-delete': async b => {
+    const c = chat, id = +b.dataset.id; b.disabled = true;
+    try { await Api.rpc('delete_message', { message: id }); if (chat === c) { c.list = c.list.filter(m => m.id !== id); paintChat(); } dlg.close(); toast('Mesaj silindi'); }
+    catch (e) { toast(said(e)); b.disabled = false; }
+  },
+  'report-open': b => {
+    const p = person(b.dataset.id); if (!p) return;
+    dlg.innerHTML = `<h2>${esc(nameOf(p))} hakkında şikâyet</h2><form id="report" data-id="${p.id}">${WHY.map(([k, t], i) => `<label class="check"><input type="radio" name="reason" value="${k}" ${i ? '' : 'checked'}><span>${t}</span></label>`).join('')}
+      <label>Eklemek istediğin<textarea name="note" maxlength="500" class="short"></textarea></label><label class="check"><input type="checkbox" name="block" value="1" checked><span>Bu kişiyi engelle</span></label>
+      <p class="soft small">Şikâyetinle birlikte aranızdaki son 30 mesaj Befu yöneticisine gider. Karşı tarafa haber verilmez.</p><p class="err" role="alert"></p>
+      <div><button class="btn">Şikâyet et</button><button type="button" class="btn quiet" data-act="dlg-close">Vazgeç</button></div></form>`;
+    if (!dlg.open) dlg.showModal();
+  }
+};
+
 const typing = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName);
-function refreshView() { if (!quiz && !openNote && !dlg.open && !typing()) render(); }
+function refreshView() { if (!quiz && !openNote && !chat && !dlg.open && !typing()) render(); }
 function setSync(s) { syncState = s; const el = $('#sync'); if (el) el.textContent = syncText(); }
 function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 2500); }
 
@@ -573,7 +742,7 @@ async function loadMe() {
     }
   } catch (e) { if (!e.code) console.error(e); }
   if (tab === 'profile') refreshView();
-  loadCircle();
+  loadCircle(); renewPush();
 }
 const dataUrl = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
 
@@ -591,7 +760,7 @@ async function entered() {
 async function makeProfile(username) {
   await Api.createProfile({ username: username.toLowerCase(), display_name: username });
 }
-function left() { keepMe(null); circle = null; inbox = []; circleErr = ''; profTab = 'me'; for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; lastScan = null; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
+function left() { keepMe(null); circle = null; inbox = []; circleErr = ''; profTab = 'me'; unread = {}; drafts.clear(); if (chat) closeChat(true); for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; lastScan = null; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
 
 const accountForms = {
   async 'sign-up'(d) {
@@ -608,6 +777,7 @@ const accountForms = {
   async 'new-password'(d) { await Api.setPassword(d.password); dlg.close(); toast('Şifren değişti'); },
   async 'delete-account'(d) {
     if (d.confirm.trim().toLowerCase().replace(/^@/, '') !== me.username) { $('#delete-account .err').textContent = 'Kullanıcı adın eşleşmiyor.'; return; }
+    await unsubscribe().catch(() => {});
     if (me.avatar_path) await Api.dropAvatar(me.avatar_path);
     await Api.deleteMe();
     const key = store(), copy = JSON.stringify(state);
@@ -648,7 +818,7 @@ const accountActs = {
     }
     await accountActs['sign-out-now']();
   },
-  'sign-out-now': async () => { localStorage.removeItem(store()); await Api.signOut(); left(); }
+  'sign-out-now': async () => { await unsubscribe().catch(() => {}); localStorage.removeItem(store()); await Api.signOut(); left(); }
 };
 
 async function setPhoto(file) {
@@ -674,6 +844,7 @@ const acts = {
   tab: b => { tab = b.dataset.tab; render(); scrollTo(0, 0); },
   ...accountActs,
   ...friendActs,
+  ...chatActs,
   'go-add': b => { tab = 'add'; addMode = b.dataset.mode; render(); scrollTo(0, 0); },
   'add-mode': b => { addMode = b.dataset.mode; render(); },
   level: b => { scanLevel = b.dataset.level; render(); },
@@ -709,6 +880,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, d = Object.fromEntries(new FormData(f));
+  if (chatForms[f.id]) return busy(f, () => chatForms[f.id](d, f));
   if (friendForms[f.id]) return busy(f, () => friendForms[f.id](d, f));
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
@@ -737,6 +909,7 @@ document.addEventListener('submit', e => {
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); }
+  if (e.target.id === 'msg') growMsg();
   if (e.target.id === 'note-search') { noteQuery = e.target.value; $('#note-rows').innerHTML = noteRows(); }
   if (e.target.id === 'n-title' || e.target.id === 'n-text') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 600); }
 });
@@ -745,21 +918,27 @@ document.addEventListener('change', e => {
     const w = WORDS.find(x => E.normEn(x.en) === E.normEn(e.target.value));
     if (w) { if (!$('#tr').value) $('#tr').value = w.tr; if (!$('#ex').value) $('#ex').value = w.ex; }
   }
+  if (e.target.id === 'push-toggle') setPush(e.target);
   if (e.target.id === 'share-progress') setSharing(e.target);
   if (e.target.id === 'photo' && e.target.files[0]) { setPhoto(e.target.files[0]); e.target.value = ''; }
   if (e.target.id === 'file' && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ''; }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && quiz) close(); else if (e.key === 'Escape' && openNote) closeNote(); });
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'msg' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('#say').requestSubmit(); }
+  if (e.key === 'Escape' && chat && !dlg.open) return closeChat();
+  if (e.key === 'Escape' && quiz) close(); else if (e.key === 'Escape' && openNote) closeNote(); });
 // Uygulama arka plandan dönünce gün değişmiş olabilir.
 document.addEventListener('visibilitychange', () => { 
   if (document.hidden) return flushNote();
-  if (!quiz && !dlg.open && !openNote && tab === 'home') render();
-  syncNow(); loadCircle();
+  if (!quiz && !dlg.open && !openNote && !chat && tab === 'home') render();
+  syncNow(); loadCircle(); if (chat) pullChat(chat, !chat.ready);
 });
+setInterval(loadUnread, 30000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && /^[a-z0-9_]{3,20}$/.test(e.data.sohbet)) { pendingChat = e.data.sohbet; loadCircle(); } });
 window.addEventListener('online', () => { syncNow(); loadCircle(); });
 window.addEventListener('hashchange', () => { readInvite(); if (invite) refreshView(); });
 // Uygulama iki sekmede açıksa biri diğerinin kaydını ezmesin.
-window.addEventListener('storage', e => { if (e.key === store() && !quiz && !openNote) { state = load(); refreshView(); } });
+window.addEventListener('storage', e => { if (e.key === store() && !quiz && !openNote && !chat) { state = load(); refreshView(); } });
 
 readInvite();
 render();

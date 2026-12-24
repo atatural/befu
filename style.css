@@ -82,6 +82,17 @@ input:focus,textarea:focus{outline:0;border-color:var(--hot)}
 .check{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:17px;min-height:44px}.check input{flex:none;width:24px;min-height:24px;height:24px;margin:1px 0 0;accent-color:var(--hot)}
 .check small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
 .pick{max-height:34dvh;overflow:auto}
+.pal>button:first-child{border:0;padding:0}
+.rows span .did{display:block;font-size:15px}
+.chat{height:100%;min-height:0}.chat .bar strong{flex:1;color:var(--ink);font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat .ava.sm{width:36px;height:36px;font-size:16px}
+#msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:14px 0}
+#msgs>*{flex:none}#msgs>:first-child{margin-top:auto}#msgs .link{align-self:center}
+.day{align-self:center;color:var(--soft);font-size:14px;margin:10px 0 4px}
+.msg{align-self:flex-start;max-width:82%;min-height:0;text-align:left;background:var(--field);border-radius:18px 18px 18px 5px;padding:9px 14px}
+.msg.mine{align-self:flex-end;background:var(--sun);color:var(--on-sun);border-radius:18px 18px 5px 18px}
+.msg span{white-space:pre-wrap;overflow-wrap:anywhere}.msg small{display:block;font-size:13px;text-align:right;opacity:.75}
+#say{display:flex;gap:8px;align-items:flex-end;padding-top:8px}#say textarea{flex:1;min-height:50px;height:50px;resize:none}#say .btn{width:auto;min-height:50px;padding:10px 16px;font-size:17px}
+input[type=radio]{accent-color:var(--hot)}
 textarea.short{min-height:76px}
 .err{color:var(--hot);font-weight:600;font-size:15px;margin:0}.err:empty{display:none}
 .btn:disabled{opacity:.6;cursor:default}
