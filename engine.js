@@ -1,0 +1,207 @@
+// Öğrenme kuralları. Ekrandan bağımsızdır; testler: tests/engine.test.js
+var Engine = (function () {
+  const GOAL = 7;              // öğrenildi sayılması için gereken adım
+  const DROP = 2;              // yanlışta kaç adım geri düşer
+  const PER_DAY = 2;           // bir kelime günde en fazla kaç kez puanlanır
+  const ACTIVE_MAX = 12;       // aynı anda çalışılan kelime sayısı
+  const REVIEWS = [7, 30, 90]; // öğrenilenlerin tekrar aralıkları (gün)
+  const REVIEW_MAX = 10;       // bir testte en fazla kaç tekrar sorusu
+
+  // Günler sayı olarak tutulur: yerel takvim gününün 1970'ten beri sırası.
+  function dayOf(date) {
+    return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5);
+  }
+
+  function empty() {
+    return { version: 1, words: [], known: [], history: {} };
+  }
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[İIı]/g, 'i').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[’‘`]/g, "'").replace(/[-–—]/g, ' ')
+      .replace(/[.,!?;:"“”()]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function normEn(s) { return norm(s).replace(/^(to|a|an|the) (?=.)/, ''); }
+
+  function find(state, en) {
+    const key = normEn(en);
+    return state.words.find(w => normEn(w.en) === key);
+  }
+
+  function add(state, input, now) {
+    const en = String(input.en || '').trim(), tr = String(input.tr || '').trim();
+    if (!normEn(en) || !tr) return { error: 'empty' };
+    if (find(state, en)) return { error: 'duplicate' };
+    const word = {
+      id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 8),
+      en, tr, ex: String(input.ex || '').trim(), pos: input.pos || '', level: input.level || '',
+      status: 'queue', streak: 0, day: 0, today: 0,
+      right: 0, wrong: 0, missDay: 0, stage: 0, due: 0, learnedDay: 0
+    };
+    state.words.push(word);
+    fill(state);
+    return { word };
+  }
+
+  // Boş yer varsa sıradaki kelimeleri çalışılanlara alır.
+  function fill(state) {
+    let free = ACTIVE_MAX - state.words.filter(w => w.status === 'active').length;
+    for (const w of state.words) {
+      if (free <= 0) break;
+      if (w.status === 'queue') { w.status = 'active'; free--; }
+    }
+  }
+
+  function isDue(w, today) {
+    if (w.status === 'active') return w.day !== today || w.today < PER_DAY;
+    return w.status === 'learned' && w.due > 0 && w.due <= today;
+  }
+
+  // Puanlanan cevap. Serbest tekrarlar buraya gelmez.
+  function answer(state, w, ok, today) {
+    if (!isDue(w, today)) return null;
+    const from = w.streak, was = w.status;
+    if (w.day !== today) { w.day = today; w.today = 0; }
+    w.today++;
+    const h = state.history[today] || (state.history[today] = { right: 0, wrong: 0, learned: 0 });
+    if (ok) { w.right++; h.right++; } else { w.wrong++; h.wrong++; w.missDay = today; }
+
+    if (was === 'learned') {
+      if (ok) {
+        w.stage++;
+        w.due = w.stage < REVIEWS.length ? today + REVIEWS[w.stage] : 0;
+      } else {
+        w.status = 'active'; w.streak = GOAL - DROP; w.stage = 0; w.due = 0; w.learnedDay = 0;
+      }
+    } else if (ok) {
+      w.streak = Math.min(GOAL, w.streak + 1);
+      if (w.streak === GOAL) {
+        w.status = 'learned'; w.learnedDay = today; w.stage = 0; w.due = today + REVIEWS[0];
+        h.learned++;
+        fill(state);
+      }
+    } else {
+      w.streak = Math.max(0, w.streak - DROP);
+    }
+    return { from, to: w.streak, learned: was === 'active' && w.status === 'learned', review: was === 'learned' };
+  }
+
+  function shuffle(list, rnd) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Yeni kelimeler önce tanıtılır, sonra sorulur; dörderli kümeler hâlinde.
+  function session(state, today, rnd) {
+    const active = state.words.filter(w => w.status === 'active' && isDue(w, today));
+    const reviews = state.words.filter(w => w.status === 'learned' && isDue(w, today))
+      .sort((a, b) => a.due - b.due).slice(0, REVIEW_MAX);
+    const all = shuffle(active.concat(reviews), rnd), out = [];
+    for (let i = 0; i < all.length; i += 4) {
+      const part = all.slice(i, i + 4);
+      for (const w of part) if (w.right + w.wrong === 0) out.push({ id: w.id, intro: true });
+      for (const w of shuffle(part, rnd)) out.push({ id: w.id, scored: true });
+    }
+    return out;
+  }
+
+  function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  // Örnek cümlede kelimenin yerini boşlukla değiştirir; bulamazsa null.
+  function cloze(w) {
+    if (!w.ex) return null;
+    const base = w.en.trim().replace(/^to /i, '');
+    const re = new RegExp('(^|[^A-Za-z])' + escRe(base) + '(?=$|[^A-Za-z])', 'gi');
+    const out = w.ex.replace(re, '$1_____');
+    return out === w.ex ? null : out;
+  }
+
+  function kind(w, canHear) {
+    if (w.status === 'learned' || w.streak >= 5) return 'write';
+    if (w.streak >= 3) return canHear ? 'listen' : 'en-tr';
+    if (w.streak === 2) return cloze(w) ? 'cloze' : 'en-tr';
+    return w.streak === 1 ? 'tr-en' : 'en-tr';
+  }
+
+  function splitTr(tr) { return String(tr).split(/[,;\/]/).map(norm).filter(Boolean); }
+  function sameMeaning(a, b) {
+    const m = splitTr(a.tr);
+    return splitTr(b.tr).some(x => m.includes(x));
+  }
+
+  // Doğru cevap + anlamı çakışmayan üç çeldirici.
+  function options(w, pool, field, rnd) {
+    const score = c => (w.pos && c.pos === w.pos ? 2 : 0) + (w.level && c.level === w.level ? 1 : 0);
+    const ranked = shuffle(pool, rnd).sort((a, b) => score(b) - score(a));
+    const picked = [], seen = [norm(w[field])];
+    for (const c of ranked) {
+      if (picked.length === 3) break;
+      if (normEn(c.en) === normEn(w.en) || sameMeaning(c, w)) continue;
+      if (seen.includes(norm(c[field]))) continue;
+      seen.push(norm(c[field]));
+      picked.push(c[field]);
+    }
+    return shuffle(picked.concat(w[field]), rnd);
+  }
+
+  // Harf ekleme, silme, değiştirme ve yan yana iki harfin yer değişmesi 1 sayılır.
+  function distance(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 0; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+
+  // 'right' | 'synonym' | 'close' | 'wrong'
+  function check(w, typed, pool) {
+    const t = normEn(typed), e = normEn(w.en);
+    if (t === e) return 'right';
+    const other = pool.find(c => normEn(c.en) === t);
+    if (other) return sameMeaning(other, w) ? 'synonym' : 'wrong';
+    return e.length >= 4 && distance(t, e) === 1 ? 'close' : 'wrong';
+  }
+
+  function dayStreak(state, today) {
+    const did = d => { const h = state.history[d]; return !!h && h.right + h.wrong > 0; };
+    let d = did(today) ? today : today - 1, n = 0;
+    while (did(d)) { n++; d--; }
+    return n;
+  }
+
+  // Yedekten gelen veriyi doğrular; bozuksa null döner.
+  function restore(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.words)) return null;
+    const num = v => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+    const str = v => (typeof v === 'string' ? v : '');
+    const state = empty(), ids = new Set();
+    for (const r of raw.words) {
+      if (!r || !normEn(str(r.en)) || !str(r.tr).trim() || find(state, r.en)) continue;
+      let id = str(r.id);
+      if (!/^[a-z0-9]+$/.test(id) || ids.has(id)) id = 'r' + state.words.length + Math.random().toString(36).slice(2, 8);
+      ids.add(id);
+      const w = { id, en: r.en, tr: r.tr, ex: str(r.ex), pos: str(r.pos), level: str(r.level),
+        status: ['queue', 'active', 'learned'].includes(r.status) ? r.status : 'queue' };
+      for (const k of ['streak', 'day', 'today', 'right', 'wrong', 'missDay', 'stage', 'due', 'learnedDay']) w[k] = num(r[k]);
+      w.streak = w.status === 'learned' ? GOAL : Math.min(GOAL - 1, w.streak);
+      state.words.push(w);
+    }
+    if (Array.isArray(raw.known)) state.known = raw.known.filter(k => typeof k === 'string');
+    for (const [d, h] of Object.entries(raw.history || {})) {
+      if (/^\d+$/.test(d) && h) state.history[d] = { right: num(h.right), wrong: num(h.wrong), learned: num(h.learned) };
+    }
+    fill(state);
+    return state;
+  }
+
+  return { GOAL, DROP, PER_DAY, ACTIVE_MAX, REVIEWS, dayOf, empty, norm, normEn, find, add, fill, isDue, answer,
+    shuffle, session, cloze, kind, options, sameMeaning, distance, check, dayStreak, restore };
+})();
