@@ -31,6 +31,51 @@ morning|n|sabah|I drink coffee every morning at seven.
 street|n|sokak, cadde|Look both ways before you cross the street.
 always|adv|her zaman|He is always late, every single day.
 never|adv|asla, hiçbir zaman|I never eat meat, I am a vegetarian.
+run|v|koşmak|I run in the park every Sunday.
+speak|v|konuşmak|Do you speak English?
+listen|v|dinlemek|I listen to music on the bus.
+play|v|oynamak|The children play in the garden.
+cook|v|yemek pişirmek|My parents cook dinner together.
+sit|v|oturmak|Please sit here next to me.
+stand|v|ayakta durmak|We stand in line at the bakery.
+close|v|kapatmak|Please close the door behind you.
+start|v|başlamak|We start work at nine.
+finish|v|bitirmek|I finish school at three o'clock.
+ask|v|sormak|Can I ask you a question?
+answer|v|cevap vermek|Please answer my question.
+love|v|sevmek, âşık olmak|I love my little sister.
+live|v|yaşamak|They live in a small village.
+swim|v|yüzmek|Can you swim in the sea?
+hot|adj|sıcak|Be careful, the soup is very hot.
+new|adj|yeni|She has a new bicycle.
+young|adj|genç|Our teacher is very young.
+good|adj|iyi|This is a good restaurant.
+bad|adj|kötü|I have some bad news.
+fast|adj|hızlı|He has a fast car.
+long|adj|uzun|She has long black hair.
+difficult|adj|zor|This question is too difficult for me.
+clean|adj|temiz|The room is clean now.
+sad|adj|üzgün|Why are you so sad today?
+school|n|okul|My school is near our house.
+teacher|n|öğretmen|Our teacher is from Canada.
+child|n|çocuk|The child is playing with a ball.
+door|n|kapı|Someone is at the door.
+window|n|pencere|There is a bird at the window.
+table|n|masa|Your keys are on the table.
+chair|n|sandalye|This chair is not comfortable.
+food|n|yiyecek|The food here is very good.
+milk|n|süt|I put milk in my coffee.
+apple|n|elma|She eats an apple every day.
+city|n|şehir|Istanbul is a very big city.
+night|n|gece|I read a book last night.
+week|n|hafta|There are seven days in a week.
+year|n|yıl|We go to Spain every year.
+name|n|isim, ad|What is your name?
+today|adv|bugün|It is very warm today.
+tomorrow|adv|yarın|See you tomorrow at the office.
+often|adv|sık sık|We often eat fish on Fridays.
+sometimes|adv|bazen|I sometimes go to work by bus.
+here|adv|burada|My brother works here.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?
@@ -90,6 +135,69 @@ mistake|n|hata|I made a spelling mistake in the first line.
 usually|adv|genellikle|I usually go to work by bus.
 quickly|adv|hızlıca|She quickly put on her coat and ran out.
 together|adv|birlikte|Let's have lunch together tomorrow.
+believe|v|inanmak|I can't believe this story.
+build|v|inşa etmek|They want to build a new hospital.
+change|v|değiştirmek|I need to change my shirt.
+clean up|v|ortalığı toplamak|Let's clean up before they come home.
+cross|v|karşıya geçmek|Look both ways before you cross the road.
+draw|v|çizmek|My daughter can draw beautiful horses.
+enjoy|v|keyif almak|I enjoy walking by the sea.
+fall|v|düşmek|Be careful, don't fall on the ice.
+feel|v|hissetmek|I feel much better today.
+fix|v|tamir etmek|Can you fix my bike?
+hope|v|ummak|I hope you have a great trip.
+hurry|v|acele etmek|We must hurry or we will be late.
+laugh|v|gülmek|His jokes always make me laugh.
+meet|v|buluşmak, tanışmak|Let's meet in front of the cinema.
+move|v|taşınmak, hareket etmek|We want to move to a bigger flat.
+pay|v|ödemek|Can I pay by card?
+promise|v|söz vermek|I promise to call you tonight.
+save|v|biriktirmek, kurtarmak|She wants to save money for a car.
+sell|v|satmak|They sell fresh fruit at the market.
+send|v|göndermek|Please send me the photos.
+smile|v|gülümsemek|Please smile at the camera.
+try|v|denemek|You should try this cake.
+turn on|v|açmak, çalıştırmak|Could you turn on the light?
+put on|v|giymek|Put on your coat, it's cold.
+get up|v|yataktan kalkmak|I get up at six every morning.
+visit|v|ziyaret etmek|We visit my grandmother every weekend.
+wash|v|yıkamak|You should wash your hands first.
+worry|v|endişelenmek|Don't worry, everything will be fine.
+bright|adj|parlak|The sun is very bright today.
+busy|adj|meşgul|I'm too busy to talk right now.
+comfortable|adj|rahat|These shoes are very comfortable.
+different|adj|farklı|My sister and I are very different.
+expensive|adj|pahalı|That watch is too expensive for me.
+friendly|adj|arkadaş canlısı|Our new neighbours are very friendly.
+important|adj|önemli|Sleep is important for your health.
+kind|adj|nazik, iyi kalpli|It was kind of you to help.
+noisy|adj|gürültülü|The street is noisy at night.
+ready|adj|hazır|Dinner is ready, come and eat.
+safe|adj|güvenli|This is a safe place for children.
+sick|adj|hasta|He stayed at home because he was sick.
+thirsty|adj|susamış|I'm thirsty, can I have some water?
+wet|adj|ıslak|My shoes are wet from the rain.
+age|n|yaş|She started school at the age of six.
+building|n|bina|Our office is in that tall building.
+cloud|n|bulut|There isn't a cloud in the sky.
+dream|n|rüya, hayal|I had a strange dream last night.
+floor|n|kat, zemin|We live on the third floor.
+gift|n|hediye|I bought a gift for my mother.
+job|n|iş, meslek|He is looking for a new job.
+library|n|kütüphane|I study at the library after school.
+map|n|harita|Can you show me on the map?
+medicine|n|ilaç|Take this medicine after meals.
+news|n|haber|Did you hear the news this morning?
+noise|n|gürültü|What is that noise outside?
+pocket|n|cep|He has a phone in his pocket.
+road|n|yol|This road goes to the airport.
+season|n|mevsim|Spring is my favourite season.
+size|n|beden, boyut|Do you have this in a bigger size?
+village|n|köy|My grandparents live in a mountain village.
+almost|adv|neredeyse|It's almost midnight, let's go home.
+already|adv|zaten, çoktan|I have already finished my homework.
+outside|adv|dışarıda|The kids are playing outside.
+slowly|adv|yavaşça|Please speak more slowly.
 `,
 B1: `
 achieve|v|başarmak, elde etmek|You can achieve your goals with practice.
@@ -162,6 +270,96 @@ recently|adv|son zamanlarda|Have you seen any good films recently?
 instead|adv|onun yerine|There was no tea, so I had coffee instead.
 fortunately|adv|neyse ki|Fortunately, nobody was hurt in the accident.
 exactly|adv|tam olarak|That is exactly what I wanted to say.
+admit|v|itiraf etmek|He had to admit that he was wrong.
+afford|v|parası yetmek|We can't afford a new car this year.
+allow|v|izin vermek|They don't allow dogs in this park.
+argue|v|tartışmak|My brothers argue about everything.
+arrange|v|ayarlamak, düzenlemek|Can you arrange a meeting for Monday?
+attend|v|katılmak|I have to attend a meeting tomorrow.
+belong|v|ait olmak|Does this umbrella belong to you?
+blame|v|suçlamak|Don't blame me for your mistakes.
+cause|v|neden olmak|Smoking can cause serious illness.
+celebrate|v|kutlamak|How do you celebrate your birthday?
+communicate|v|iletişim kurmak|We communicate mostly by email.
+concentrate|v|odaklanmak|I can't concentrate with this noise.
+connect|v|bağlamak|This bridge will connect the two cities.
+create|v|yaratmak, oluşturmak|They want to create more jobs.
+depend|v|bağlı olmak|Prices depend on the season.
+describe|v|tarif etmek|Can you describe the man you saw?
+develop|v|geliştirmek|You can develop this skill with practice.
+disagree|v|aynı fikirde olmamak|I disagree with you on this point.
+discover|v|keşfetmek|You can discover new places on foot.
+divide|v|bölmek|Let's divide the cake into six pieces.
+escape|v|kaçmak|The bird tried to escape from its cage.
+exist|v|var olmak|Do you think ghosts really exist?
+hide|v|saklamak, gizlemek|Where did you hide the presents?
+imagine|v|hayal etmek|I can't imagine life without music.
+include|v|içermek|Does the price include breakfast?
+influence|v|etkilemek|Friends can influence our decisions.
+mention|v|bahsetmek|Did she mention my name?
+notice|v|fark etmek|Did you notice his new haircut?
+organize|v|organize etmek|We need to organize a party for Ali.
+prefer|v|tercih etmek|I prefer tea to coffee.
+protect|v|korumak|Sunglasses protect your eyes from the sun.
+provide|v|sağlamak|The hotel will provide clean towels.
+receive|v|almak, teslim almak|You will receive an email tomorrow.
+regret|v|pişman olmak|You will regret this decision.
+remind|v|hatırlatmak|Please remind me to call the doctor.
+replace|v|yerine koymak|We need to replace the old batteries.
+respect|v|saygı duymak|I respect people who tell the truth.
+search|v|aramak, araştırmak|They will search the whole building.
+succeed|v|başarılı olmak|You will succeed if you work hard.
+support|v|desteklemek|My family will always support me.
+trust|v|güvenmek|You can trust him with your secret.
+break down|v|bozulmak|Old cars often break down in winter.
+call off|v|iptal etmek|They had to call off the match.
+figure out|v|çözmek, anlamak|I can't figure out this puzzle.
+set up|v|kurmak|She wants to set up her own business.
+show up|v|ortaya çıkmak, gelmek|He didn't show up for the meeting.
+take care of|v|ilgilenmek, bakmak|Who will take care of the cat?
+annoying|adj|sinir bozucu|That noise is really annoying.
+brave|adj|cesur|It was brave of you to speak.
+calm|adj|sakin|Try to stay calm during the exam.
+common|adj|yaygın|This is a common mistake.
+complete|adj|tam, eksiksiz|I need a complete list of names.
+fair|adj|adil|That is not a fair decision.
+familiar|adj|tanıdık|Your face looks familiar to me.
+flexible|adj|esnek|My working hours are flexible.
+grateful|adj|minnettar|I'm grateful for all your help.
+healthy|adj|sağlıklı|She eats healthy food every day.
+independent|adj|bağımsız|My daughter is very independent.
+jealous|adj|kıskanç|He was jealous of his brother's success.
+nervous|adj|gergin|I'm always nervous before an exam.
+patient|adj|sabırlı|You have to be patient with children.
+rude|adj|kaba|It is rude to point at people.
+serious|adj|ciddi|This is a serious problem.
+suitable|adj|uygun|This film is not suitable for children.
+useful|adj|faydalı|Thank you, that was useful advice.
+valuable|adj|değerli|This painting is very valuable.
+accident|n|kaza|He was hurt in a car accident.
+audience|n|seyirci, izleyici|The audience clapped for ten minutes.
+benefit|n|fayda, yarar|What is the main benefit of this plan?
+challenge|n|zorluk, meydan okuma|Learning a language is a real challenge.
+crime|n|suç|The police solved the crime in a week.
+culture|n|kültür|I want to learn about Japanese culture.
+decision|n|karar|It was the best decision of my life.
+difference|n|fark|What is the difference between these two?
+education|n|eğitim|Good education is important for everyone.
+effort|n|çaba|You need to make more effort.
+future|n|gelecek|Nobody knows what the future will bring.
+government|n|hükümet|The government changed the law last year.
+memory|n|hafıza, anı|My grandfather has a very good memory.
+opinion|n|görüş, fikir|In my opinion, this book is better.
+population|n|nüfus|The population of the town is growing.
+reason|n|sebep|Give me one good reason to stay.
+result|n|sonuç|I'm waiting for my exam result.
+society|n|toplum|Every society has its own rules.
+solution|n|çözüm|We need to find a quick solution.
+tradition|n|gelenek|This dance is an old local tradition.
+actually|adv|aslında|He looks angry, but actually he is shy.
+especially|adv|özellikle|I love fruit, especially cherries.
+immediately|adv|hemen, derhâl|Call me immediately if something happens.
+rarely|adv|nadiren|We rarely eat out during the week.
 `,
 B2: `
 acknowledge|v|kabul etmek, onaylamak|He refused to acknowledge his mistake.
@@ -229,6 +427,96 @@ barely|adv|zar zor|I could barely hear him because of the music.
 gradually|adv|yavaş yavaş, giderek|The weather is gradually getting warmer.
 deliberately|adv|kasten|He deliberately broke the window because he was angry.
 furthermore|adv|ayrıca, üstelik|The flat is cheap; furthermore, it is close to work.
+adapt|v|uyum sağlamak|It takes time to adapt to a new country.
+adjust|v|ayarlamak|You can adjust the height of the chair.
+analyse|v|analiz etmek|We need to analyse the results carefully.
+appreciate|v|takdir etmek|I really appreciate your support.
+approve|v|onaylamak|The manager must approve every payment.
+assess|v|değerlendirmek|Doctors will assess the patient tomorrow.
+attract|v|çekmek, cezbetmek|Bright colours attract young children.
+clarify|v|netleştirmek|Could you clarify your last point?
+collapse|v|çökmek|The old roof could collapse at any time.
+conduct|v|yürütmek|They will conduct a survey next month.
+criticize|v|eleştirmek|It is easy to criticize other people.
+decline|v|azalmak, reddetmek|Sales usually decline in the winter.
+demonstrate|v|göstermek, kanıtlamak|Let me demonstrate how it works.
+eliminate|v|ortadan kaldırmak|We can't eliminate every risk.
+ensure|v|garantiye almak|Please ensure that all windows are shut.
+establish|v|kurmak, tesis etmek|They plan to establish a new company.
+evaluate|v|değer biçmek, değerlendirmek|Teachers evaluate students twice a year.
+expand|v|genişletmek|The company wants to expand into Asia.
+expose|v|maruz bırakmak, ifşa etmek|Don't expose your skin to strong sun.
+generate|v|üretmek|Wind can generate cheap electricity.
+indicate|v|işaret etmek, belirtmek|The results indicate a serious problem.
+invest|v|yatırım yapmak|They want to invest in green energy.
+negotiate|v|müzakere etmek|We managed to negotiate a better price.
+object to|v|itiraz etmek|Nobody will object to this plan.
+obtain|v|elde etmek|You must obtain a visa before you travel.
+occur|v|meydana gelmek|Most accidents occur at home.
+participate|v|yer almak, katılmak|Everyone can participate in the discussion.
+perceive|v|algılamak|People perceive colours in different ways.
+predict|v|tahmin etmek|Nobody can predict the future.
+preserve|v|muhafaza etmek|We must preserve these old buildings.
+reject|v|geri çevirmek, reddetmek|The bank may reject your application.
+rely|v|bel bağlamak, güvenmek|You can rely on me.
+resist|v|karşı koymak, direnmek|I can't resist chocolate cake.
+respond|v|yanıt vermek|She didn't respond to my message.
+sacrifice|v|feda etmek|He had to sacrifice his free time.
+threaten|v|tehdit etmek|Rising seas threaten many islands.
+transform|v|dönüştürmek|The internet will transform education.
+back up|v|yedeklemek, arka çıkmak|Remember to back up your files.
+bring up|v|gündeme getirmek|Don't bring up politics at dinner.
+fall apart|v|parçalanmak, dağılmak|These old shoes will soon fall apart.
+get rid of|v|kurtulmak|I want to get rid of this old sofa.
+go through|v|yaşamak, atlatmak|Nobody should go through this alone.
+point out|v|dikkat çekmek|I must point out a small mistake.
+rule out|v|ihtimal dışı bırakmak|Doctors could not rule out an infection.
+appropriate|adj|yerinde, uygun|Jeans are not appropriate for the wedding.
+aware|adj|farkında|Are you aware of the risks?
+capable|adj|yetenekli, muktedir|She is capable of doing better.
+complex|adj|karmaşık|The human brain is very complex.
+concerned|adj|kaygılı|We are concerned about your health.
+consistent|adj|tutarlı|His story was not consistent.
+enthusiastic|adj|hevesli|The students were enthusiastic about the trip.
+essential|adj|zorunlu, temel|Water is essential for life.
+fragile|adj|kırılgan|Be careful, that glass is fragile.
+harsh|adj|sert, acımasız|The winters here are long and harsh.
+inevitably|adv|kaçınılmaz olarak|Costs will inevitably rise next year.
+intense|adj|yoğun, şiddetli|The heat was intense in August.
+mature|adj|olgun|He is very mature for his age.
+permanent|adj|kalıcı|She is looking for a permanent job.
+precise|adj|kesin, net|Can you give me a precise number?
+relevant|adj|ilgili, alakalı|Please send all the relevant documents.
+severe|adj|ağır, ciddi|The storm caused severe damage.
+stable|adj|istikrarlı|The patient is in a stable condition.
+tremendous|adj|muazzam|It was a tremendous success.
+visible|adj|görünür|The star is visible at night.
+ability|n|yetenek, beceri|He has the ability to learn quickly.
+achievement|n|başarı|Finishing the race was a great achievement.
+assumption|n|varsayım|Your plan is based on a wrong assumption.
+capacity|n|kapasite|The hall has a capacity of 500.
+circumstance|n|koşul, durum|I would not lie under any circumstance.
+conflict|n|çatışma|The conflict lasted for ten years.
+demand|n|talep|There is a high demand for nurses.
+drought|n|kuraklık|The drought destroyed most of the crops.
+expectation|n|beklenti|The film was better than my expectation.
+flaw|n|kusur|There is a flaw in your argument.
+impact|n|etki|Plastic has a terrible impact on the sea.
+income|n|gelir|Their monthly income is quite low.
+insight|n|içgörü, kavrayış|The book gives a new insight into history.
+issue|n|sorun, mesele|Safety is the most important issue here.
+poverty|n|yoksulluk|Many families there live in poverty.
+proof|n|kanıt|Do you have any proof of that?
+reputation|n|itibar|The hotel has a good reputation.
+source|n|kaynak|The sun is our main source of energy.
+strength|n|güç, kuvvet|He doesn't have the strength to walk.
+threat|n|tehdit|Pollution is a threat to wildlife.
+constantly|adv|sürekli|My phone is constantly ringing.
+frequently|adv|sıklıkla|This bus is frequently late.
+hardly|adv|hemen hemen hiç|I could hardly sleep last night.
+merely|adv|yalnızca, sadece|It was merely a suggestion.
+otherwise|adv|aksi hâlde|Leave now, otherwise you will miss it.
+therefore|adv|bu yüzden|It was raining, therefore we stayed home.
 `,
 C1: `
 alleviate|v|hafifletmek|This medicine should alleviate the pain.
@@ -291,8 +579,222 @@ prerequisite|n|ön koşul|A driving licence is a prerequisite for this job.
 connotation|n|çağrışım|The word has a negative connotation in English.
 seldom|adv|nadiren|He seldom speaks about his childhood.
 presumably|adv|herhâlde, galiba|She is not here, so presumably she has gone home.
+accumulate|v|birikmek, biriktirmek|Dust will accumulate under the bed.
+adhere|v|bağlı kalmak, uymak|All members must adhere to the rules.
+amend|v|değişiklik yapmak, düzeltmek|Parliament voted to amend the law.
+ascertain|v|saptamak|Police are trying to ascertain the facts.
+coerce|v|zorlamak|You cannot coerce people into agreeing.
+compel|v|mecbur bırakmak|Nobody can compel you to sign this.
+comprise|v|oluşmak, kapsamak|The course will comprise ten lessons.
+concede|v|kabullenmek|He refused to concede defeat.
+condone|v|göz yummak|We cannot condone this behaviour.
+contemplate|v|enine boyuna düşünmek|She needs time to contemplate her future.
+deduce|v|sonuç çıkarmak|What can we deduce from this evidence?
+depict|v|betimlemek|His paintings depict village life.
+deter|v|caydırmak|High prices may deter some buyers.
+devise|v|tasarlamak, bulmak|We must devise a better plan.
+diminish|v|azaltmak, eksilmek|The pain will diminish over time.
+discern|v|ayırt etmek|It was hard to discern the truth.
+embark|v|girişmek, başlamak|They will embark on a new project.
+entail|v|gerektirmek|This job will entail a lot of travel.
+evoke|v|uyandırmak, çağrıştırmak|Old songs evoke happy memories.
+fluctuate|v|dalgalanmak|Oil prices fluctuate every day.
+impede|v|engel olmak|Heavy snow may impede our progress.
+incur|v|maruz kalmak, uğramak|You may incur extra costs.
+infer|v|çıkarım yapmak|We can infer his mood from his voice.
+instigate|v|kışkırtmak, başlatmak|He tried to instigate a fight.
+lament|v|yakınmak, ağıt yakmak|Many people lament the loss of the forest.
+linger|v|oyalanmak, uzun süre kalmak|The smell of smoke may linger for days.
+nurture|v|büyütüp geliştirmek|Good teachers nurture young talent.
+perpetuate|v|sürdürmek, kalıcı kılmak|Such films perpetuate old stereotypes.
+plummet|v|çakılmak, hızla düşmek|Temperatures will plummet tonight.
+procrastinate|v|işi sürekli ertelemek|I always procrastinate before exams.
+relinquish|v|vazgeçmek, bırakmak|He refused to relinquish control.
+retain|v|elde tutmak|The company wants to retain its best staff.
+substantiate|v|kanıtlarla desteklemek|Can you substantiate your claims?
+thrive|v|gelişip serpilmek|These plants thrive in warm weather.
+trigger|v|tetiklemek|Stress can trigger a headache.
+warrant|v|haklı kılmak|This problem does not warrant panic.
+wield|v|elinde bulundurmak, kullanmak|A few families wield great power.
+brush aside|v|önemsememek|You can't just brush aside her concerns.
+crack down on|v|sıkı önlem almak|Police will crack down on illegal parking.
+iron out|v|pürüzleri gidermek|We still need to iron out some details.
+abundant|adj|bol|Fish are abundant in this lake.
+adamant|adj|kararlı, inatla ısrarcı|She was adamant that he was innocent.
+astute|adj|kurnaz, zeki|He is an astute businessman.
+coherent|adj|tutarlı, anlaşılır|I couldn't give a coherent answer.
+compelling|adj|sürükleyici, ikna edici|It is a compelling story about freedom.
+conspicuous|adj|göze çarpan|His red hat was very conspicuous.
+cumbersome|adj|hantal|The old system was slow and cumbersome.
+daunting|adj|göz korkutucu|Moving abroad is a daunting task.
+diligent|adj|çalışkan|She is a diligent student.
+elusive|adj|yakalaması zor|The snow leopard is an elusive animal.
+futile|adj|beyhude, boşuna|All our efforts were futile.
+imminent|adj|eli kulağında, çok yakın|Dark clouds showed that rain was imminent.
+intricate|adj|girift, ince ayrıntılı|The carpet has an intricate pattern.
+lucrative|adj|kazançlı|He left a lucrative career in banking.
+mundane|adj|sıradan|I'm tired of mundane office work.
+obsolete|adj|modası geçmiş|Fax machines are almost obsolete now.
+obscure|adj|pek bilinmeyen, belirsiz|He quoted an obscure French poet.
+ruthless|adj|acımasız|The dictator was completely ruthless.
+subtle|adj|ince, zor fark edilen|There is a subtle difference in colour.
+superficial|adj|yüzeysel|He has only a superficial knowledge of art.
+tangible|adj|somut|We need tangible results by June.
+volatile|adj|değişken, patlamaya hazır|The situation at the border is volatile.
+aftermath|n|sonrası, ardından gelen dönem|Thousands were homeless in the aftermath.
+anomaly|n|aykırılık|Scientists found an anomaly in the data.
+backlash|n|sert tepki|The new tax caused a public backlash.
+caveat|n|uyarı, şerh|There is one important caveat here.
+dilemma|n|ikilem|She faced a difficult dilemma.
+disparity|n|eşitsizlik|There is a huge disparity in wages.
+endeavour|n|gayret, girişim|Good luck in your new endeavour.
+facet|n|yön, boyut|Music is an important facet of his life.
+hallmark|n|ayırt edici özellik|Simplicity is the hallmark of her style.
+impediment|n|mâni, engel|Lack of money is an impediment to growth.
+integrity|n|dürüstlük|He is a man of great integrity.
+misconception|n|yanlış kanı|That is a common misconception.
+nuance|n|nüans|A translator must understand every nuance.
+paradox|n|çelişki, paradoks|It is a paradox that less can be more.
+pitfall|n|tuzak, gizli tehlike|Buying too fast is a common pitfall.
+plight|n|içler acısı durum|The film shows the plight of refugees.
+precedent|n|emsal|This case will set a precedent.
+ramification|n|dolaylı sonuç|Consider every ramification of your choice.
+stigma|n|damga, utanç lekesi|There is still a stigma around divorce.
+surge|n|ani artış|There was a sudden surge in demand.
+upheaval|n|altüst oluş|The war caused great social upheaval.
+arguably|adv|tartışılsa da denebilir ki|She is arguably the best player today.
+conversely|adv|tersine|Some gain weight; conversely, others lose it.
+ostensibly|adv|görünüşte|He came ostensibly to help us.
+strikingly|adv|çarpıcı biçimde|The twins are strikingly similar.
 `
 }).flatMap(([level, text]) => text.trim().split('\n').map(line => {
   const [en, pos, tr, ex] = line.split('|');
   return { en, pos, tr, ex, level };
 }));
+
+// Konu paketleri. Satır biçimi: seviye|kelime|tür|anlam|örnek cümle  (ph: kalıp söz)
+var PACKS = Object.entries({
+'Seyahat': `
+A2|airport|n|havalimanı|We arrived at the airport two hours early.
+A2|flight|n|uçuş|Our flight leaves at noon.
+A2|passport|n|pasaport|May I see your passport, please?
+A2|suitcase|n|bavul|My suitcase is too heavy.
+A2|platform|n|peron|The train leaves from platform four.
+A2|passenger|n|yolcu|Every passenger must wear a seat belt.
+A2|abroad|adv|yurt dışında|Have you ever lived abroad?
+A2|double room|n|çift kişilik oda|I'd like a double room for two nights.
+A2|one-way ticket|n|tek yön bilet|A one-way ticket to London, please.
+A2|turn left|v|sola dönmek|Turn left at the traffic lights.
+A2|go straight|v|düz gitmek|Go straight and you will see the museum.
+A2|seat|n|koltuk|Is this seat free?
+B1|aisle|n|koridor|I would like an aisle seat, please.
+B1|boarding pass|n|biniş kartı|Please show your boarding pass at the gate.
+B1|make a reservation|v|rezervasyon yapmak|I'd like to make a reservation for four.
+B1|check in|v|giriş işlemi yapmak|You can check in online the day before.
+B1|check out|v|otelden çıkış yapmak|We have to check out before eleven.
+B1|customs|n|gümrük|It took an hour to go through customs.
+B1|departure|n|kalkış|Our departure was delayed by fog.
+B1|destination|n|varış noktası|What is your final destination?
+B1|exchange rate|n|döviz kuru|What is the exchange rate today?
+B1|fare|n|yol ücreti|How much is the bus fare?
+B1|fully booked|adj|tamamen dolu|Sorry, the hotel is fully booked tonight.
+B1|hand luggage|n|el bagajı|Is this bag OK as hand luggage?
+B1|landmark|n|simge yapı|The tower is a famous landmark.
+B1|layover|n|aktarma beklemesi|We have a three-hour layover in Rome.
+B1|souvenir|n|hatıra eşyası|I bought a small souvenir for my mum.
+B1|take off|v|havalanmak, çıkarmak|The plane will take off in ten minutes.
+B1|touch down|v|iniş yapmak|We will touch down in about twenty minutes.
+B1|vacancy|n|boş oda, açık kadro|Do you have a vacancy for tonight?
+B1|jet lag|n|saat farkı yorgunluğu|I always have jet lag after long flights.
+B1|sightseeing|n|gezip görme|We spent the whole day sightseeing.
+B1|set off|v|yola çıkmak|We should set off before sunrise.
+B2|itinerary|n|gezi planı|The guide gave us a detailed itinerary.
+B2|accommodation|n|konaklama|The price includes flights and accommodation.
+B2|get around|v|bir yerde dolaşmak|It is easy to get around by metro.
+`,
+'İş': `
+A2|meeting|n|toplantı|The meeting starts at ten.
+A2|office|n|ofis|I work in a small office.
+A2|boss|n|patron|My boss is on holiday this week.
+A2|company|n|şirket|She works for a big company.
+B1|application|n|başvuru|I sent my application last week.
+B1|apply for|v|başvurmak|I want to apply for this job.
+B1|colleague|n|iş arkadaşı|A colleague of mine speaks Italian.
+B1|employee|n|çalışan|Every employee gets a free lunch.
+B1|employer|n|işveren|My employer pays for the course.
+B1|invoice|n|fatura|Please send the invoice by Friday.
+B1|job interview|n|iş görüşmesi|I have a job interview tomorrow morning.
+B1|budget|n|bütçe|The project is already over budget.
+B1|contract|n|sözleşme|Read the contract before you sign it.
+B1|agenda|n|gündem|What is on the agenda today?
+B1|attachment|n|e-posta eki|You will find the file in the attachment.
+B1|day off|n|izin günü|I'm taking a day off on Friday.
+B1|hire|v|işe almak|They want to hire two more people.
+B1|resign|v|istifa etmek|He decided to resign from his job.
+B1|promotion|n|terfi|She got a promotion after two years.
+B1|overtime|n|fazla mesai|We all worked overtime last month.
+B1|shift|n|vardiya|My shift ends at midnight.
+B1|department|n|bölüm, departman|She works in the sales department.
+B1|get back to|v|geri dönüş yapmak|I will get back to you tomorrow.
+B1|fill in|v|formu doldurmak|Please fill in this form.
+B2|lay off|v|işten çıkarmak|The factory will lay off fifty workers.
+B2|follow up|v|takibini yapmak|I will follow up with an email.
+B2|draft|n|taslak|This is only the first draft.
+B2|feedback|n|geri bildirim|Thank you for your honest feedback.
+B2|supplier|n|tedarikçi|Our supplier raised its prices again.
+B2|profit|n|kâr|The shop made a small profit this year.
+B2|quarter|n|çeyrek, üç aylık dönem|Sales went up in the last quarter.
+B2|workload|n|iş yükü|My workload is too heavy this month.
+B2|reschedule|v|başka zamana almak|Can we reschedule our meeting?
+B2|delegate|v|görev devretmek|A good manager knows how to delegate.
+B2|stakeholder|n|paydaş|Every stakeholder agreed with the plan.
+B2|in charge of|adj|sorumlu|Who is in charge of this project?
+`,
+'Günlük konuşma': `
+A1|of course|ph|tabii ki|Yes, of course you can come.
+A1|excuse me|ph|affedersiniz|Excuse me, where is the bus stop?
+A1|see you later|ph|sonra görüşürüz|I have to go, see you later.
+A1|no problem|ph|sorun değil|No problem, I can wait.
+A1|you're welcome|ph|rica ederim|You're welcome, it was a pleasure.
+A2|never mind|ph|boş ver|Never mind, I found my keys.
+A2|good luck|ph|bol şans|Good luck with your exam tomorrow.
+A2|what a pity|ph|ne yazık|What a pity you can't come!
+A2|well done|ph|aferin|Well done, you passed the test!
+A2|take your time|ph|acele etme|Take your time, we are not late.
+A2|hang out|v|takılmak, vakit geçirmek|We hang out at this café after work.
+A2|right now|adv|şu anda, hemen şimdi|I can't talk right now.
+A2|by the way|adv|bu arada|By the way, did you call your mum?
+A2|at least|adv|en azından|At least we arrived on time.
+A2|have fun|v|eğlenmek|I hope you have fun at the party.
+B1|as soon as possible|adv|en kısa zamanda|Please call me as soon as possible.
+B1|it depends|ph|duruma göre değişir|I may come, but it depends on the weather.
+B1|to be honest|ph|dürüst olmak gerekirse|To be honest, I didn't like the film.
+B1|I'm on my way|ph|yoldayım, geliyorum|I'm on my way, wait for me.
+B1|make sense|v|mantıklı olmak|Your explanation doesn't make sense.
+B1|make up your mind|v|kararını vermek|You need to make up your mind soon.
+B1|keep in touch|v|haberleşmeye devam etmek|Let's keep in touch after the course.
+B1|look forward to|v|dört gözle beklemek|I look forward to seeing you.
+B1|change your mind|v|fikrini değiştirmek|Call me if you change your mind.
+B1|catch up|v|arayı kapatmak, hasret gidermek|Let's have a coffee and catch up.
+B1|fed up with|adj|bıkmış|I'm fed up with this weather.
+B1|on purpose|adv|bilerek, kasten|I'm sorry, I didn't do it on purpose.
+B1|in a hurry|adv|aceleyle, acelesi olan|He left the house in a hurry.
+B1|would you mind|ph|zahmet olmazsa, sakıncası var mı|Would you mind closing the door?
+B1|I can't stand|ph|katlanamıyorum|I can't stand people who lie.
+B1|that's up to you|ph|sana kalmış|Stay or leave, that's up to you.
+B1|cheer up|v|neşelenmek|Cheer up, tomorrow will be better.
+B2|out of the blue|adv|durup dururken, ansızın|She called me out of the blue.
+B2|once in a while|adv|arada bir|We go to the theatre once in a while.
+B2|piece of cake|n|çocuk oyuncağı, çok kolay iş|The exam was a piece of cake.
+B2|under the weather|adj|keyifsiz, hafif hasta|I'm feeling a bit under the weather today.
+B2|get over|v|üstesinden gelmek, atlatmak|It took months to get over the flu.
+B2|let someone down|v|birini hayal kırıklığına uğratmak|I would never let someone down like that.
+`,
+}).map(([name, text]) => {
+  const words = text.trim().split('\n').map(line => {
+    const [level, en, pos, tr, ex] = line.split('|');
+    return { en, pos, tr, ex, level, pack: name };
+  });
+  WORDS.push(...words);
+  return { name, words };
+});

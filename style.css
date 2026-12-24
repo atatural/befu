@@ -58,6 +58,7 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--hot)}
 .warn{background:var(--badbg);border-radius:14px;padding:10px 14px;margin:0 0 8px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--field);border-radius:14px;padding:8px 16px;font-weight:700}
 #look:empty{display:none}
+.packs button{padding:6px 14px;font-size:15px;font-weight:600}.packs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .rows{list-style:none;margin:12px 0;padding:0}
 .rows button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}
 .rows span{flex:1}.rows strong{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}

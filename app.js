@@ -11,11 +11,12 @@ const byId = id => state.words.find(w => w.id === id);
 // Hesap açıkken veri o hesaba ait ayrı bir kutuda durur.
 const store = () => Api.user() ? 'yedi.u.' + Api.user().id : GUEST;
 let box = Sync.blank(), snap = {}, me = readMe(), syncState = '', syncing = null, syncTimer = 0, authMode = 'in', noteQuery = '', openNote = null;
-let state = load(), tab = 'home', addMode = 'scan', scanLevel = keep('befu.seviye') || 'B1', listMode = 'active', query = '';
+let state = load(), tab = 'home', addMode = 'scan', scanLevel = keep('befu.seviye') || 'B1', scanPack = keep('befu.paket') || '', listMode = 'active', query = '';
 let quiz = null, allPicks = false, toastTimer = 0;
 
 function keep(key, value) { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) {} return null; }
-function setLevel(l) { scanLevel = l; keep('befu.seviye', l); }
+function setLevel(l) { scanLevel = l; keep('befu.seviye', l); setPack(''); }
+function setPack(p) { scanPack = p; keep('befu.paket', p); }
 function load() {
   let raw = null;
   box = Sync.blank(); snap = {};
@@ -281,19 +282,24 @@ async function addBulk(d) {
   toast([`${n} kelime eklendi`, dup && `${dup} tanesi zaten vardı`, bad.length && (off ? `${bad.length} kelimeye bakamadım, bağlantını kontrol et` : rest.length ? `kalan ${bad.length} satır için tekrar bas` : `${bad.length} tanesini bulamadım`)].filter(Boolean).join(', '));
 }
 
-const scanNext = () => WORDS.find(w => w.level === scanLevel && !state.known.includes(w.en) && !E.find(state, w.en));
+// Paket kelimeleri yalnızca kendi paketinde çıkar, seviye listesinde değil.
+const levelWords = l => WORDS.filter(w => w.level === l && !w.pack);
+const scanWords = () => { const p = PACKS.find(x => x.name === scanPack); return p ? p.words : levelWords(scanLevel); };
+const unseen = w => !state.known.includes(w.en) && !E.find(state, w.en);
+const scanNext = () => scanWords().find(unseen);
 function add() {
   const seg = `<div class="seg">${[['scan', 'Hazır liste'], ['own', 'Elle yaz'], ['bulk', 'Toplu']].map(([k, t]) =>
     `<button data-act="add-mode" data-mode="${k}" aria-pressed="${addMode === k}">${t}</button>`).join('')}</div>`;
   let body;
   if (addMode === 'scan') {
-    const w = scanNext(), all = WORDS.filter(x => x.level === scanLevel);
-    const left = all.filter(x => !state.known.includes(x.en) && !E.find(state, x.en)).length;
-    body = `<div class="seg" aria-label="Seviye">${E.LEVELS.map(l => `<button data-act="level" data-level="${l}" aria-pressed="${l === scanLevel}">${l}</button>`).join('')}</div>
+    const w = scanNext(), pack = PACKS.some(x => x.name === scanPack);
+    const left = scanWords().filter(unseen).length;
+    body = `<div class="seg" aria-label="Seviye">${E.LEVELS.map(l => `<button data-act="level" data-level="${l}" aria-pressed="${!pack && l === scanLevel}">${l}</button>`).join('')}</div>
+      <div class="chips packs" aria-label="Konu paketleri">${PACKS.map(p => `<button data-act="pack" data-pack="${esc(p.name)}" aria-pressed="${p.name === scanPack}">${esc(p.name)}</button>`).join('')}</div>
       ${w ? `<div class="card"><div class="word">${esc(w.en)}</div><p>${esc(w.ex)}</p><button data-act="say" data-text="${esc(w.en)}">${icon("ses")}Dinle</button></div>
         <div class="pair"><button class="btn quiet" data-act="know">${icon("tamam")}Biliyorum</button><button class="btn" data-act="dont-know">${icon("calis")}Bilmiyorum</button></div>
-        <p class="soft small">Bu seviyede ${left} kelime kaldı.</p>`
-      : '<p>Bu seviyedeki kelimelerin hepsine baktın. Başka bir seviye seç ya da kendi kelimelerini yaz.</p>'}
+        <p class="soft small">${pack ? 'Bu pakette' : 'Bu seviyede'} ${left} kelime kaldı.</p>`
+      : `<p>${pack ? 'Bu paketteki' : 'Bu seviyedeki'} kelimelerin hepsine baktın. Başka bir seviye ya da paket seç, istersen kendi kelimelerini yaz.</p>`}
       <div id="picks">${pickRows()}</div>`;
   } else if (addMode === 'own') {
     look = null;
@@ -398,7 +404,7 @@ function endTiles(ok) { $('#act').remove(); $('#hint').hidden = true; settle(ok)
 /* Kendi testini kur */
 const KINDS = [['mix', 'Karışık'], ['en-tr', 'Anlamını seç'], ['tr-en', 'İngilizcesini seç'], ['cloze', 'Boşluk doldur'], ['listen', 'Dinle, anlamını seç'], ['spell', 'Harflerden kur'], ['build', 'Cümleyi sırala'], ['write', 'İngilizcesini yaz'], ['dictate', 'Duyduğunu yaz']];
 const sources = () => [['all', 'Bütün kelimelerim', state.words], ['active', 'Çalıştıklarım', state.words.filter(w => w.status === 'active')], ['learned', 'Öğrendiklerim', state.words.filter(w => w.status === 'learned')],
-  ['hard', 'En çok zorlandıklarım', E.hardest(state, 20)], ...E.LEVELS.map(l => [l, `Hazır liste ${l}`, WORDS.filter(w => w.level === l).map(w => E.find(state, w.en) || w)])].filter(x => x[2].length);
+  ['hard', 'En çok zorlandıklarım', E.hardest(state, 20)], ...E.LEVELS.map(l => [l, `Hazır liste ${l}`, levelWords(l).map(w => E.find(state, w.en) || w)]), ...PACKS.map(p => ['p:' + p.name, `${p.name} paketi`, p.words.map(w => E.find(state, w.en) || w)])].filter(x => x[2].length);
 let examSet = { source: 'all', kind: 'mix', n: '10' };
 function openExam() {
   const pick = (name, list) => `<select name="${name}">${list.map(([k, t]) => `<option value="${k}" ${examSet[name] === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
@@ -423,7 +429,7 @@ function finishExam() {
 }
 
 /* Seviye testi */
-const placeItems = level => E.exam(WORDS.filter(w => w.level === level), 'en-tr', E.LEVEL_ASK, false, Math.random);
+const placeItems = level => E.exam(levelWords(level), 'en-tr', E.LEVEL_ASK, false, Math.random);
 function startPlacement() { begin(placeItems(E.LEVELS[0]), { mode: 'place', byLevel: [0] }); }
 function placeAnswer(ok) {
   const q = quiz.q; if (q.done) return; q.done = true;
@@ -442,7 +448,7 @@ function placeNext() {
 /* Eşleştirme */
 const PAIRS = 6, bestTime = () => +keep('befu.eslesme') || 0;
 function startMatch() {
-  const mine = state.words.filter(w => w.status !== 'queue'), ws = E.pairs(mine, WORDS.filter(w => w.level === scanLevel), PAIRS, Math.random);
+  const mine = state.words.filter(w => w.status !== 'queue'), ws = E.pairs(mine, levelWords(scanLevel), PAIRS, Math.random);
   quiz = { mode: 'match', items: ws, at: 0, slips: 0, sel: null, from: Date.now(), missed: [] };
   full.hidden = false; document.body.style.overflow = 'hidden';
   const col = side => `<div>${E.shuffle(ws.map((w, i) => [w[side], i]), Math.random).map(([t, i]) => `<button data-act="match-tap" data-side="${side}" data-i="${i}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>`;
@@ -1158,6 +1164,7 @@ const acts = {
   'go-add': b => { tab = 'add'; addMode = b.dataset.mode; render(); scrollTo(0, 0); },
   'add-mode': b => { addMode = b.dataset.mode; render(); },
   level: b => { setLevel(b.dataset.level); render(); },
+  pack: b => { setPack(b.dataset.pack); render(); },
   'list-mode': b => { listMode = b.dataset.mode; render(); },
   say: b => say(b.dataset.text),
   know: () => { const w = scanNext(); if (!w) return; state.known.push(w.en); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}`, true); },
