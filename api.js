@@ -1,6 +1,6 @@
 // Supabase ile konuşan ince katman. Ek kütüphane yok.
 var Api = (function () {
-  const KEY = 'yedi.oturum';
+  const KEY = 'yedi.oturum', PROOF = 'befu.google';
   let session = null, refreshing = null;
   try { session = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (session && !(session.user && session.user.id)) session = null;
@@ -54,6 +54,28 @@ var Api = (function () {
     }
   }
 
+  // Google girişi (PKCE): giden sayfa bir sır saklar, dönen kod ancak o sırla oturuma çevrilir.
+  const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function google() {
+    const proof = b64(crypto.getRandomValues(new Uint8Array(48)));
+    const hash = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof))));
+    localStorage.setItem(PROOF, proof);
+    location.assign(CONFIG.url + '/auth/v1/authorize?' + new URLSearchParams({ provider: 'google', redirect_to: location.origin + location.pathname, code_challenge: hash, code_challenge_method: 's256' }));
+  }
+  // Google'dan dönüldüyse oturumu açan sözü, dönülmediyse null verir.
+  function returned() {
+    let proof = null; try { proof = localStorage.getItem(PROOF); } catch (e) {}
+    const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+    const code = q.get('code'), error = q.get('error') || h.get('error');
+    if (!code && !error) return null;
+    history.replaceState(null, '', location.pathname);
+    try { localStorage.removeItem(PROOF); } catch (e) {}
+    if (!proof) return null;
+    if (error) return Promise.reject(fail(error === 'access_denied' ? 'google_cancel' : 'google_fail', 0));
+    return raw('POST', '/auth/v1/token?grant_type=pkce', { body: { auth_code: code, code_verifier: proof } })
+      .then(adopt, e => { throw e.code === 'network' ? e : fail('google_fail', e.status); });
+  }
+
   const uid = () => session.user.id;
   return {
     ready: () => !!(CONFIG.url && CONFIG.key),
@@ -61,6 +83,8 @@ var Api = (function () {
     expired: () => !!(session && session.expired),
     signUp: async (email, password) => adopt(await raw('POST', '/auth/v1/signup', { body: { email, password } })),
     signIn: async (email, password) => adopt(await raw('POST', '/auth/v1/token?grant_type=password', { body: { email, password } })),
+    google, returned,
+    hasGoogle: async () => !!(await raw('GET', '/auth/v1/settings')).external.google,
     async signOut() {
       const s = session; keep(null);
       if (s && s.access) await raw('POST', '/auth/v1/logout?scope=local', { token: s.access }).catch(() => {});

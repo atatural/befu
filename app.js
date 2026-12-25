@@ -10,7 +10,7 @@ const byId = id => state.words.find(w => w.id === id);
 
 // Hesap açıkken veri o hesaba ait ayrı bir kutuda durur.
 const store = () => Api.user() ? 'yedi.u.' + Api.user().id : GUEST;
-let box = Sync.blank(), snap = {}, me = readMe(), syncState = '', syncing = null, syncTimer = 0, authMode = 'in', noteQuery = '', openNote = null;
+let box = Sync.blank(), snap = {}, me = readMe(), syncState = '', syncing = null, syncTimer = 0, authMode = 'up', asGuest = false, entering = false, google = keep('befu.google-acik') === '1', noteQuery = '', openNote = null;
 let state = load(), tab = 'home', addMode = 'scan', scanLevel = keep('befu.seviye') || 'B1', scanPack = keep('befu.paket') || '', listMode = 'active', query = '';
 let quiz = null, allPicks = false, toastTimer = 0;
 
@@ -70,6 +70,8 @@ const missed = () => state.words.filter(w => w.missDay === today());
 
 /* Ekranlar */
 function render() {
+  const g = gate(); $('#tabs').hidden = !!g;
+  if (g) { view.innerHTML = g; return badge(); }
   document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === (tab === 'lessons' ? 'home' : tab)));
   view.innerHTML = { home, lessons, add, list, notes, profile }[tab]();
   badge();
@@ -868,7 +870,8 @@ const MSG = { network: 'Bağlantı yok. İnternetini kontrol edip tekrar dene.',
   weak_password: 'Bu şifre çok zayıf. Daha uzun bir şifre seç.', same_password: 'Yeni şifre eskisiyle aynı olamaz.',
   email_address_invalid: 'Bu e-posta adresi geçerli görünmüyor.', validation_failed: 'Bu e-posta adresi geçerli görünmüyor.',
   over_request_rate_limit: 'Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.', signup_disabled: 'Şu an yeni hesap açılamıyor.',
-  expired: 'Oturumun sona ermiş. Yeniden giriş yap.', 23505: 'Bu kullanıcı adı alınmış. Başka bir tane dene.', no_session: 'Hesap açıldı ama e-posta onayı bekleniyor.' };
+  expired: 'Oturumun sona ermiş. Yeniden giriş yap.', 23505: 'Bu kullanıcı adı alınmış. Başka bir tane dene.', no_session: 'Hesap açıldı ama e-posta onayı bekleniyor.',
+  google_cancel: 'Google girişi iptal edildi.', google_fail: 'Google ile giriş yapılamadı. Tekrar dene.' };
 const said = e => MSG[e.code] || 'Bir şeyler ters gitti, tekrar dene. (' + e.code + ')';
 async function busy(form, job) {
   const b = form.querySelector('.btn'), out = form.querySelector('.err');
@@ -881,6 +884,29 @@ const avatar = () => me && me.photo ? `<img class="ava" src="${esc(me.photo)}" a
 const syncText = () => ({ busy: 'Eşitleniyor', ok: 'Her şey hesabına kaydedildi', offline: 'Çevrimdışı, bağlanınca kaydedilecek', error: 'Eşitlenemedi, birazdan yeniden denenecek' }[syncState] || '');
 const userField = v => `<label>Kullanıcı adı<input id="username" name="username" value="${esc(v || '')}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" title="3-20 karakter: harf, rakam ve alt çizgi. Türkçe harf olmaz."></label>`;
 
+// up: üye ol, değilse giriş. u: oturumu sona ermiş kişi.
+const googleBtn = () => google ? `<button type="button" class="btn quiet" data-act="google"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M23 12.300c0-.8-.1-1.600-.2-2.300H12v4.500h6.200a5.300 5.300 0 0 1-2.300 3.500v2.900h3.700c2.200-2 3.400-5 3.400-8.600z"/><path fill="#34a853" d="M12 23.500c3.100 0 5.700-1 7.600-2.800l-3.700-2.900a7 7 0 0 1-10.400-3.700H1.700v3A11.500 11.500 0 0 0 12 23.500z"/><path fill="#fbbc05" d="M5.500 14.100a6.900 6.900 0 0 1 0-4.300v-3H1.700a11.500 11.500 0 0 0 0 10.300z"/><path fill="#ea4335" d="M12 5c1.700 0 3.200.6 4.400 1.700l3.300-3.300A11.500 11.500 0 0 0 1.700 6.800l3.800 3A6.900 6.900 0 0 1 12 5z"/></svg>Google ile devam et</button><p class="or">ya da e-postayla</p>` : '';
+const authForm = (up, u) => `${googleBtn()}<form id="${up ? 'sign-up' : 'sign-in'}">${up ? userField('') : ''}<label>E-posta<input id="email" name="email" type="email" autocomplete="username" required value="${esc(u ? u.email : '')}"></label>
+  <label>Şifre<input id="password" name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required minlength="${up ? 8 : 1}" maxlength="72"></label>
+  <label class="check"><input type="checkbox" id="pw-show"><span>Şifreyi göster</span></label>
+  ${up ? '<p class="soft small">En az 8 karakter. Şifreni bir yere not et: şifre sıfırlama henüz yok.</p>' : ''}
+  <p class="err" role="alert"></p><button class="btn">${up ? 'Üye ol' : 'Giriş yap'}</button></form>`;
+const authSeg = up => `<div class="seg"><button data-act="auth-mode" data-mode="up" aria-pressed="${up}">Üye ol</button><button data-act="auth-mode" data-mode="in" aria-pressed="${!up}">Giriş yap</button></div>`;
+const nameForm = () => `<form id="make-profile">${userField('')}<p class="err" role="alert"></p><button class="btn">Devam et</button></form>`;
+
+// Üyelik kapısı: giriş yapmayan ya da kullanıcı adı seçmemiş kişi uygulamadan önce bunu görür.
+function gate() {
+  const u = Api.user();
+  if (entering) return '<div id="gate"><header class="top"><h1>Giriş yapılıyor</h1><p role="status">Birazdan hazır.</p></header></div>';
+  if (!Api.ready() || (u ? Api.expired() || !me || !me.missing : asGuest)) return '';
+  const up = authMode === 'up', mine = !u && !!(state.words.length || state.notes.length || state.lessons.length || state.exams.length);
+  const title = u ? 'Son bir adım' : invite ? `@${esc(invite)} seni çağırıyor` : up ? 'Befu’ya hoş geldin' : 'Tekrar hoş geldin';
+  const text = u ? 'Arkadaşların seni bu adla bulacak.' : invite ? 'Arkadaş olmak için üye ol ya da giriş yap.' : up ? 'İngilizce kelimeleri yedi adımda öğren, dersleri bitir, arkadaşlarınla yarış.' : 'Kaldığın yerden devam et.';
+  return `<div id="gate"><header class="top home"><h1>${title}</h1><p>${text}</p><div class="stairs" aria-hidden="true">${Array.from({ length: E.GOAL + 1 }, (_, i) => `<div style="--h:${i}"></div>`).join('')}</div></header>
+    <div class="body">${u ? `${nameForm()}<button class="link" data-act="sign-out-now">Çıkış yap</button>` : `${authSeg(up)}${mine ? '<p class="soft small">Bu cihazdaki kelimelerin ve ilerlemen hesabına aktarılır.</p>' : ''}${authForm(up)}
+      ${mine ? '<button class="link" data-act="as-guest">Şimdilik üye olmadan devam et</button>' : ''}`}</div></div>`;
+}
+
 function profile() {
   const u = Api.user(), s = statsBody();
   let head, top = '';
@@ -891,15 +917,11 @@ function profile() {
     top = seg + `<div class="pair"><button class="btn quiet" data-act="edit-profile">Profili düzenle</button><button class="btn quiet" data-act="account">Hesap</button></div><p class="soft small" id="sync" role="status">${syncText()}</p>`;
   } else if (u && !Api.expired()) {
     head = '<h1>Son bir adım</h1>';
-    top = me && me.missing ? `<form id="make-profile">${userField('')}<p class="err" role="alert"></p><button class="btn">Profili oluştur</button></form>` : '<p class="soft">Profilin yükleniyor.</p><button class="btn quiet" data-act="retry">Yeniden dene</button>';
+    top = me && me.missing ? nameForm() : '<p class="soft">Profilin yükleniyor.</p><button class="btn quiet" data-act="retry">Yeniden dene</button>';
   } else if (Api.ready()) {
     const up = authMode === 'up' && !u;
-    head = `<h1>${u ? 'Yeniden giriş yap' : invite ? '@' + esc(invite) + ' seni çağırıyor' : 'Hesabın'}</h1><p>${!u && invite ? 'Arkadaş olmak için hesap aç ya da giriş yap. Uygulama ana ekranında kuruluysa oradan girip bu kullanıcı adını eklemen yeterli.' : u ? 'Oturumun sona ermiş. Kelimelerin bu cihazda duruyor, girince eşitlenir.' : 'Hesap açarsan kelimelerin ve notların telefon değişse de kaybolmaz.'}</p>`;
-    top = `${u ? '' : `<div class="seg"><button data-act="auth-mode" data-mode="in" aria-pressed="${!up}">Giriş yap</button><button data-act="auth-mode" data-mode="up" aria-pressed="${up}">Hesap aç</button></div>`}
-      <form id="${up ? 'sign-up' : 'sign-in'}">${up ? userField('') : ''}<label>E-posta<input id="email" name="email" type="email" autocomplete="username" required value="${esc(u ? u.email : '')}"></label>
-      <label>Şifre<input id="password" name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required minlength="${up ? 8 : 1}" maxlength="72"></label>
-      ${up ? '<p class="soft small">En az 8 karakter. Şifreni bir yere not et: şifre sıfırlama henüz yok. Bu cihazdaki kelimelerin ve notların hesabına aktarılır.</p>' : ''}
-      <p class="err" role="alert"></p><button class="btn">${up ? 'Hesap aç' : 'Giriş yap'}</button></form>`;
+    head = `<h1>${u ? 'Yeniden giriş yap' : invite ? '@' + esc(invite) + ' seni çağırıyor' : 'Hesabın'}</h1><p>${!u && invite ? 'Arkadaş olmak için üye ol ya da giriş yap. Uygulama ana ekranında kuruluysa oradan girip bu kullanıcı adını eklemen yeterli.' : u ? 'Oturumun sona ermiş. Kelimelerin bu cihazda duruyor, girince eşitlenir.' : 'Üye olursan kelimelerin ve notların telefon değişse de kaybolmaz.'}</p>`;
+    top = (u ? '' : authSeg(up)) + authForm(up, u);
   } else { head = '<h1>İlerleme</h1>'; }
   return `<header class="top">${head}</header><div class="body">${top}<div style="margin-top:${top ? 28 : 4}px">${s.nums}</div>${s.body}</div>`;
 }
@@ -1389,7 +1411,7 @@ async function loadMe() {
       if (p.avatar_path && !photo) keepMe({ ...me, photo: await dataUrl(await Api.getAvatar(p.avatar_path)) });
     }
   } catch (e) { if (!e.code) console.error(e); }
-  if (tab === 'profile') refreshView();
+  if (tab === 'profile' || (me && me.missing)) refreshView();
   loadCircle(); renewPush();
 }
 const dataUrl = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
@@ -1408,16 +1430,17 @@ async function entered() {
 async function makeProfile(username) {
   await Api.createProfile({ username: username.toLowerCase(), display_name: username });
 }
-function left() { keepMe(null); circle = null; inbox = []; duels = []; board = []; duelTo = ''; circleErr = ''; profTab = 'me'; unread = {}; drafts.clear(); if (chat) closeChat(true); for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; state = load(); authMode = 'in'; if (dlg.open) dlg.close(); render(); }
+function left() { keepMe(null); circle = null; inbox = []; duels = []; board = []; duelTo = ''; circleErr = ''; profTab = 'me'; unread = {}; drafts.clear(); if (chat) closeChat(true); for (const u of faces.values()) if (u) URL.revokeObjectURL(u); faces.clear(); syncState = ''; state = load(); authMode = 'in'; asGuest = false; tab = 'home'; if (dlg.open) dlg.close(); render(); scrollTo(0, 0); }
 
 const accountForms = {
   async 'sign-up'(d) {
     await Api.signUp(d.email.trim(), d.password); await entered();
     try { await makeProfile(d.username); } catch (e) { toast(said(e)); }
-    await loadMe(); render(); syncNow();
+    await loadMe(); render(); scrollTo(0, 0); syncNow();
+    if (signedIn()) toast(`Hoş geldin, ${nameOf(me)}`);
   },
-  async 'sign-in'(d) { await Api.signIn(d.email.trim(), d.password); await entered(); render(); await loadMe(); await syncNow(); },
-  async 'make-profile'(d) { await makeProfile(d.username); document.activeElement.blur(); await loadMe(); render(); },
+  async 'sign-in'(d) { await Api.signIn(d.email.trim(), d.password); await entered(); render(); scrollTo(0, 0); await loadMe(); await syncNow(); },
+  async 'make-profile'(d) { await makeProfile(d.username); document.activeElement.blur(); await loadMe(); render(); scrollTo(0, 0); },
   async 'save-profile'(d) {
     const p = { username: d.username.toLowerCase(), display_name: d.display_name.trim(), status_text: d.status_text.trim() };
     await Api.updateProfile(p); keepMe({ ...me, ...p }); dlg.close(); render(); toast('Profil kaydedildi');
@@ -1437,7 +1460,9 @@ const accountActs = {
   'note-open': b => showNote({ ...state.notes.find(n => n.id === b.dataset.id) }),
   'note-close': () => closeNote(),
   'note-delete': b => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Silmek için tekrar dokun'; return; } closeNote(true); toast('Not silindi'); },
-  'auth-mode': b => { authMode = b.dataset.mode; render(); },
+  'auth-mode': b => { const mail = $('#email').value; authMode = b.dataset.mode; render(); $('#email').value = mail; },
+  google: async b => { b.disabled = true; try { await Api.google(); } catch (e) { b.disabled = false; toast(MSG.google_fail); } },
+  'as-guest': () => { asGuest = true; render(); scrollTo(0, 0); },
   retry: () => loadMe(),
   'edit-profile': () => {
     dlg.innerHTML = `<h2>Profili düzenle</h2><div class="who">${avatar()}<div><button class="link" data-act="pick-photo">Fotoğraf seç</button>${me.avatar_path ? '<br><button class="link" data-act="drop-photo">Fotoğrafı kaldır</button>' : ''}</div></div><input id="photo" type="file" accept="image/*" hidden>
@@ -1565,6 +1590,7 @@ document.addEventListener('input', e => { if (e.target.id === 'search') { query 
   if (e.target.id === 'n-title' || e.target.id === 'n-text') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 600); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'pw-show') $('#password').type = e.target.checked ? 'text' : 'password';
   if (e.target.id === 'push-toggle') setPush(e.target);
   if (e.target.id === 'share-progress') setSharing(e.target);
   if (e.target.id === 'photo' && e.target.files[0]) { setPhoto(e.target.files[0]); e.target.value = ''; }
@@ -1577,7 +1603,7 @@ document.addEventListener('keydown', e => {
 // Uygulama arka plandan dönünce gün değişmiş olabilir.
 document.addEventListener('visibilitychange', () => { 
   if (document.hidden) return flushNote();
-  if (!quiz && !dlg.open && !openNote && !chat && tab === 'home') render();
+  if (!quiz && !dlg.open && !openNote && !chat && tab === 'home' && !$('#gate')) render();
   syncNow(); loadCircle(); if (chat) pullChat(chat, !chat.ready);
 });
 setInterval(loadUnread, 30000);
@@ -1587,9 +1613,29 @@ window.addEventListener('hashchange', () => { readInvite(); if (invite) refreshV
 // Uygulama iki sekmede açıksa biri diğerinin kaydını ezmesin.
 window.addEventListener('storage', e => { if (e.key === store() && !quiz && !openNote && !chat) { state = load(); refreshView(); } });
 
+// Google'dan dönen kişi: oturum açılır, kullanıcı adı yoksa kapı onu sorar.
+async function fromGoogle(job) {
+  entering = true; render();
+  try {
+    await job; await entered(); if (invite) { tab = 'profile'; profTab = 'friends'; }
+    await loadMe(); syncNow();
+  } catch (e) { if (!e.code) console.error(e); toast(said(e)); }
+  entering = false; render();
+}
+// Google girişi sunucuda açılınca düğme kendiliğinden görünür.
+function checkGoogle() {
+  Api.hasGoogle().then(on => {
+    if (on === google) return;
+    google = on; keep('befu.google-acik', on ? '1' : '0');
+    if (view.querySelector('#sign-up, #sign-in') && ![...view.querySelectorAll('form input:not([type=checkbox])')].some(i => i.value)) refreshView();
+  }, () => {});
+}
+
 readInvite();
-render();
+const back = Api.returned();
+if (back) fromGoogle(back); else render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (Api.user()) { loadMe(); syncNow(); }
+if (Api.ready() && (!Api.user() || Api.expired())) checkGoogle();
 }
