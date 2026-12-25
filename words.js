@@ -317,6 +317,26 @@ almost|adv|neredeyse|It's almost midnight, let's go home.
 already|adv|zaten, çoktan|I have already finished my homework.
 outside|adv|dışarıda|The kids are playing outside.
 slowly|adv|yavaşça|Please speak more slowly.
+when|adv|ne zaman, -dığında|I was very happy when you called.
+while|adv|-ken, sırasında|I listen to music while I cook.
+other|adj|öteki, diğer|My other bag is bigger.
+ever|adv|hiç (soruda)|Have you ever eaten Turkish food?
+once|adv|bir kez|I have been to Canada once.
+twice|adv|iki kez|We eat fish twice a week.
+think|v|düşünmek, sanmak|I think he is at home.
+maybe|adv|belki|Maybe she is at work now.
+soon|adv|birazdan, yakında|The bus will come soon.
+should|v|-meli, -se iyi olur|You should sleep more.
+must|v|-meli, zorunda olmak|You must be at school at eight.
+use|v|kullanmak|Can I use your phone?
+smoke|v|sigara içmek|You can't smoke in this room.
+best|adj|en iyi|This is the best film of the year.
+worst|adj|en kötü|It was the worst day of my life.
+most|adv|en, en çok|This is the most expensive hotel in the city.
+country|n|ülke|Which country are you from?
+class|n|sınıf, ders|There are twenty students in my class.
+world|n|dünya|She wants to travel around the world.
+thing|n|şey|I have many things to do, but one thing is important.
 `,
 B1: `
 achieve|v|başarmak, elde etmek|You can achieve your goals with practice.

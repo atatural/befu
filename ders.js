@@ -89,9 +89,9 @@ var Lesson = (function () {
 
   // Kısaltmalar açılır ki "I'm" ile "I am" aynı sayılsın.
   function plain(s) {
-    return Engine.norm(s).replace(/\b(can't|cannot)\b/g, 'can not').replace(/n't\b/g, ' not').replace(/\bi'm\b/g, 'i am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/'d like\b/g, ' would like')
+    return Engine.norm(s).replace(/\b(can't|cannot)\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/\bi'm\b/g, 'i am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/'d like\b/g, ' would like')
       .replace(/\b(he|she|it|that|this|what|where|who|there)'s\b/g, '$1 is').replace(/^'(m|s)\b/, (m, x) => x === 'm' ? 'am' : 'is')
-      .replace(/\b(he|she|it) is got\b/g, '$1 has got').replace(/\s+/g, ' ').trim();
+      .replace(/\b(he|she|it) is (got|been|seen|eaten|taken|tried|lived|never|ever)\b/g, '$1 has $2').replace(/\s+/g, ' ').trim();
   }
   // 'right' | 'close' | 'wrong'. close: dersin konusu olmayan küçük bir yazım hatası.
   function check(q, typed) {

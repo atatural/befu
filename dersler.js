@@ -1,4 +1,4 @@
-// A1 dersleri. Her satır bir harfle başlar:
+// A1 dersleri (a1-a25) ve A2 dersleri (a26 ve sonrası). Her satır bir harfle başlar:
 // D konuşan|İngilizce|Türkçe      K kural      X örnek|Türkçe      T yanlış|doğru|neden
 // W kelimeler (words.js'te olmalı)   N harf|açıklama (soruların son sütunu bu harfi gösterir)
 // Sorular: t soru|doğru|yanlış|yanlış|N (tanı)   g boşluklu cümle|cevap|Türkçe|N (yaz)
@@ -10,7 +10,8 @@ var UNITS = [
   { id: 'u2', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] },
   { id: 'u3', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] },
   { id: 'u4', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] },
-  { id: 'u5', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] }
+  { id: 'u5', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] },
+  { id: 'u6', title: 'Deneyimler ve öğütler (A2)', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -1079,7 +1080,224 @@ c Koşma!|Don't run!|d
 l Turn right at the bank.|Turn left at the bank.|Turn right at the park.|y
 l Don't wait for me.|Wait for me.|Don't wait for him.|d
 l Let's eat.|Let's meet.|Let's read.|l
-e Open your book.|Kitabını aç.|e`
+e Open your book.|Kitabını aç.|e`,
+
+'a26|Ne yapıyordun?|Geçmişte sürmekte olanı anlatmak': `
+D Elif|I called you at eight. What were you doing?|Seni sekizde aradım. Ne yapıyordun?
+D Tom|I was cooking. My phone was in the other room.|Yemek pişiriyordum. Telefonum öteki odadaydı.
+D Elif|And at nine?|Peki dokuzda?
+D Tom|I was watching a film when you called.|Sen aradığında film izliyordum.
+D Elif|Was your sister watching it too?|Kız kardeşin de izliyor muydu?
+D Tom|No, she was sleeping.|Hayır, o uyuyordu.
+K "-iyordu" için *was / were* ve fiilin *-ing* hâli gerekir: *I was cooking* (pişiriyordum).
+K Uzun süren iş *was / were + -ing*, onun arasına giren kısa iş düz geçmiş zamanla söylenir: *I was sleeping when you called*.
+K *When* "-dığında", *while* "-ken" demektir. *While* genelde uzun süren işle gelir: *While I was cooking, he was reading*.
+K *Not* ve soru *was / were* ile: *She wasn't sleeping. Were you working?*
+X They were waiting for the bus.|Otobüs bekliyorlardı.
+X It was raining when I left.|Çıktığımda yağmur yağıyordu.
+X What was he doing?|Ne yapıyordu?
+T I was sleep when you called.|I was sleeping when you called.|"-iyordu" iki parçadan oluşur: "was" ve "-ing". Biri eksik kalamaz.
+W when, while, other, arrive, call
+N b|Süren iş: *was / were* + *-ing*. İkisi birden gerekir.
+N k|Araya giren kısa iş düz geçmiş zamanla söylenir: when you called.
+N w|*When* "-dığında", *while* "-ken".
+N n|"-miyordu" → *wasn't / weren't* + *-ing*. *Didn't* kullanılmaz.
+N q|Soruda *was / were* kişinin önüne geçer.
+t I ___ when you called.|was sleeping|was sleep|sleeping|b
+t They ___ waiting for the bus.|were|was|did|b
+t What ___ you doing at eight?|were|did|was|q
+t I was reading when she ___.|arrived|arrives|arriving|k
+t Yağmur yağıyordu.|It was raining.|It is raining.|It was rain.|b
+t We ___ sleeping. We were working.|weren't|didn't|wasn't|n
+t ___ I was cooking, he was watching TV.|While|For|After|w
+t Sen geldiğinde ders çalışıyordum.|I was studying when you came.|I studied when you were coming.|I was study when you came.|k
+g She was ___ to music. (listen)|listening|Müzik dinliyordu.|b
+g ___ you sleeping at ten?|Were|Onda uyuyor muydun?|q
+g I was walking home ___ I saw him.|when|Onu gördüğümde eve yürüyordum.|w
+b Dün gece yemek pişiriyorduk.|We were cooking last night. / Last night we were cooking.|was|b
+b Beni dinlemiyordun.|You weren't listening to me.|didn't|n
+b Ne yapıyordun?|What were you doing?|did|q
+b Sen aradığında yemek yiyordum.|I was eating when you called. / When you called I was eating.|eat|k
+c Uyuyordum.|I was sleeping. / I was asleep.|b
+c Seni bekliyorduk.|We were waiting for you.|b
+l I was working.|I am working.|I was walking.|b
+l She wasn't sleeping.|She was sleeping.|She isn't sleeping.|n
+l Were they playing?|They were playing.|Are they playing?|q
+e It was raining when I left.|Çıktığımda yağmur yağıyordu.|k`,
+
+'a27|Hiç gittin mi?|Deneyimlerini anlatmak': `
+D Anna|Have you ever been to Canada?|Hiç Kanada'da bulundun mu?
+D Can|No, I haven't. But I have been to Germany twice.|Hayır. Ama iki kez Almanya'da bulundum.
+D Anna|Have you tried German food?|Alman yemeği denedin mi?
+D Can|Yes, I have. I liked the bread!|Evet. Ekmeğini beğendim!
+D Anna|When did you go?|Ne zaman gittin?
+D Can|I went last summer.|Geçen yaz gittim.
+K Zamanını söylemeden "yaptım, gördüm, bulundum" derken *have / has* ve fiilin üçüncü hâli kullanılır: *I have seen this film*.
+K *-ed* alan fiillerde üçüncü hâl aynıdır: *tried, worked*. Ötekiler ezberlenir: *see → seen, eat → eaten, take → taken, read → read*.
+K "Bir yerde bulundum" → *I have been to Canada*.
+K *Ever* soruda "hiç", *never* "hiç, asla" demektir: *Have you ever…? I have never…*
+K Zamanı söylersen düz geçmişe dönersin: *I went last summer*.
+X She has eaten here before.|Daha önce burada yemek yedi.
+X I have never seen the sea.|Denizi hiç görmedim.
+X Has he called you?|Seni aradı mı?
+T I have seen him yesterday.|I saw him yesterday.|"Yesterday" zamanı belli eder. O zaman "have" değil düz geçmiş gelir.
+W ever, never, once, twice, try, food, abroad
+N h|*I, you, we, they* → *have*. *He, she, it* → *has*.
+N v|*Have / has* ardından üçüncü hâl gelir: been, seen, eaten, taken.
+N z|Zaman söylenince (yesterday, last summer) düz geçmiş zaman kullanılır.
+N e|*Ever* soruda "hiç". *Never* olumsuzdur, yanına *not* gelmez.
+N q|Soruda *have / has* kişinin önüne geçer.
+t I ___ to Canada twice.|have been|have went|has been|v
+t She ___ seen this film.|has|have|is|h
+t Have you ___ eaten this soup?|ever|ago|yesterday|e
+t I ___ Tom yesterday.|saw|have seen|seen|z
+t Have you tried it? Yes, I ___.|have|did|am|h
+t They have never ___ this food.|eaten|ate|eat|v
+t Bu filmi hiç görmedim.|I have never seen this film.|I have never saw this film.|I haven't never seen this film.|e
+t ___ he ever lived abroad?|Has|Have|Is|q
+g I have never ___ a train. (take)|taken|Hiç trene binmedim.|v
+g She ___ been to Turkey.|has|Türkiye'de bulundu.|h
+g Have you ___ been to Germany?|ever|Hiç Almanya'da bulundun mu?|e
+b Denizi hiç görmedi. (Elif)|She has never seen the sea.|have|e
+b Hiç Kanada'da bulundun mu?|Have you ever been to Canada?|did|q
+b Bu kitabı iki kez okudum.|I have read this book twice.|has|h
+b Geçen yaz Almanya'ya gittik.|We went to Germany last summer. / Last summer we went to Germany.|have|z
+c Kanada'da hiç bulunmadım.|I have never been to Canada. / I haven't been to Canada. / I haven't ever been to Canada.|e
+c Onu iki kez gördüm. (Ali)|I have seen him twice. / I saw him twice.|v
+l I have been to Canada.|I am going to Canada.|He has been to Canada.|h
+l She has eaten.|She was eating.|She hasn't eaten.|v
+l Have you tried it?|Did you try it?|Have they tried it?|q
+e Have you ever seen the sea?|Denizi hiç gördün mü?|e`,
+
+'a28|Ben hallederim|Söz, teklif ve tahmin': `
+D Elif|This box is very heavy!|Bu kutu çok ağır!
+D Tom|Wait, I'll help you.|Bekle, sana yardım edeyim.
+D Elif|Thanks! Will you be at home tomorrow?|Teşekkürler! Yarın evde olacak mısın?
+D Tom|No, I won't. I think I'll be at work.|Hayır. Sanırım işte olacağım.
+D Elif|OK, I'll call you in the evening.|Tamam, akşam seni ararım.
+D Tom|Good. I promise I won't forget my phone!|Olur. Söz, telefonumu unutmayacağım!
+K O anda verdiğin karar, teklif ve sözler için *will* kullanılır: *I'll help you* (yardım edeyim, ederim).
+K Tahminlerde de gelir, çoğu zaman *I think* ile: *I think it will rain*.
+K *Will* herkesle aynıdır, ardından yalın fiil gelir. Olumsuzu *won't*: *She won't come*.
+K Önceden yapılmış plan için *going to* daha uygundur: *I have a ticket. I'm going to travel tomorrow.*
+X I'll open the window.|Pencereyi açayım.
+X We won't be late.|Geç kalmayız.
+X Will you help me?|Bana yardım eder misin?
+T I will to help you.|I will help you.|"Will" ardından "to" gelmez, fiil yalındır.
+W think, maybe, soon, heavy, forget, promise, worry
+N k|O anki karar, teklif, söz ve tahmin: *will*, kısası *'ll*.
+N y|*Will* herkesle aynı kalır, ardından yalın fiil gelir.
+N n|"-mem, -meyeceğim" → *won't*, uzunu *will not*.
+N q|Soruda *will* başa geçer.
+N p|Önceden yapılmış plan için *going to*.
+t This is heavy. Wait, I ___ help you.|will|am|have|k
+t She will ___ you tomorrow.|call|calls|to call|y
+t Don't worry, I ___ forget.|won't|am not|not|n
+t ___ you help me?|Will|Are|Have|q
+t Pencereyi açayım.|I'll open the window.|I'll to open the window.|I'm open the window.|y
+t I have a ticket. I ___ travel tomorrow.|am going to|going to|am go to|p
+t I think it ___ rain.|will|wills|is|k
+t Söz, geç kalmayacağım.|I promise I won't be late.|I promise I don't be late.|I promise I won't late.|n
+g I think she will ___ here soon.|be|Sanırım birazdan burada olur.|y
+g ___ you be at home tonight?|Will|Bu akşam evde olacak mısın?|q
+g I ___ tell him.|won't / will not|Ona söylemem.|n
+b Seni yarın ararım.|I will call you tomorrow. / Tomorrow I will call you.|am|k
+b Belki yağmur yağar.|Maybe it will rain.|is|k
+b Unutmayacağım.|I will not forget.|don't|n
+b Bana yardım eder misin?|Will you help me?|are|q
+c Sana yardım edeyim.|I will help you. / Let me help you.|k
+c Geç kalmayacağım.|I won't be late. / I'm not going to be late.|n
+l I'll call you.|I called you.|I'll tell you.|k
+l We won't come.|We will come.|We want to come.|n
+l She'll help us.|She helps us.|He'll help us.|y
+e I think it will be easy.|Bence kolay olacak.|y`,
+
+'a29|Ne yapmalıyım?|Öğüt, kural ve yasak': `
+D Can|I don't feel well.|Kendimi iyi hissetmiyorum.
+D Mary|You should see a doctor.|Doktora görünmelisin.
+D Can|But I have to go to work.|Ama işe gitmem gerek.
+D Mary|You shouldn't work today. You should sleep.|Bugün çalışmamalısın. Uyumalısın.
+D Can|OK. Can I drink coffee?|Tamam. Kahve içebilir miyim?
+D Mary|No! You mustn't drink coffee with this medicine.|Hayır! Bu ilaçla kahve içmemelisin.
+K *Should* öğüt verir: *You should sleep* (uyusan iyi olur). Olumsuzu *shouldn't*.
+K *Must* daha güçlüdür, kural ya da zorunluluk söyler: *You must stop here*.
+K *Mustn't* yasaktır. *Don't have to* ise "zorunda değilsin" demektir. İkisi karıştırılmaz.
+K İkisi de herkesle aynı kalır, ardından yalın fiil gelir: *He should go*.
+X You should drink more water.|Daha çok su içmelisin.
+X We mustn't be late.|Geç kalmamalıyız.
+X Should I call her?|Onu arasam mı?
+T You should to sleep.|You should sleep.|"Should" ve "must" ardından "to" gelmez.
+W should, must, feel, medicine, use, smoke
+N o|Öğüt: *should*, olumsuzu *shouldn't*.
+N z|Kural ve zorunluluk: *must*.
+N y|*Mustn't* yasak, *don't have to* "zorunda değil".
+N d|*Should* ve *must* ardından yalın fiil gelir: ne *to* ne *-s*.
+N q|Soruda *should* kişinin önüne geçer: What should I do?
+t You look tired. You ___ sleep.|should|shouldn't|should to|o
+t He should ___ a doctor.|see|sees|to see|d
+t You ___ smoke here. It is a hospital.|mustn't|must|don't have to|y
+t It is Sunday, no school. You ___ get up early.|don't have to|mustn't|must|y
+t What ___ I do?|should|am|have|q
+t Daha çok su içmelisin.|You should drink more water.|You should to drink more water.|You are should drink more water.|d
+t Sugar is bad for you. You ___ eat it every day.|shouldn't|don't should|should|o
+t She ___ be at school at eight. It is a rule.|must|musts|must to|z
+g You ___ go to bed late.|shouldn't / should not|Geç yatmasan iyi olur.|o
+g ___ I call her?|Should|Onu arasam mı?|q
+g You ___ stop here. It is a rule.|must / have to|Burada durmak zorundasın. Kural böyle.|z
+b Doktora görünsen iyi olur.|You should see a doctor.|to|o
+b Burada koşmak yasak.|You mustn't run here.|don't|y
+b Ne yapmalıyım?|What should I do?|am|q
+b Ali daha çok uyumalı.|Ali should sleep more.|sleeps|d
+c Uyumalısın.|You should sleep. / You must sleep. / You have to sleep. / You need to sleep.|o
+c Geç kalmamalıyız.|We shouldn't be late. / We mustn't be late.|o
+l You should go.|You shouldn't go.|He should go.|o
+l We must wait.|We must write.|We want to wait.|z
+l Should I open it?|I should open it.|Should he open it?|q
+e You mustn't use your phone.|Telefonunu kullanman yasak.|y`,
+
+'a30|En iyisi hangisi?|"En" demek': `
+D Emma|What is the best city in your country?|Ülkendeki en iyi şehir hangisi?
+D Ali|I think Istanbul. It is the biggest city in Turkey.|Bence İstanbul. Türkiye'nin en büyük şehri.
+D Emma|Is it the most beautiful too?|En güzeli de o mu?
+D Ali|Yes! And it has the best food.|Evet! Hem en iyi yemekler de orada.
+D Emma|And what is the worst thing?|Peki en kötü yanı ne?
+D Ali|It is the most crowded city too!|En kalabalık şehir de o!
+K "En" için kısa kelimeler *-est* alır ve başa *the* gelir: *the oldest, the cheapest*.
+K Uzun kelimelerin önüne *the most* gelir: *the most expensive*.
+K *good → the best*, *bad → the worst*. Yazım: *big → biggest*, *easy → easiest*.
+K "Sınıfın en uzunu" derken *in* kullanılır: *the tallest in the class*. *Than* yalnızca iki şeyi karşılaştırırken gelir.
+X This is the oldest house in the street.|Bu, sokaktaki en eski ev.
+X She is my best friend.|O benim en iyi arkadaşım.
+X It was the most difficult exam.|En zor sınavdı.
+T He is most tall in the class.|He is the tallest in the class.|Kısa kelimede "most" değil "-est" kullanılır, başına da "the" gelir.
+W best, worst, most, country, class, world, thing, crowded
+N t|"En" derken başa *the* gelir. *My, your* varsa *the* gerekmez.
+N e|Kısa kelime *-est* alır. İki şey karşılaştırılıyorsa *-er* ve *than*.
+N m|Uzun kelimenin önüne *the most* gelir.
+N y|Yazım: *big → biggest*, *easy → easiest*, *happy → happiest*.
+N i|*good → best*, *bad → worst*.
+N n|"Sınıfın, şehrin en…" derken *in* gelir, *than* değil.
+t This is the ___ hotel in the city.|cheapest|cheaper|most cheap|e
+t It is the ___ city in the country.|most beautiful|beautifulest|more beautiful|m
+t Can is my ___ friend.|best|goodest|most good|i
+t This is ___ street in the city.|the longest|longest|longer|t
+t It was the ___ day of my life.|happiest|happyest|happier|y
+t Ali is the tallest ___ the class.|in|than|from|n
+t En kötü otel buydu.|This was the worst hotel.|This was the baddest hotel.|This was the most bad hotel.|i
+t Istanbul is ___ than Ankara.|bigger|the biggest|biggest|e
+g Winter is the ___ season. (cold)|coldest|Kış en soğuk mevsimdir.|e
+g This is the ___ expensive shirt here.|most|Buradaki en pahalı gömlek bu.|m
+g He is ___ youngest student in the class.|the|Sınıftaki en genç öğrenci o.|t
+b Bu en kolay soru.|This is the easiest question.|easier|y
+b Can benim en iyi arkadaşım.|Can is my best friend. / My best friend is Can.|good|i
+b Ülkenin en büyük şehri|the biggest city in the country|than|n
+b En zor sınav buydu.|This was the most difficult exam.|more|m
+c Sen en iyisin.|You are the best.|i
+c Bu en ucuz telefon.|This is the cheapest phone. / This phone is the cheapest.|e
+l She is the oldest.|She is older.|He is the oldest.|t
+l It is the best restaurant.|It is a good restaurant.|It is the worst restaurant.|i
+l the most expensive car|a more expensive car|the most expensive bag|m
+e It is the biggest house in the street.|Sokaktaki en büyük ev.|n`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
