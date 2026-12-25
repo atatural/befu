@@ -9,7 +9,8 @@ var UNITS = [
   { id: 'u1', title: 'Ben ve çevrem', lessons: ['a1', 'a2', 'a3', 'a4', 'a5'] },
   { id: 'u2', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] },
   { id: 'u3', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] },
-  { id: 'u4', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] }
+  { id: 'u4', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] },
+  { id: 'u5', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -861,7 +862,224 @@ c Yarın gelecek. (Elif)|She is going to come tomorrow. / Tomorrow she is going 
 l I'm going to call him.|I'm going to call her.|He's going to call him.|f
 l They are going to play.|They are playing.|We are going to play.|a
 l Is she going to cook?|She is going to cook.|Is he going to cook?|q
-e We are going to buy a house.|Bir ev alacağız.|a`
+e We are going to buy a house.|Bir ev alacağız.|a`,
+
+'a21|Onu tanıyor musun?|Beni, onu, bize demek': `
+D Emma|Do you know Can?|Can'ı tanıyor musun?
+D Tom|Yes, I know him. He works with me.|Evet, onu tanıyorum. Benimle çalışıyor.
+D Emma|And his sisters?|Peki kız kardeşleri?
+D Tom|I don't know them. Why?|Onları tanımıyorum. Neden?
+D Emma|They want us at their party. Can you call him?|Bizi partilerine istiyorlar. Onu arayabilir misin?
+D Tom|Of course. Give me your phone!|Tabii. Telefonunu bana ver!
+K "Beni, bana" ve "benimle" derken Türkçede ek değişir. İngilizcede hepsi için tek kelime vardır: *me*.
+K *I → me*, *he → him*, *she → her*, *we → us*, *they → them*. *You* ve *it* değişmez.
+K Bu kelimeler fiilden sonra gelir: *I love her*. *With, to, for* gibi kelimelerden sonra da: *Come with us*.
+K İşi yapan kişi hâlâ *I, he, she*: *She loves him* (o, onu seviyor).
+X Can you help me?|Bana yardım edebilir misin?
+X I saw them yesterday.|Onları dün gördüm.
+X This is for her.|Bu onun için.
+T I know he.|I know him.|"He" işi yapan kişidir. Fiilden sonra gelince "him" olur.
+W know, give, tell, with, love
+N s|Fiilden sonra: *me, you, him, her, us, them*.
+N k|Erkek için *him*, kadın için *her*.
+N c|Tek bir eşya için *it*, birden fazlası için *them*.
+N e|*With, to, for* ardından da *me, him, us* gibi kelimeler gelir.
+N b|İşi yapan kişi fiilden önce gelir: *I, he, she, we, they*.
+t I love ___. (Elif)|her|she|him|k
+t Do you know ___? (Ali)|him|he|her|k
+t Where are my keys? I can't find ___.|them|they|it|c
+t My mother called ___.|me|I|my|s
+t ___ are going to come with us.|They|Them|Their|b
+t Come with ___!|us|we|our|e
+t This phone is new. I like ___.|it|them|he|c
+t Bana yardım et.|Help me.|Help I.|Help my.|s
+g I saw ___ yesterday. He was in the park.|him|Dün onu gördüm. Parktaydı.|k
+g Are they here? I can't see ___.|them|Buradalar mı? Onları göremiyorum.|c
+g Can you help ___? We are late.|us|Bize yardım edebilir misin? Geç kaldık.|s
+b Onu seviyorum. (Tom)|I love him.|he|k
+b Bana kitabı ver.|Give me the book.|my|s
+b Bizimle gel.|Come with us.|we|e
+b Onları tanımıyorum.|I don't know them.|they|c
+c Beni ara.|Call me.|s
+c Onu tanıyorum. (Elif)|I know her.|k
+l I called him.|I called her.|I call him.|k
+l Listen to me.|Listen to them.|Listen to him.|e
+l We love it.|We love them.|They love it.|c
+e Can you help us?|Bize yardım edebilir misin?|s`,
+
+'a22|Ne alırsınız?|Kibarca istemek, sipariş vermek': `
+D Garson|Hello! What would you like?|Merhaba! Ne alırsınız?
+D Can|I'd like some soup, please.|Çorba alayım lütfen.
+D Garson|Would you like some bread?|Ekmek ister misiniz?
+D Can|Yes, please. And can I have a glass of water?|Evet, lütfen. Bir bardak su da alabilir miyim?
+D Garson|Of course.|Tabii.
+D Can|It was very good. Can I have the bill, please?|Çok güzeldi. Hesabı alabilir miyim lütfen?
+K *I want* biraz sert duyulur. Kibarca istemek için *I'd like* denir, uzun hâli *I would like*.
+K *I like tea* "çayı severim", *I'd like tea* "çay istiyorum" demektir. Fark küçük bir *'d*.
+K İkram ederken *Would you like…?*, bir şey isterken *Can I have…?*
+K Fiil gelecekse araya *to* girer: *I'd like to pay*.
+K "Bir bardak su" → *a glass of water*, "bir fincan çay" → *a cup of tea*.
+X I'd like a coffee, please.|Bir kahve alayım lütfen.
+X Would you like some tea?|Çay ister misiniz?
+X Can I have the menu?|Menüyü alabilir miyim?
+T I like a coffee, please.|I'd like a coffee, please.|"I like" severim demek. Sipariş verirken "I'd like" gerekir.
+W restaurant, menu, soup, bill, glass, cup, pay, ready
+N l|*I like* severim, *I'd like* istiyorum. *I'd* = I would.
+N w|İkram ve kibar soru *would* ile başlar: Would you like…?
+N c|Bir şey isterken *Can I have…?* denir.
+N o|Miktarla ürün arasına *of* girer: a glass of water.
+N t|*Would like* ardından fiil gelecekse *to* gerekir: I'd like to pay.
+t Bir kahve alayım lütfen.|I'd like a coffee, please.|I like a coffee, please.|I'd a coffee, please.|l
+t ___ you like some tea?|Would|Are|Have|w
+t Can I ___ the menu, please?|have|has|to have|c
+t I'd like ___ pay, please.|to|for|of|t
+t a glass ___ water|of|to|from|o
+t Çayı severim.|I like tea.|I'd like tea.|I'd like some tea.|l
+t What ___ you like to eat?|would|are|have|w
+t Hesabı alabilir miyim?|Can I have the bill?|Can I have the menu?|Am I have the bill?|c
+g I ___ like some soup, please.|would / 'd|Çorba alayım lütfen.|l
+g Would you like a cup ___ coffee?|of|Bir fincan kahve ister misiniz?|o
+g ___ I have a glass of milk?|Can / Could / May|Bir bardak süt alabilir miyim?|c
+b Ne içmek istersiniz?|What would you like to drink?|do|t
+b Menüyü alabilir miyim lütfen?|Can I have the menu, please?|am|c
+b Bir fincan çay istiyorum. (kibarca)|I would like a cup of tea.|am|o
+b Biraz ekmek ister misiniz?|Would you like some bread?|are|w
+c Bir çay istiyorum lütfen. (kibarca)|I'd like a tea, please. / I'd like tea, please. / I'd like some tea, please. / I'd like a cup of tea, please.|l
+c Bir bardak su alabilir miyim?|Can I have a glass of water? / Could I have a glass of water? / May I have a glass of water?|c
+l I'd like some fish.|I like fish.|I'd like some cheese.|l
+l Would you like some tea?|Would you like some cheese?|Do you like tea?|w
+l Can I have the bill?|Can I have the menu?|Can I have the milk?|c
+e I'd like to pay.|Ödemek istiyorum.|t`,
+
+'a23|Hangisi daha ucuz?|İki şeyi karşılaştırmak': `
+D Mary|I like this hotel. It is bigger.|Bu oteli beğendim. Daha büyük.
+D Ali|Yes, but it is more expensive.|Evet ama daha pahalı.
+D Mary|Is the small hotel near the sea?|Küçük otel denize yakın mı?
+D Ali|Yes, and it is cheaper than the big hotel.|Evet, hem büyük otelden daha ucuz.
+D Mary|Is the food good?|Yemekleri iyi mi?
+D Ali|Yes! It is better than my food.|Evet! Benim yemeklerimden daha iyi.
+K "Daha" için kısa kelimelere *-er* eklenir: *cheap → cheaper*, *old → older*.
+K "-den daha" derken *than* gelir: *Tom is older than Ali* (Tom Ali'den daha büyük).
+K Uzun kelimeler ek almaz, önlerine *more* gelir: *more expensive, more beautiful*.
+K Yazım: *big → bigger*, *hot → hotter*, *easy → easier*, *happy → happier*.
+K İkisi kurala uymaz: *good → better*, *bad → worse*.
+X This car is faster.|Bu araba daha hızlı.
+X Istanbul is bigger than Ankara.|İstanbul Ankara'dan daha büyük.
+X My phone is more expensive.|Benim telefonum daha pahalı.
+T This is more cheap.|This is cheaper.|Kısa kelimede "more" kullanılmaz, "-er" eklenir. İkisi bir arada da olmaz.
+W than, more, tall, fast, easy, difficult, beautiful, bad
+N e|Kısa kelime *-er* alır: cheaper, older, colder.
+N m|Uzun kelimenin önüne *more* gelir: more expensive.
+N t|"-den daha" derken *than* gelir: older than Ali.
+N y|Yazım: *big → bigger*, *easy → easier*, *happy → happier*.
+N i|*good → better*, *bad → worse*. Bunlar ezberlenir.
+t My car is ___ than your car.|faster|more fast|fast|e
+t This bag is ___ than that bag.|more expensive|expensiver|expensive|m
+t Tom is older ___ Ali.|than|from|that|t
+t A bus is ___ than a car.|bigger|biger|more big|y
+t My English is ___ than last year.|better|gooder|more good|i
+t Elif Anna'dan daha genç.|Elif is younger than Anna.|Elif is young than Anna.|Elif is younger from Anna.|t
+t This question is ___ than that question.|easier|easyer|easy|y
+t Today the weather is ___ than yesterday.|worse|badder|bad|i
+g Winter is ___ than summer. (cold)|colder|Kış yazdan daha soğuk.|e
+g This film is ___ beautiful than that film.|more|Bu film o filmden daha güzel.|m
+g My brother is taller ___ me.|than|Erkek kardeşim benden daha uzun.|t
+b Bu otel daha ucuz.|This hotel is cheaper.|more|e
+b İngilizce Almancadan daha kolay.|English is easier than German.|from|t
+b Evimiz sizin evinizden daha büyük.|Our house is bigger than your house.|more|y
+b Bu kitap daha zor.|This book is more difficult.|than|m
+c Tom Ali'den daha uzun.|Tom is taller than Ali.|t
+c Bu daha iyi.|This is better. / This one is better. / It is better.|i
+l My car is older.|My car is old.|Her car is older.|e
+l The train is faster than the bus.|The bus is faster than the train.|The train is as fast as the bus.|t
+l It is more expensive.|It is expensive.|It isn't expensive.|m
+e She is happier now.|O (kadın) şimdi daha mutlu.|y`,
+
+'a24|Gitmem gerek|Zorunda olmak ve olmamak': `
+D Anna|Do you want to watch a film tonight?|Bu akşam film izlemek ister misin?
+D Can|I can't. I have to study. I have an exam tomorrow.|İzleyemem. Ders çalışmam gerek. Yarın sınavım var.
+D Anna|Does your sister have to study too?|Kız kardeşinin de çalışması gerekiyor mu?
+D Can|No, she doesn't have to study. She is on holiday.|Hayır, çalışmak zorunda değil. O tatilde.
+D Anna|OK. Good luck with your exam!|Tamam. Sınavında bol şans!
+D Can|Thank you! I have to go now.|Teşekkürler! Şimdi gitmem gerek.
+K "Gitmem gerek, gitmek zorundayım" → *I have to go*. *Have to* ardından yalın fiil gelir.
+K *He, she, it* ile *has to* olur: *She has to work*.
+K *Don't have to* "zorunda değilim" demektir, yasak anlamı taşımaz: *You don't have to come* (gelmesen de olur).
+K Soru *do / does* ile: *Do you have to go?* Geçmişi *had to*: *I had to wait*.
+X I have to get up early.|Erken kalkmam gerek.
+X He doesn't have to pay.|Ödemek zorunda değil.
+X We had to leave.|Çıkmamız gerekti.
+T I have go now.|I have to go now.|"Have" tek başına "sahip olmak" demektir. Gereklilik için "to" şarttır.
+W exam, homework, tonight, leave, early
+N h|Gereklilik: *have to* + yalın fiil. *To* atlanmaz.
+N s|*He, she, it* ile *has to*.
+N n|"Zorunda değil" → *don't have to*, *he, she, it* ile *doesn't have to*.
+N q|Soru *do / does* ile başlar, *have to* değişmez.
+N p|Geçmişte herkes için *had to*.
+t I ___ go now.|have to|have|has to|h
+t She ___ work on Sunday.|has to|have to|has|s
+t You ___ have to come.|don't|aren't|not|n
+t ___ he have to get up early?|Does|Is|Has|q
+t Ödevimi yapmam gerek.|I have to do my homework.|I have do my homework.|I am have to do my homework.|h
+t Yarın çalışmak zorunda değilim.|I don't have to work tomorrow.|I have not work tomorrow.|I'm not have to work tomorrow.|n
+t Yesterday I ___ go to the doctor.|had to|have to|has to|p
+t We have to ___ early.|leave|leaves|left|h
+g My father ___ to work tonight.|has|Babamın bu gece çalışması gerek.|s
+g Do you ___ to go?|have|Gitmen gerekiyor mu?|q
+g He doesn't ___ to pay.|have|Ödemek zorunda değil.|n
+b Erken kalkmam gerek.|I have to get up early.|am|h
+b Beklemek zorunda değilsin.|You don't have to wait.|aren't|n
+b Ders çalışması gerek. (Elif)|She has to study.|have|s
+b Dün çalışmak zorundaydık.|We had to work yesterday. / Yesterday we had to work.|have|p
+c Gitmem gerek.|I have to go. / I need to go. / I must go. / I have got to go.|h
+c Beklemek zorunda değiliz.|We don't have to wait. / We don't need to wait.|n
+l I have to read this book.|I have this book.|I had to read this book.|h
+l She has to go home.|She wants to go home.|He has to go home.|s
+l We don't have to cook.|We have to cook.|We don't want to cook.|n
+e Do you have to work today?|Bugün çalışman gerekiyor mu?|q`,
+
+'a25|Düz git, sola dön|Yol tarifi, "yap" ve "yapma"': `
+D Tom|Excuse me, where is the bank?|Affedersiniz, banka nerede?
+D Mary|Go straight and turn left at the corner.|Düz gidin ve köşeden sola dönün.
+D Tom|Is it far?|Uzak mı?
+D Mary|No, five minutes. Don't cross the bridge!|Hayır, beş dakika. Köprüden geçmeyin!
+D Tom|Thank you very much.|Çok teşekkür ederim.
+D Mary|You're welcome. Have a nice day!|Rica ederim. İyi günler!
+K Birine "yap" derken yalın fiille başlarsın, kişi söylenmez: *Open the door*. "Aç" ve "açın" aynıdır.
+K "Yapma" için başa *don't* gelir: *Don't run*.
+K Fiil yoksa *be* kullanılır: *Be quiet* (sessiz ol), *Don't be late* (geç kalma).
+K "Hadi yapalım" → *Let's* + yalın fiil: *Let's go!*
+K Yol: *go straight* düz git, *turn left* sola dön, *turn right* sağa dön, *on the left* solda.
+X Wait here, please.|Burada bekle lütfen.
+X Don't open the window.|Pencereyi açma.
+X The hotel is on the right.|Otel sağda.
+T No run!|Don't run!|Birine "yapma" derken "no" ya da "not" değil "don't" kullanılır.
+W turn left, go straight, right, far, minute, corner, cross, street, map
+N e|"Yap" derken yalın fiille başlanır. Fiil yoksa *be* gelir: Be quiet.
+N d|"Yapma" → *don't* + yalın fiil. Fiil yoksa *don't be*.
+N y|*Turn left* sola, *turn right* sağa dön, *go straight* düz git. "Solda" *on the left*.
+N l|"Hadi …-elim" → *Let's* + yalın fiil.
+t ___ the door, please.|Open|Opens|To open|e
+t ___ run! It is dangerous.|Don't|Not|No|d
+t Sola dön.|Turn left.|Turn right.|Go straight.|y
+t Düz git.|Go straight.|Go left.|Turn right.|y
+t Hadi denize gidelim!|Let's go to the sea!|Let's to go to the sea!|Let's going to the sea!|l
+t Geç kalma!|Don't be late!|Don't late!|Not be late!|d
+t ___ quiet, please.|Be|Are|Is|e
+t The bank is ___ the left.|on|in|from|y
+g Turn ___ at the corner.|right|Köşeden sağa dön.|y
+g ___ forget your keys!|Don't / Do not|Anahtarlarını unutma!|d
+g ___ watch a film!|Let's / Let us|Hadi film izleyelim!|l
+b Burada bekle lütfen.|Wait here, please. / Please wait here.|waits|e
+b Pencereyi açma.|Don't open the window.|not|d
+b Düz git ve sola dön.|Go straight and turn left.|right|y
+b Hadi eve gidelim.|Let's go home.|we|l
+c Kapıyı kapat.|Close the door. / Shut the door.|e
+c Koşma!|Don't run!|d
+l Turn right at the bank.|Turn left at the bank.|Turn right at the park.|y
+l Don't wait for me.|Wait for me.|Don't wait for him.|d
+l Let's eat.|Let's meet.|Let's read.|l
+e Open your book.|Kitabını aç.|e`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };

@@ -175,6 +175,26 @@ next|adj|gelecek, sonraki|See you next week.
 summer|n|yaz|It is very hot in summer.
 Friday|n|cuma|I finish work early on Friday.
 hotel|n|otel|Our hotel is near the sea.
+know|v|bilmek, tanımak|I know your brother from school.
+give|v|vermek|Please give me your phone number.
+tell|v|söylemek, anlatmak|Please tell me your name.
+with|prep|ile, birlikte|I live with my family.
+restaurant|n|restoran|This restaurant has very good fish.
+menu|n|menü|Can I see the menu, please?
+soup|n|çorba|The soup is very hot.
+bill|n|hesap, fatura|Can we have the bill, please?
+glass|n|bardak|There is a glass of milk on the table.
+cup|n|fincan|I drink a cup of coffee every morning.
+than|prep|-den daha|My sister is older than me.
+more|adv|daha, daha çok|This bag is more expensive.
+tall|adj|uzun boylu|My brother is very tall.
+exam|n|sınav|I have an English exam tomorrow.
+homework|n|ödev|I do my homework after dinner.
+tonight|adv|bu gece, bu akşam|We are going to eat fish tonight.
+leave|v|ayrılmak, çıkmak|I leave home at eight every morning.
+right|adj|sağ, doğru|The bank is on the right side of the street.
+far|adj|uzak|The school is not far from my house.
+minute|n|dakika|Wait a minute, please.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?
