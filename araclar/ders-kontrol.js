@@ -63,5 +63,11 @@ T('a11', "can't", 'cannot', 'right'); T('a12', 'There is a cat in the garden.', 
 T('a14', 'We are waiting.', "we're waiting", 'right'); T('a14', 'We are waiting.', 'we waiting', 'wrong'); T('a13', 'I am at home.', "I'm home", 'right');
 T('a22', "I'd like a tea, please.", 'I would like a tea please', 'right'); T('a22', "I'd like a tea, please.", 'I like a tea please', 'wrong');
 T('a27', 'I have never been to Canada.', "I've never been to Canada", 'right'); T('a28', "I won't be late.", 'I will not be late', 'right');
+// Sıradaki ders seviyeye göre
+const N = (known, done, want) => { const st = Engine.empty(); for (const id of done) st.lessons.push({ id, done: 1, stage: 0, due: 0 }); const got = (Lesson.next(st, known) || {}).id; if (got !== want) fail('sıradaki', known, done.slice(0, 6), got, want); };
+const of = lv => UNITS.filter(u => u.level === lv).flatMap(u => u.lessons), a2 = of('A2');
+N('', [], 'a1'); N(undefined, ['a1'], 'a2'); N('A1', [], a2[0]); N('C1', [], a2[0]); N('A1', [a2[0]], a2[1]); N('A1', ['a1', 'a2'], 'a3');
+N('A1', ['u1', ...UNITS[0].lessons], a2[0]); N('A1', a2, 'a1'); N('A1', LESSONS.map(l => l.id), undefined);
+for (const u of UNITS) if (!['A1', 'A2', 'B1', 'B2', 'C1'].includes(u.level)) fail(u.id, 'seviyesi yok');
 console.log('kelime', WORDS.length, '| akış', runs, '| hata', bad.length); bad.slice(0, 40).forEach(b => console.log(' -', b));
 process.exit(bad.length ? 1 : 0);

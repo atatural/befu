@@ -557,21 +557,21 @@ const runName = r => r.mode === 'unit' ? Lesson.unit(r.id).title + ' testi' : r.
 const grammarLevel = () => { const e = lastExam(), g = e && e.scores.g; return g === undefined || !e || Exam.levelOf(g) === 'Başlangıç' ? '' : Exam.levelOf(g); };
 
 function lessonsHome() {
-  const half = readLesson(), next = Lesson.next(state), due = Lesson.due(state, today()), done = lessonsDone();
+  const half = readLesson(), next = Lesson.next(state, grammarLevel()), due = Lesson.due(state, today()), done = lessonsDone();
   const row = (act, id, t, d) => `<li><button data-act="${act}" data-id="${id}"><span><strong>${esc(t)}</strong>${d}</span></button></li>`;
-  return `<h2>Dersler</h2><ul class="rows">${half ? row('ders-resume', '', runName(half), 'Yarım kaldı, devam et') : next ? row('ders', next.id, `${lessonNo(next)}. ${next.title}`, done ? 'Sıradaki ders' : 'İlk ders, 8-10 dakika') : ''}
+  return `<h2>Dersler</h2><ul class="rows">${half ? row('ders-resume', '', runName(half), 'Yarım kaldı, devam et') : next ? row('ders', next.id, `${lessonNo(next)}. ${next.title}`, done ? 'Sıradaki ders' : next === LESSONS[0] ? 'İlk ders, 8-10 dakika' : 'Seviyene göre ilk dersin, 8-10 dakika') : ''}
     ${due.length ? row('ders-review', due[0].id, Lesson.get(due[0].id).title, `Tekrar zamanı, 5 soru${due.length > 1 ? `. ${due.length - 1} ders daha bekliyor` : ''}`) : ''}
     ${row('lessons', '', 'Bütün dersler', `${done} / ${LESSONS.length} ders tamam`)}</ul>`;
 }
 function lessons() {
-  const half = readLesson(), next = Lesson.next(state), level = grammarLevel(), t = today();
+  const half = readLesson(), next = Lesson.next(state, grammarLevel()), level = grammarLevel(), t = today();
   const about = l => { const r = Lesson.record(state, l.id); return r ? (Lesson.isDue(r, t) ? 'Tekrar zamanı' : 'Tamam') : l === next ? 'Sıradaki' : ''; };
   return `<header class="top"><h1>Dersler</h1><p>${lessonsDone()} / ${LESSONS.length} ders tamam</p></header><div class="body">
     ${half ? `<button class="btn" data-act="ders-resume">Devam et: ${esc(runName(half))}</button>` : ''}
-    ${level && !state.lessons.length ? `<p class="warn">Son sınavda dil bilgin ${level} çıktı. Bu dersleri biliyor olabilirsin, ünite testiyle hepsini geçebilirsin.</p>` : ''}
+    ${level && !state.lessons.length ? `<p class="warn">Son sınavda dil bilgin ${level} çıktı. Sana ${lessonNo(next)}. dersten başlamanı öneriyorum. Bildiğin üniteleri testle geçebilirsin.</p>` : ''}
     ${UNITS.map((u, i) => {
       const all = u.lessons.map(Lesson.get), open = all.some(l => !Lesson.record(state, l.id)), won = Lesson.record(state, u.id);
-      return `<h2>${i + 1}. ünite: ${esc(u.title)}</h2><ol class="rows ders">${all.map(l => { const s = about(l), d = s === 'Tamam';
+      return `<h2>${i + 1}. ünite: ${esc(u.title)} <small>${u.level}</small></h2><ol class="rows ders">${all.map(l => { const s = about(l), d = s === 'Tamam';
         return `<li><button data-act="${s === 'Tekrar zamanı' ? 'ders-review' : 'ders'}" data-id="${l.id}"><i class="${d ? 'on' : s ? 'now' : ''}">${d ? icon('tamam') : lessonNo(l)}</i><span><strong>${esc(l.title)}</strong>${esc(l.goal)}</span><small>${d ? '<span class="vh">Tamam</span>' : s}</small></button></li>`; }).join('')}</ol>
         <button class="btn quiet" data-act="ders-unit" data-id="${u.id}">${open ? 'Biliyorum, ünite testiyle geç' : won ? 'Ünite testini yeniden çöz' : 'Ünite testini çöz'}</button>`; }).join('')}
     <p class="soft small">Dersler istediğin sırayla açılır. Bitirdiğin ders 1, 3, 7 ve 21 gün sonra beş soruyla tekrar gelir.</p></div>`;
@@ -678,7 +678,7 @@ function lessonPick(i) {
   lessonSettle(s.opts[i] === s.q.right);
 }
 function lessonEnd() {
-  const run = quiz.run, first = run.mode !== 'unit' && !Lesson.record(state, run.id), ok = Lesson.finish(state, run, today()), next = Lesson.next(state), n = Lesson.total(run);
+  const run = quiz.run, first = run.mode !== 'unit' && !Lesson.record(state, run.id), ok = Lesson.finish(state, run, today()), next = Lesson.next(state, grammarLevel()), n = Lesson.total(run);
   save(); dropLesson(); quiz.at = quiz.items.length;
   const score = `${run.right} / ${n} doğru`, need = Lesson.PASS[run.mode], again = Lesson.record(state, run.id);
   const goNext = next ? `<button class="btn" data-act="ders" data-id="${next.id}">Sıradaki ders: ${esc(next.title)}</button>` : '';

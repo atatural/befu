@@ -6,13 +6,13 @@
 // Birden fazla doğru " / " ile ayrılır. *yıldız* İngilizce örneği gösterir.
 // Soruların kimliği dersteki sırasıdır: yeni soru yalnızca dersin sonuna eklenir.
 var UNITS = [
-  { id: 'u1', title: 'Ben ve çevrem', lessons: ['a1', 'a2', 'a3', 'a4', 'a5'] },
-  { id: 'u2', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] },
-  { id: 'u3', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] },
-  { id: 'u4', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] },
-  { id: 'u5', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] },
-  { id: 'u6', title: 'Deneyimler ve öğütler (A2)', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] },
-  { id: 'u7', title: 'Eskiden, şimdi, belki (A2)', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] }
+  { id: 'u1', level: 'A1', title: 'Ben ve çevrem', lessons: ['a1', 'a2', 'a3', 'a4', 'a5'] },
+  { id: 'u2', level: 'A1', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] },
+  { id: 'u3', level: 'A1', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] },
+  { id: 'u4', level: 'A1', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] },
+  { id: 'u5', level: 'A1', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] },
+  { id: 'u6', level: 'A2', title: 'Deneyimler ve öğütler', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] },
+  { id: 'u7', level: 'A2', title: 'Eskiden, şimdi, belki', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `

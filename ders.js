@@ -11,7 +11,15 @@ var Lesson = (function () {
   const ask = id => { const l = get(id.split('-')[0]); return l && l.asks[+id.split('-')[1]]; };
   const record = (state, id) => state.lessons.find(x => x.id === id);
   const isDue = (r, today) => r.due > 0 && r.due <= today;
-  const next = state => LESSONS.find(l => !record(state, l.id)) || null;
+  // known: sınavda çıkan dil bilgisi seviyesi. Bilinen seviyenin dersleri atlanır, ama kişi onlara kendisi başladıysa sıra bozulmaz.
+  // Bütün seviyeleri bilen kişi en üst seviyeden başlar. Üst dersler bitince atlananlar gelir.
+  function next(state, known) {
+    const open = l => !record(state, l.id), top = UNITS[UNITS.length - 1].level;
+    const easy = UNITS.filter(u => known && u.level <= known && u.level < top);
+    const begun = easy.some(u => !record(state, u.id) && u.lessons.some(id => record(state, id)));
+    const skip = new Set(begun ? [] : easy.flatMap(u => u.lessons));
+    return LESSONS.find(l => open(l) && !skip.has(l.id)) || LESSONS.find(open) || null;
+  }
   const due = (state, today) => state.lessons.filter(r => get(r.id) && isDue(r, today)).sort((a, b) => a.due - b.due);
 
   // canHear yoksa dinleme sorularının yerini öteki türler alır. Türler sırayla paylaşılır, biri tekeline almaz.
