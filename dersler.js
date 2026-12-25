@@ -8,7 +8,8 @@
 var UNITS = [
   { id: 'u1', title: 'Ben ve çevrem', lessons: ['a1', 'a2', 'a3', 'a4', 'a5'] },
   { id: 'u2', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] },
-  { id: 'u3', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] }
+  { id: 'u3', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] },
+  { id: 'u4', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -647,7 +648,220 @@ c Biraz pirinç istiyorum.|I want some rice. / I want a little rice. / I would l
 l How much is this bag?|How much is this book?|How much are these bags?|p
 l We have some milk.|We have some meat.|We don't have any milk.|s
 l How many tomatoes do you want?|How many apples do you want?|How much tea do you want?|m
-e I want some sugar.|Biraz şeker istiyorum.|s`
+e I want some sugar.|Biraz şeker istiyorum.|s`,
+
+'a16|Dün neredeydin?|Geçmişte "idi" demek': `
+D Tom|Hi, Elif! Where were you yesterday?|Selam Elif! Dün neredeydin?
+D Elif|I was at home. I was sick.|Evdeydim. Hastaydım.
+D Tom|Oh no! Are you OK now?|Eyvah! Şimdi iyi misin?
+D Elif|Yes, thank you. How was the party?|Evet, teşekkürler. Parti nasıldı?
+D Tom|It was great, but Ali and Anna weren't there.|Harikaydı ama Ali ile Anna yoktu.
+D Elif|They were at work.|İşteydiler.
+K "Yorgunum" *I am tired*, "yorgundum" *I was tired*. Geçmişte *am* ve *is* yerine *was*, *are* yerine *were* gelir.
+K *I, he, she, it* → *was*. *You, we, they* → *were*.
+K "Değildi" için *wasn't* ve *weren't* denir.
+K Soruda *was / were* başa geçer: *Were you at home?* Soru kelimesi ondan da önce gelir: *Where were you?*
+X The film was good.|Film iyiydi.
+X We weren't busy.|Meşgul değildik.
+X Was she at school?|Okulda mıydı?
+T I were tired.|I was tired.|"I" ile her zaman "was" gelir. "Were" ise "you, we, they" içindir.
+W yesterday, party, film, great, sick, busy, weather
+N w|*I, he, she, it* ve tek bir şey için *was*.
+N r|*You, we, they* ve birden fazlası için *were*.
+N n|"Değildi" → *wasn't / weren't*. *Didn't* burada kullanılmaz.
+N q|Soruda *was / were* kişinin önüne geçer. Kısa cevapta da onlar tekrarlanır.
+t I ___ at home yesterday.|was|were|am|w
+t We ___ tired last night.|were|was|are|r
+t Dün hava soğuktu.|It was cold yesterday.|It is cold yesterday.|It were cold yesterday.|w
+t They ___ at school yesterday. They were at home.|weren't|wasn't|aren't|n
+t ___ you at the party?|Were|Was|Did|q
+t O (Elif) meşgul değildi.|She wasn't busy.|She weren't busy.|She didn't busy.|n
+t Dün neredeydin?|Where were you yesterday?|Where you were yesterday?|Where are you yesterday?|q
+t Was the film good? Yes, it ___.|was|were|did|q
+g The film ___ very good.|was|Film çok iyiydi.|w
+g My brothers ___ at work yesterday.|were|Erkek kardeşlerim dün işteydi.|r
+g ___ he at school yesterday?|Was|Dün okulda mıydı?|q
+b Dün çok yorgundum.|I was very tired yesterday. / Yesterday I was very tired.|am|w
+b Çocuklar parktaydı.|The children were in the park.|was|r
+b Parti güzel değildi.|The party wasn't good.|didn't|n
+b Film nasıldı?|How was the film?|were|q
+c Hastaydım.|I was sick. / I was ill.|w
+c Evde değildik.|We weren't at home. / We weren't home.|n
+l She was at work.|She is at work.|He was at work.|w
+l We were happy.|We are happy.|They were happy.|r
+l It wasn't cold.|It was cold.|It isn't cold.|n
+e They were at home.|Evdeydiler.|r`,
+
+'a17|Hafta sonun nasıldı?|Geçmişte ne yaptığını söylemek': `
+D Mary|How was your weekend, Can?|Hafta sonun nasıldı Can?
+D Can|Good! I stayed at home on Saturday.|İyiydi! Cumartesi evde kaldım.
+D Mary|And on Sunday?|Peki pazar?
+D Can|I visited my grandmother. We cooked dinner together.|Büyükannemi ziyaret ettim. Birlikte akşam yemeği pişirdik.
+D Mary|Nice! I worked on Saturday and watched a film in the evening.|Ne güzel! Ben cumartesi çalıştım, akşam da film izledim.
+D Can|You always work, Mary!|Sen hep çalışıyorsun Mary!
+K "-dim, -di" için fiile *-ed* gelir: *work → worked*. Kişi kim olursa olsun değişmez: *I worked, she worked*.
+K Yazım: *-e* ile bitene yalnızca *-d* gelir (*live → lived*). Sessiz harf + y ile biten *-ied* olur (*study → studied*).
+K Okunuş: *worked* tek hecedir, "vörkt" gibi. *-t* ya da *-d* ile biten fiillerde ek ayrıca duyulur: *visited*, *wanted*.
+K Zaman genelde sona gelir: *yesterday, last week, two days ago* (iki gün önce).
+X I called my father yesterday.|Dün babamı aradım.
+X She lived in Germany.|Almanya'da yaşadı.
+X They studied last night.|Dün gece ders çalıştılar.
+T Yesterday I work.|Yesterday I worked.|"Yesterday" demek yetmez, fiilin de geçmiş hâlde olması gerekir.
+W weekend, Saturday, stay, visit, call, dinner, last, ago
+N d|Geçmişte fiile *-ed* gelir: worked, called, watched.
+N p|Geçmişte kişiye göre ek değişmez: I stayed, he stayed.
+N y|*-e* ile bitene *-d* (lived), sessiz harf + y ile bitene *-ied* (studied).
+N z|*Ago* zamanın arkasına gelir: two days ago. *Yesterday, last week* genelde sondadır.
+N b|Fiil varsa *was / were* eklenmez: I worked.
+t I ___ yesterday.|worked|work|was work|d
+t She ___ in Germany last year.|lived|lives|was live|b
+t Dün annemi aradım.|I called my mother yesterday.|I call my mother yesterday.|I was call my mother yesterday.|b
+t He ___ English last night.|studied|studyed|studies|y
+t They ___ TV yesterday.|watched|watch|were watch|d
+t İki gün önce|two days ago|ago two days|last two days|z
+t My brother ___ at home last week.|stayed|stayeds|stays|p
+t We ___ at the party. (dance)|danced|danceed|dancied|y
+g I ___ a film yesterday. (watch)|watched|Dün film izledim.|d
+g She ___ her friend. (call)|called|Arkadaşını aradı.|p
+g They ___ in Canada. (live)|lived|Kanada'da yaşadılar.|y
+b Dün gece yemek pişirdim.|I cooked last night. / Last night I cooked.|was|b
+b Geçen hafta Almanca çalıştık.|We studied German last week. / Last week we studied German.|study|y
+b Annem bir hastanede çalıştı.|My mother worked in a hospital.|works|p
+b İki yıl önce Türkiye'de yaşadı. (Tom)|He lived in Turkey two years ago. / Two years ago he lived in Turkey.|was|z
+c Dün çalıştım.|I worked yesterday. / Yesterday I worked.|d
+c Evde kaldık.|We stayed at home. / We stayed home.|d
+l I worked at home.|I work at home.|She worked at home.|d
+l She visited her mother.|She visits her mother.|She visited her brother.|d
+l They played in the garden.|They play in the garden.|They stayed in the garden.|d
+e We watched a film.|Film izledik.|d`,
+
+'a18|Denize gittim|Kurala uymayan fiiller': `
+D Anna|You look happy, Ali!|Mutlu görünüyorsun Ali!
+D Ali|I had a great weekend. I went to the sea.|Harika bir hafta sonu geçirdim. Denize gittim.
+D Anna|By car?|Arabayla mı?
+D Ali|No, I took the bus. I saw my friend Can there.|Hayır, otobüse bindim. Orada arkadaşım Can'ı gördüm.
+D Anna|What a nice day!|Ne güzel bir gün!
+D Ali|Yes. We ate fish and drank tea. I came home late.|Evet. Balık yedik, çay içtik. Eve geç geldim.
+K En sık kullanılan bazı fiiller *-ed* almaz, kendi geçmiş hâlleri vardır. Bunlar ezberlenir.
+K *go → went*, *come → came*, *see → saw*, *have → had*
+K *eat → ate*, *drink → drank*, *buy → bought*, *take → took*, *make → made*, *get up → got up*
+K Bunlar da kişiye göre değişmez: *I went, she went*.
+X He bought a new phone.|Yeni bir telefon aldı.
+X We had breakfast at nine.|Dokuzda kahvaltı ettik.
+X I made dinner yesterday.|Dün akşam yemeğini ben yaptım.
+T I goed to school.|I went to school.|"Go" kurala uymaz, "-ed" almaz. Geçmişi başka bir kelimedir: "went".
+W see, come, take, make, buy, bus, sea
+N i|Bu fiiller *-ed* almaz, geçmiş hâlleri ezberlenir.
+N g|*go → went*, *come → came*, *see → saw*
+N e|*eat → ate*, *drink → drank*, *have → had*
+N m|*buy → bought*, *take → took*, *make → made*, *get → got*
+t I ___ to school yesterday.|went|goed|go|i
+t She ___ breakfast at eight yesterday.|had|haved|has|e
+t We ___ Tom at the party last night.|saw|seed|see|g
+t Geçen hafta bir araba aldı. (Ali)|He bought a car last week.|He buyed a car last week.|He buys a car last week.|m
+t They ___ fish last night.|ate|eated|eat|e
+t My sister ___ home late yesterday.|came|comed|comes|g
+t I ___ up at six yesterday.|got|getted|get|m
+t Otobüse bindik.|We took the bus.|We taked the bus.|We takes the bus.|m
+g She ___ to work by bus. (go)|went|İşe otobüsle gitti.|g
+g I ___ some water. (drink)|drank|Biraz su içtim.|e
+g My father ___ dinner. (make)|made|Babam akşam yemeği yaptı.|m
+b Dün öğretmenimi gördüm.|I saw my teacher yesterday. / Yesterday I saw my teacher.|see|g
+b Geçen yıl Almanya'ya gittik.|We went to Germany last year. / Last year we went to Germany.|go|g
+b Yeni bir telefon aldı. (Elif)|She bought a new phone.|buys|m
+b Eve geç geldiler.|They came home late.|come|g
+c Denize gittim.|I went to the sea. / I went to the beach. / I went to the seaside.|g
+c Balık yedik.|We ate fish. / We had fish.|e
+l I went to the park.|I walked to the park.|He went to the park.|g
+l We had a dog.|We have a dog.|He had a dog.|e
+l She made tea.|She makes tea.|She made dinner.|m
+e He came home late.|O (erkek) eve geç geldi.|g`,
+
+'a19|Dün ne yaptın?|Geçmişi sormak ve "yapmadım" demek': `
+D Emma|Did you see Mert yesterday?|Dün Mert'i gördün mü?
+D Elif|No, I didn't. He didn't come to school.|Hayır, görmedim. Okula gelmedi.
+D Emma|What did you do after school?|Okuldan sonra ne yaptın?
+D Elif|I went home and watched a film.|Eve gittim ve film izledim.
+D Emma|Did you like it?|Beğendin mi?
+D Elif|Yes, I did. It was very good.|Evet, beğendim. Çok iyiydi.
+K Geçmişi sorarken başa *did* gelir, herkes için aynıdır: *Did you…? Did she…?*
+K "-medim, -medi" için *didn't* denir: *I didn't work*.
+K *Did / didn't* gelince fiil yalın hâline döner: *I went* ama *I didn't go*, *Did you go?*
+K *Was / were* cümlelerine *did* girmez: *Were you tired? I wasn't tired.*
+X Did they call you?|Seni aradılar mı?
+X She didn't eat lunch.|Öğle yemeği yemedi.
+X Where did you go?|Nereye gittin?
+T I didn't went.|I didn't go.|Geçmiş zaten "did" kelimesinde. Fiil ikinci kez değişmez.
+W do, after, lunch, train, find
+N d|Geçmişi sorarken başa *did* gelir, kişi fark etmez. Kısa cevapta da *did* tekrarlanır.
+N y|*Did / didn't* varsa fiil yalın kalır: go, see, eat.
+N n|"-medim, -medi" → *didn't* + yalın fiil.
+N q|Sıra: soru kelimesi, *did*, kişi, yalın fiil. What did you do?
+N w|Fiil yoksa (yorgun, evde…) *did* değil *was / were* gelir.
+t ___ you see Tom yesterday?|Did|Do|Were|d
+t She didn't ___ to school.|go|went|goes|y
+t Dün çalışmadım.|I didn't work yesterday.|I didn't worked yesterday.|I wasn't work yesterday.|y
+t Did you like the film? Yes, I ___.|did|was|do|d
+t What ___ they eat last night?|did|do|were|q
+t ___ you tired yesterday?|Were|Did|Do|w
+t Nereye gittin?|Where did you go?|Where did you went?|Where you went?|q
+t He ___ come home last night.|didn't|doesn't|wasn't|n
+g I ___ buy the bag.|didn't / did not|Çantayı almadım.|n
+g Did she ___ the bus? (take)|take|Otobüse bindi mi?|y
+g Where ___ you live last year?|did|Geçen yıl nerede yaşadın?|q
+b Dün gece iyi uyumadım.|I didn't sleep well last night. / Last night I didn't sleep well.|slept|n
+b Ali'yi gördün mü?|Did you see Ali?|saw|d
+b Dün ne yaptın?|What did you do yesterday?|were|q
+b Kahve içmediler.|They didn't drink coffee.|drank|y
+c Gitmedim.|I didn't go.|n
+c Filmi beğendin mi?|Did you like the film? / Did you like the movie?|d
+l Did you call her?|Do you call her?|Did you call him?|d
+l We didn't see him.|We don't see him.|We didn't see her.|n
+l Where did he go?|Where does he go?|Where did she go?|q
+e I didn't eat lunch.|Öğle yemeği yemedim.|n`,
+
+'a20|Yarın ne yapacaksın?|Planlarını anlatmak': `
+D Can|What are you going to do tomorrow?|Yarın ne yapacaksın?
+D Anna|I'm going to visit my sister. We are going to cook together.|Kız kardeşimi ziyaret edeceğim. Birlikte yemek pişireceğiz.
+D Can|Is your brother going to be there?|Erkek kardeşin de orada olacak mı?
+D Anna|No, he isn't. He is going to work.|Hayır, olmayacak. O çalışacak.
+D Can|I'm going to stay at home. It's going to rain!|Ben evde kalacağım. Yağmur yağacak!
+D Anna|Then read a good book!|O zaman iyi bir kitap oku!
+K Planlar için "-ecek, -acak" → *am / is / are* + *going to* + yalın fiil: *I am going to cook* (yemek pişireceğim).
+K Buradaki *going* "gitmek" demek değildir. "Gideceğim" derken fiil ayrıca gelir: *I am going to go home*.
+K *Not* ve soru yine *am / is / are* ile: *She isn't going to come. Are you going to eat?*
+K *Tomorrow* ve *next week* (gelecek hafta) genelde sona gelir, başlarına *in* ya da *on* almaz.
+X We are going to buy a car.|Araba alacağız.
+X He isn't going to call.|Aramayacak.
+X What are you going to eat?|Ne yiyeceksin?
+T I going to cook.|I am going to cook.|"Going to" tek başına yetmez, önünde "am / is / are" olmalı.
+W tomorrow, next, summer, Friday, hotel, holiday, travel
+N a|Üç parça birden gerekir: *am / is / are* + *going to* + fiil.
+N f|*Going to* ardından yalın fiil gelir: going to buy.
+N n|"-meyecek" → *am not / isn't / aren't going to*. *Don't* kullanılmaz.
+N q|Soruda *am / is / are* kişinin önüne geçer: What are you going to do?
+N z|*Next week, tomorrow* başına *in / on* almaz.
+t I ___ going to cook.|am|is|do|a
+t She is going to ___ a car.|buy|buys|bought|f
+t They ___ going to come tomorrow.|aren't|don't|didn't|n
+t What are you ___ do?|going to|go to|going|a
+t ___ he going to call you?|Is|Does|Did|q
+t Yarın çalışmayacağım.|I am not going to work tomorrow.|I don't going to work tomorrow.|I am not going to worked tomorrow.|n
+t Ne yiyeceksin?|What are you going to eat?|What you are going to eat?|What do you going to eat?|q
+t Gelecek hafta seyahat edeceğiz.|We are going to travel next week.|We are going to travel in next week.|We going to travel next week.|z
+g It is going ___ rain.|to|Yağmur yağacak.|a
+g We ___ going to stay in a hotel.|are|Otelde kalacağız.|a
+g Are you going to ___ Anna? (see)|see|Anna'yı görecek misin?|f
+b Yarın denize gideceğiz.|We are going to go to the sea tomorrow. / Tomorrow we are going to go to the sea.|went|f
+b Erkek kardeşim doktor olacak.|My brother is going to be a doctor.|was|f
+b Et yemeyeceğim.|I am not going to eat meat.|don't|n
+b Yarın ne yapacaksın?|What are you going to do tomorrow?|did|q
+c Kitap okuyacağım.|I am going to read a book. / I am going to read. / I will read a book.|a
+c Yarın gelecek. (Elif)|She is going to come tomorrow. / Tomorrow she is going to come. / She will come tomorrow. / She is coming tomorrow.|a
+l I'm going to call him.|I'm going to call her.|He's going to call him.|f
+l They are going to play.|They are playing.|We are going to play.|a
+l Is she going to cook?|She is going to cook.|Is he going to cook?|q
+e We are going to buy a house.|Bir ev alacağız.|a`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };

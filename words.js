@@ -149,6 +149,32 @@ shirt|n|gömlek|He has a new white shirt.
 shoe|n|ayakkabı|I can't find my other shoe.
 euro|n|euro|This coffee is one euro.
 need|v|ihtiyacı olmak|I need a new bag.
+yesterday|adv|dün|It was very cold yesterday.
+party|n|parti|There is a party at my house tonight.
+film|n|film|This film is two hours long.
+great|adj|harika|We had a great day at the sea.
+weekend|n|hafta sonu|I don't work at the weekend.
+Saturday|n|cumartesi|We play football on Saturday.
+stay|v|kalmak|I want to stay at home today.
+call|v|aramak, telefon etmek|I call my mother every evening.
+dinner|n|akşam yemeği|We eat dinner at seven.
+last|adj|geçen, son|We went to Canada last year.
+ago|adv|önce|I started school ten years ago.
+see|v|görmek|I can see the sea from my window.
+come|v|gelmek|Can you come to my house?
+take|v|almak, binmek|I take the bus to work.
+make|v|yapmak, hazırlamak|I make tea every morning.
+bus|n|otobüs|The bus is very late today.
+sea|n|deniz|The sea is cold in winter.
+do|v|yapmak, etmek|What do you do in the evening?
+after|prep|sonra|I am always tired after work.
+lunch|n|öğle yemeği|We eat lunch at one o'clock.
+train|n|tren|The train leaves at six.
+find|v|bulmak|I can't find my phone.
+next|adj|gelecek, sonraki|See you next week.
+summer|n|yaz|It is very hot in summer.
+Friday|n|cuma|I finish work early on Friday.
+hotel|n|otel|Our hotel is near the sea.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?
