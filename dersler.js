@@ -11,7 +11,8 @@ var UNITS = [
   { id: 'u3', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] },
   { id: 'u4', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] },
   { id: 'u5', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] },
-  { id: 'u6', title: 'Deneyimler ve öğütler (A2)', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] }
+  { id: 'u6', title: 'Deneyimler ve öğütler (A2)', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] },
+  { id: 'u7', title: 'Eskiden, şimdi, belki (A2)', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -1297,7 +1298,220 @@ c Bu en ucuz telefon.|This is the cheapest phone. / This phone is the cheapest.|
 l She is the oldest.|She is older.|He is the oldest.|t
 l It is the best restaurant.|It is a good restaurant.|It is the worst restaurant.|i
 l the most expensive car|a more expensive car|the most expensive bag|m
-e It is the biggest house in the street.|Sokaktaki en büyük ev.|n`
+e It is the biggest house in the street.|Sokaktaki en büyük ev.|n`,
+
+'a31|Ne zamandır?|Hâlâ süren şeyleri anlatmak': `
+D Mary|How long have you lived here?|Ne zamandır burada yaşıyorsun?
+D Can|I have lived here for ten years.|On yıldır burada yaşıyorum.
+D Mary|And how long have you known Ali?|Peki Ali'yi ne zamandır tanıyorsun?
+D Can|I have known him since 2015.|Onu 2015'ten beri tanıyorum.
+D Mary|Does he live here too?|O da burada mı yaşıyor?
+D Can|Yes. He has worked at the bank since May.|Evet. Mayıstan beri bankada çalışıyor.
+K Türkçede "on yıldır yaşıyorum" deriz. İngilizcede geçmişte başlayıp süren şey *have / has* ve üçüncü hâlle söylenir: *I have lived here for ten years*.
+K *For* süreyle gelir: *for ten years, for two hours*.
+K *Since* başlangıç anıyla gelir: *since 2015, since Monday*.
+K "Ne zamandır?" → *How long have you…?* *Know* fiilinin üçüncü hâli *known*, *be* fiilinin *been*.
+X She has been sick since Monday.|Pazartesiden beri hasta.
+X We have known them for a long time.|Onları uzun zamandır tanıyoruz.
+X How long has he worked here?|Ne zamandır burada çalışıyor?
+T I live here since 2015.|I have lived here since 2015.|Türkçedeki gibi şimdiki zaman kullanılmaz. Süren durum "have lived" ister.
+W since, for, know, hour, month, live, work
+N h|Geçmişte başlayıp süren şey: *have / has* + üçüncü hâl.
+N f|*For* süreyle gelir: for ten years.
+N s|*Since* başlangıçla gelir: since Monday, since 2015.
+N q|"Ne zamandır?" → *How long have you…?* *He, she* ile *has*.
+t I have lived here ___ ten years.|for|since|from|f
+t She has worked here ___ Monday.|since|for|in|s
+t We ___ Tom since 2010.|have known|know|are knowing|h
+t How long ___ you lived here?|have|do|are|q
+t İki saattir bekliyoruz.|We have waited for two hours.|We wait since two hours.|We are wait for two hours.|h
+t He ___ been sick since Friday.|has|is|have|h
+t I haven't seen her ___ last summer.|since|for|from|s
+t They have been here ___ a long time.|for|since|at|f
+g I have known him ___ school.|since|Onu okuldan beri tanıyorum.|s
+g My sister has lived in Canada ___ two years.|for|Kız kardeşim iki yıldır Kanada'da yaşıyor.|f
+g How ___ have you worked here?|long|Ne zamandır burada çalışıyorsun?|q
+b Onu on yıldır tanıyorum. (Ali)|I have known him for ten years.|since|f
+b Pazartesiden beri hasta. (Elif)|She has been sick since Monday.|for|s
+b Ne zamandır buradasın?|How long have you been here?|are|q
+b Bir aydır burada çalışıyoruz.|We have worked here for a month.|since|f
+c 2015'ten beri burada yaşıyorum.|I have lived here since 2015. / I have been living here since 2015.|s
+c On yıldır burada çalışıyorum.|I have worked here for ten years. / I have been working here for ten years. / I have worked here for 10 years. / I have been working here for 10 years.|f
+l I have lived here for two years.|I have worked here for two years.|I lived here two years ago.|h
+l She has been here since May.|She has been here since Monday.|She was here in May.|s
+l How long have you known him?|How long have you known them?|How long has she known him?|q
+e We have been friends for a long time.|Uzun zamandır arkadaşız.|f`,
+
+'a32|Eskiden böyle değildi|Artık yapmadığın alışkanlıklar': `
+D Emma|You are a good swimmer, Tom!|İyi yüzüyorsun Tom!
+D Tom|Thanks! I used to swim every day.|Teşekkürler! Eskiden her gün yüzerdim.
+D Emma|Did you use to live near the sea?|Eskiden denize yakın mı yaşardın?
+D Tom|Yes, but now I live in the city. And you?|Evet ama şimdi şehirde yaşıyorum. Ya sen?
+D Emma|I didn't use to like the sea.|Ben eskiden denizi sevmezdim.
+D Tom|Really? You love it now!|Gerçekten mi? Şimdi bayılıyorsun!
+K "Eskiden yapardım" (artık yapmıyorum) → *used to* + yalın fiil: *I used to swim*.
+K Herkesle aynıdır: *she used to work, they used to live*.
+K *Did* gelince *-d* düşer: *I didn't use to like it. Did you use to play?*
+K Bir kez olan şeyde kullanılmaz: "dün yüzdüm" → *I swam yesterday*.
+X He used to be a teacher.|Eskiden öğretmendi.
+X We used to have a dog.|Eskiden köpeğimiz vardı.
+X There used to be a park here.|Eskiden burada bir park vardı.
+T I used to swimming every day.|I used to swim every day.|"Used to" ardından yalın fiil gelir, "-ing" değil.
+W really, village, child, swim, play, easy, different
+N u|"Eskiden …-erdim" → *used to* + yalın fiil. Kişiye göre değişmez.
+N n|Olumsuz: *didn't use to*. *Did* varken *-d* düşer.
+N q|Soru: *Did you use to…?* Burada da *use* yazılır.
+N p|Bir kez olmuş şeyde *used to* değil düz geçmiş zaman gelir.
+t I used to ___ in a village.|live|lived|living|u
+t She ___ be a nurse.|used to|use to|is used|u
+t They didn't ___ like fish.|use to|used to|using to|n
+t ___ you use to play in this park?|Did|Were|Have|q
+t Eskiden bir kedimiz vardı.|We used to have a cat.|We use to have a cat.|We used to having a cat.|u
+t I ___ a film yesterday.|watched|used to watch|use to watch|p
+t He used to smoke. Now he ___.|doesn't|didn't|isn't|u
+t Eskiden kahve sevmezdim.|I didn't use to like coffee.|I didn't used liking coffee.|I don't use to like coffee.|n
+g My father used ___ work in a bank.|to|Babam eskiden bankada çalışırdı.|u
+g Did she ___ to live here?|use|Eskiden burada mı yaşardı?|q
+g I ___ to walk to school.|used|Eskiden okula yürürdüm.|u
+b Eskiden her gün koşardım.|I used to run every day. / Every day I used to run.|running|u
+b Eskiden burada bir okul vardı.|There used to be a school here.|was|u
+b Eskiden et yemezdi. (Elif)|She didn't use to eat meat.|eats|n
+b Eskiden nerede yaşardın?|Where did you use to live?|were|q
+c Eskiden öğretmendim.|I used to be a teacher.|u
+c Eskiden Almanya'da yaşardık.|We used to live in Germany.|u
+l I used to play here.|I like to play here.|He used to play here.|u
+l She didn't use to cook.|She used to cook.|She doesn't cook.|n
+l Did you use to work here?|Do you work here?|Did he use to work here?|q
+e We used to have a big garden.|Eskiden büyük bir bahçemiz vardı.|u`,
+
+'a33|Yağmur yağarsa|Koşul söylemek': `
+D Ali|Are we going to go to the park tomorrow?|Yarın parka gidiyor muyuz?
+D Anna|Yes, if the weather is good.|Evet, hava güzel olursa.
+D Ali|And if it rains?|Ya yağmur yağarsa?
+D Anna|If it rains, we'll stay at home and watch a film.|Yağmur yağarsa evde kalıp film izleriz.
+D Ali|OK. I'll make soup if you bring the bread.|Tamam. Sen ekmeği getirirsen ben çorba yaparım.
+D Anna|If I don't forget it!|Unutmazsam!
+K "-se, -sa" için cümlenin başına *if* gelir: *if it rains* (yağmur yağarsa).
+K *If* bölümünde gelecekten söz etsen de *will* gelmez, geniş zaman kullanılır. *Will* öteki bölümdedir: *If it rains, we will stay at home*.
+K *He, she, it* ile *-s* unutulmaz: *if she comes*. Olumsuzu *don't / doesn't*: *if he doesn't call*.
+K İki bölüm yer değiştirebilir: *We'll stay at home if it rains*. *If* başta değilse virgül konmaz.
+X If you are tired, go to bed.|Yorgunsan yat.
+X I'll call you if I have time.|Vaktim olursa seni ararım.
+X What will you do if she doesn't come?|Gelmezse ne yapacaksın?
+T If it will rain, we'll stay at home.|If it rains, we'll stay at home.|"If" bölümüne "will" girmez.
+W if, bring, miss, weather, late, stay, forget
+N p|*If* bölümünde *will* kullanılmaz, geniş zaman gelir.
+N w|Sonuç bölümünde *will* ve yalın fiil gelir.
+N s|*If* bölümünde *he, she, it* ile fiil *-s* alır.
+N n|"-mezse" → *if … don't / doesn't*.
+N o|Sıra: *if*, kişi, fiil. İki bölüm yer değiştirebilir.
+t If it ___, we'll stay at home.|rains|will rain|raining|p
+t If you call me, I ___ help you.|will|am|do|w
+t If she ___ late, we'll start without her.|is|will be|be|s
+t We ___ miss the bus if we don't hurry.|will|are|have|w
+t If he ___ come, I'll be sad.|doesn't|won't|isn't|n
+t Vaktim olursa seni ararım.|If I have time, I'll call you.|If I will have time, I call you.|I have time if, I'll call you.|p
+t If Ali ___ the bread, I'll make soup.|brings|bring|will bring|s
+t Yorgunsan otur.|If you are tired, sit down.|If you will tired, sit down.|You are tired if, sit down.|o
+g ___ it is cold, close the window.|If|Hava soğuksa pencereyi kapat.|o
+g If you ___ hurry, you'll be late.|don't / do not|Acele etmezsen geç kalırsın.|n
+g If she comes, I ___ be very happy.|will / 'll|Gelirse çok mutlu olurum.|w
+b Yağmur yağarsa evde kalırız.|If it rains, we will stay at home. / We will stay at home if it rains.|raining|p
+b Beni ararsan gelirim.|If you call me, I will come. / I will come if you call me.|am|w
+b Yemezsen aç kalırsın.|If you don't eat, you will be hungry. / You will be hungry if you don't eat.|won't|n
+b Otobüsü kaçırırsam yürürüm.|If I miss the bus, I will walk. / I will walk if I miss the bus.|missed|p
+c Vaktim olursa gelirim.|If I have time, I will come. / I will come if I have time.|p
+c Yağmur yağarsa gelmem.|If it rains, I won't come. / I won't come if it rains.|w
+l If you call me, I'll come.|If you call him, I'll come.|If you call me, he'll come.|w
+l I'll go if she goes.|I'll go if he goes.|I won't go if she goes.|s
+l If it's hot, we'll swim.|If it's not hot, we'll swim.|If it's hot, he'll swim.|p
+e I will call you if I have time.|Vaktim olursa seni ararım.|o`,
+
+'a34|Çok büyük, yeterince değil|"Fazla" ve "yeterince" demek': `
+D Garson|Is everything OK?|Her şey yolunda mı?
+D Mary|The soup is too hot. I can't eat it.|Çorba fazla sıcak. İçemiyorum.
+D Garson|I'm sorry! And the tea?|Özür dilerim! Peki çay?
+D Mary|It isn't hot enough.|Yeterince sıcak değil.
+D Garson|Do you have enough bread?|Ekmeğiniz yetiyor mu?
+D Mary|Yes! We have too much bread!|Evet! Ekmeğimiz fazla bile!
+K *Very* "çok" demektir, sorun yoktur. *Too* "fazla, gereğinden çok" demektir, bir sorun vardır: *too hot to drink*.
+K *Enough* "yeterince" demektir. Sıfattan sonra gelir: *big enough*. İsimden önce gelir: *enough money*.
+K İsimle: sayılan şeyde *too many people*, sayılmayanda *too much sugar*.
+K Ardından fiil gelirse *to* ile bağlanır: *too tired to work, old enough to drive*.
+X This bag is too heavy.|Bu çanta fazla ağır.
+X He isn't old enough to drive.|Araba kullanacak yaşta değil.
+X There are too many cars.|Çok fazla araba var.
+T This box isn't enough big.|This box isn't big enough.|"Enough" sıfattan sonra gelir, Türkçedeki "yeterince büyük" sırasının tersi.
+W enough, too, heavy, people, hot, expensive, sugar
+N t|*Too* + sıfat: gereğinden fazla, sorun var. *Very* yalnızca "çok".
+N e|*Enough* sıfattan sonra gelir: big enough.
+N i|*Enough* isimden önce gelir: enough money.
+N m|Sayılan şeyle *too many*, sayılmayanla *too much*.
+N f|Fiile *to* ile bağlanır: too tired to work.
+t The tea is ___ hot. I can't drink it.|too|enough|many|t
+t This room isn't ___ for ten people.|big enough|enough big|too enough big|e
+t I don't have ___ money for a taxi.|enough|too|many|i
+t There are too ___ people here.|many|much|enough|m
+t You eat too ___ sugar.|much|many|enough|m
+t I am too tired ___ cook.|to|for|and|f
+t Bu gömlek bana fazla küçük.|This shirt is too small for me.|This shirt is enough small for me.|This shirt is too much small for me.|t
+t Yeterince vaktimiz var.|We have enough time.|We have time too.|We have too enough time.|i
+g He is old ___ to drive.|enough|Araba kullanacak yaşta.|e
+g It is ___ cold to swim.|too|Yüzmek için hava fazla soğuk.|t
+g There is too ___ milk in my coffee.|much|Kahvemde çok fazla süt var.|m
+b Bu çanta fazla pahalı.|This bag is too expensive.|enough|t
+b Yeterince uzun değilim.|I am not tall enough.|too|e
+b Yeterince sandalyemiz yok.|We don't have enough chairs.|much|i
+b Yürümek için fazla uzak.|It is too far to walk.|enough|f
+c Çorba fazla sıcak.|The soup is too hot.|t
+c Yeterince param yok.|I don't have enough money.|i
+l It's too big.|It's two bags.|It isn't too big.|t
+l She isn't old enough.|She is old enough.|He isn't old enough.|e
+l There are too many cars.|There are two cars.|There aren't many cars.|m
+e The room is not big enough.|Oda yeterince büyük değil.|e`,
+
+'a35|Yüzmeyi severim|İki fiili yan yana getirmek': `
+D Can|What do you enjoy doing at the weekend?|Hafta sonu ne yapmaktan hoşlanırsın?
+D Elif|I enjoy cooking. And I want to learn German.|Yemek yapmaktan hoşlanırım. Bir de Almanca öğrenmek istiyorum.
+D Can|I'm learning it too! I need to study more.|Ben de öğreniyorum! Daha çok çalışmam gerek.
+D Elif|Would you like to study together?|Birlikte çalışmak ister misin?
+D Can|Yes! But I must finish reading this book first.|Evet! Ama önce bu kitabı okumayı bitirmeliyim.
+D Elif|OK. I hope to see you on Saturday.|Tamam. Umarım cumartesi görüşürüz.
+K Türkçede "-mek, -mayı, -maktan" değişir. İngilizcede ikinci fiilin biçimini birinci fiil belirler.
+K Şunlardan sonra *to* gelir: *want, need, hope, decide, learn, would like*. *I want to learn*.
+K Şunlardan sonra *-ing* gelir: *enjoy, finish, stop, keep*. *I enjoy cooking*.
+K *Like, love, start* ikisini de alır: *I like swimming* ya da *I like to swim*.
+K *Can, must, should* ardından ne *to* ne *-ing* gelir: *I can swim*.
+X We decided to stay.|Kalmaya karar verdik.
+X She finished working at six.|Altıda çalışmayı bitirdi.
+X He loves playing with the dog.|Köpekle oynamaya bayılır.
+T I enjoy to cook.|I enjoy cooking.|"Enjoy" ardından her zaman "-ing" gelir.
+W enjoy, hope, decide, keep, stop, learn, together
+N t|*Want, need, hope, decide, learn, would like* ardından *to* + yalın fiil.
+N g|*Enjoy, finish, stop, keep* ardından *-ing*.
+N b|*Like, love, start* ikisini de alır.
+N m|*Can, must, should* ardından yalın fiil gelir.
+t I want ___ German.|to learn|learning|learn|t
+t She enjoys ___.|swimming|to swim|swim|g
+t We decided ___ at home.|to stay|staying|stay|t
+t He finished ___ the book.|reading|to read|read|g
+t You should ___ more.|sleep|to sleep|sleeping|m
+t They hope ___ us soon.|to see|seeing|see|t
+t Konuşmaya devam etti.|He kept talking.|He kept to talk.|He kept talk.|g
+t Dans etmeyi severim.|I love dancing.|I love dance to.|I love to dancing.|b
+g I need ___ buy some bread.|to|Biraz ekmek almam gerek.|t
+g My father enjoys ___. (cook)|cooking|Babam yemek yapmaktan hoşlanır.|g
+g Would you like ___ come with us?|to|Bizimle gelmek ister misin?|t
+b Bir araba almak istiyoruz.|We want to buy a car.|buying|t
+b Müzik dinlemekten hoşlanırım.|I enjoy listening to music.|listen|g
+b Gitmeye karar verdi. (Elif)|She decided to go.|going|t
+b Beklemek istemiyorum.|I don't want to wait.|waiting|t
+c İngilizce öğrenmek istiyorum.|I want to learn English. / I would like to learn English.|t
+c Okumaktan hoşlanırım.|I enjoy reading. / I like reading. / I love reading. / I like to read.|g
+l I want to go.|I want to know.|He wants to go.|t
+l She stopped working.|She started working.|She stopped walking.|g
+l We like cooking.|We like cookies.|They like cooking.|b
+e I hope to see you soon.|Umarım yakında görüşürüz.|t`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };

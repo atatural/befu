@@ -337,6 +337,20 @@ country|n|ülke|Which country are you from?
 class|n|sınıf, ders|There are twenty students in my class.
 world|n|dünya|She wants to travel around the world.
 thing|n|şey|I have many things to do, but one thing is important.
+since|prep|-den beri|I have lived here since May.
+for|prep|için, boyunca|We waited for two hours.
+hour|n|saat (süre)|The film starts in an hour.
+month|n|ay (takvim)|I start my new job next month.
+really|adv|gerçekten|The food here is really good.
+if|adv|eğer, -se|I will call you if I have time.
+bring|v|getirmek|Can you bring me a glass of water?
+miss|v|kaçırmak, özlemek|Run, or we will miss the bus!
+late|adj|geç|I'm sorry, I am late.
+enough|adv|yeterince|This room is not big enough.
+too|adv|fazla, de|This coffee is too hot.
+people|n|insanlar|There are many people in the park.
+keep|v|sürdürmek, tutmak|Keep walking, we are almost there.
+stop|v|durmak, bırakmak|The bus doesn't stop here.
 `,
 B1: `
 achieve|v|başarmak, elde etmek|You can achieve your goals with practice.
