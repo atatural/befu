@@ -126,6 +126,29 @@ garden|n|bahçe|There are apple trees in the garden.
 park|n|park|The children are in the park.
 bicycle|n|bisiklet|I go to work by bicycle.
 time|n|zaman, vakit|I don't have time today.
+sing|v|şarkı söylemek|I sing in the bathroom every morning.
+dance|v|dans etmek|They dance at every party.
+drive|v|araba kullanmak|My mother can drive a bus.
+room|n|oda|There are three rooms, but my room is small.
+bed|n|yatak|The cat sleeps on my bed.
+bathroom|n|banyo|The bathroom is next to the kitchen.
+picture|n|resim|There is a picture on the wall.
+shop|n|dükkân|The shop opens at nine.
+under|prep|altında|The dog is under the table.
+behind|prep|arkasında|The garden is behind the house.
+next to|prep|yanında|The bank is next to the school.
+in front of|prep|önünde|There is a car in front of the house.
+near|prep|yakınında|We live near the sea.
+box|n|kutu|What is in this box?
+now|adv|şimdi, şu an|I am working now.
+rain|v|yağmur yağmak|It can rain a lot in winter.
+tomato|n|domates|I want a tomato and some cheese.
+rice|n|pirinç, pilav|We eat rice with fish.
+sugar|n|şeker|I drink my tea with sugar.
+shirt|n|gömlek|He has a new white shirt.
+shoe|n|ayakkabı|I can't find my other shoe.
+euro|n|euro|This coffee is one euro.
+need|v|ihtiyacı olmak|I need a new bag.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?

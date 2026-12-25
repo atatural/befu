@@ -7,7 +7,8 @@
 // Soruların kimliği dersteki sırasıdır: yeni soru yalnızca dersin sonuna eklenir.
 var UNITS = [
   { id: 'u1', title: 'Ben ve çevrem', lessons: ['a1', 'a2', 'a3', 'a4', 'a5'] },
-  { id: 'u2', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] }
+  { id: 'u2', title: 'Günlük hayat', lessons: ['a6', 'a7', 'a8', 'a9', 'a10'] },
+  { id: 'u3', title: 'Evde ve dışarıda', lessons: ['a11', 'a12', 'a13', 'a14', 'a15'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -429,7 +430,224 @@ c Vaktim yok.|I don't have time. / I have no time.|d
 l She has a dog.|He has a dog.|She has a cat.|s
 l I don't have a car.|I have a car.|I don't have a cat.|d
 l Do you have a bicycle?|Do they have a bicycle?|Do you have a garden?|q
-e He has two cats.|Onun (erkek) iki kedisi var.|s`
+e He has two cats.|Onun (erkek) iki kedisi var.|s`,
+
+'a11|Yapabilirim|"-ebilmek" demek': `
+D Elif|Can you swim, Tom?|Yüzebilir misin Tom?
+D Tom|Yes, I can. I can swim very well.|Evet. Çok iyi yüzebilirim.
+D Elif|Can your sister swim too?|Kız kardeşin de yüzebilir mi?
+D Tom|No, she can't. But she can sing and dance.|Hayır, yüzemez. Ama şarkı söyleyip dans edebilir.
+D Elif|I can't sing, but I can cook.|Ben şarkı söyleyemem ama yemek pişirebilirim.
+D Tom|Good! Can you help me in the kitchen?|Güzel! Mutfakta bana yardım edebilir misin?
+K Türkçede "-ebil" fiile yapışır. İngilizcede fiilin önüne ayrı bir kelime gelir: *I can swim* (yüzebilirim).
+K *Can* herkesle aynı kalır, fiil de yalındır: *she can swim*. Burada *-s* ya da *to* olmaz.
+K "-emem, -emez" için *can't* denir: *I can't sing*. Uzun hâli bitişik yazılır: *cannot*.
+K Soruda *can* başa geçer: *Can you cook?* Kısa cevap: *Yes, I can.* / *No, I can't.*
+X She can drive a car.|Araba kullanabilir.
+X We can't dance.|Dans edemeyiz.
+X Can you help me?|Bana yardım edebilir misin?
+T She can swims.|She can swim.|"Can" varken fiil hep yalın kalır, kişi kim olursa olsun.
+W swim, sing, dance, cook, drive, help, kitchen
+N c|"-ebil" ekinin karşılığı *can*, fiilin önüne ayrı yazılır.
+N v|*Can* herkesle aynıdır ve ardından yalın fiil gelir: she can swim.
+N n|"-emem, -emez" → *can't*. Yanına *don't* gelmez.
+N q|Soruda *can* başa geçer, *do* gerekmez. Kısa cevapta da *can* tekrarlanır.
+t Yüzebilirim.|I can swim.|I swim can.|I am can swim.|c
+t She can ___ English.|speak|speaks|to speak|v
+t ___ your brother drive?|Can|Is|Are|q
+t Şarkı söyleyemem.|I can't sing.|I don't can sing.|I not can sing.|n
+t Can she cook? Yes, she ___.|can|does|is|q
+t My father ___ drive a car.|can|cans|is can|v
+t Can they dance? No, they ___.|can't|don't|aren't|q
+t Dans edebilir misin?|Can you dance?|Do you can dance?|Are you can dance?|q
+g I ___ swim.|can't / cannot|Yüzemem.|n
+g She can ___ very well. (sing)|sing|Çok iyi şarkı söyleyebilir.|v
+g ___ you help me?|Can / Could|Bana yardım edebilir misin?|q
+b Annem çok iyi yemek pişirebilir.|My mother can cook very well.|cooks|v
+b Araba kullanamam.|I can't drive a car.|don't|n
+b Almanca konuşabilir misin?|Can you speak German?|do|q
+b Erkek kardeşim yüzemez.|My brother can't swim.|doesn't|n
+c Dans edebilirim.|I can dance.|c
+c O (Elif) yüzemez.|She can't swim.|n
+l I can swim.|I can't swim.|I can sing.|n
+l Can you drive?|Can you dance?|Can she drive?|q
+l She can't cook.|She can cook.|He can't cook.|n
+e He can speak German.|O (erkek) Almanca konuşabilir.|v`,
+
+'a12|Evde ne var?|Bir yerde "var" ve "yok"': `
+D Anna|Is your new house big?|Yeni evin büyük mü?
+D Can|Yes. There are three rooms and a big kitchen.|Evet. Üç oda ve büyük bir mutfak var.
+D Anna|Is there a garden?|Bahçe var mı?
+D Can|No, there isn't. But there is a park near the house.|Hayır, yok. Ama evin yakınında bir park var.
+D Anna|Are there any shops there?|Orada dükkân var mı?
+D Can|Yes, there are two shops and a bank.|Evet, iki dükkân ve bir banka var.
+K Türkçede "var" iki işe yarar. Birinin bir şeyi varsa *have*: *I have a car*. Bir yerde bir şey varsa *there is*: *There is a car in the garden*.
+K Tek şey için *there is* (kısası *there's*), birden fazlası için *there are*.
+K "Yok" demek için *there isn't* ve *there aren't*. Soruda *is / are* başa geçer: *Is there a bank?*
+K Çoğulda "yok" derken ve sorarken araya *any* girer: *There aren't any chairs. Are there any shops?*
+X There is a bed in the room.|Odada bir yatak var.
+X There are two bathrooms.|İki banyo var.
+X There isn't a window here.|Burada pencere yok.
+T In the room has a bed.|There is a bed in the room.|Oda bir şeye sahip değil, odada bir şey var. O yüzden "has" değil "there is".
+W room, bed, bathroom, window, door, picture, shop
+N h|Birinin bir şeyi varsa *have*, bir yerde bir şey varsa *there is / there are*.
+N t|Tek şey için *there is*, birden fazlası için *there are*.
+N n|"Yok" → *there isn't*, çoğulda *there aren't*. *Do / does* kullanılmaz.
+N q|Soruda *is / are* başa geçer: Is there…? Kısa cevap: Yes, there is.
+N a|Çoğulda "yok" derken ve sorarken *any* gelir: There aren't any shops.
+t Odada bir yatak var.|There is a bed in the room.|The room is a bed.|In the room has a bed.|h
+t There ___ two windows in the kitchen.|are|is|have|t
+t There ___ a park near my house.|is|are|has|t
+t Bahçede köpek yok.|There isn't a dog in the garden.|There doesn't a dog in the garden.|There not is a dog in the garden.|n
+t ___ there a bank here?|Is|Are|Does|q
+t There aren't ___ chairs.|any|a|an|a
+t Is there a bathroom? Yes, ___.|there is|it has|there has|q
+t Bir arabam var.|I have a car.|There is a car.|I am a car.|h
+g There ___ three beds in the room.|are|Odada üç yatak var.|t
+g ___ there a shop here?|Is|Burada dükkân var mı?|q
+g There aren't ___ pictures in the room.|any|Odada hiç resim yok.|a
+b Mutfakta bir masa var.|There is a table in the kitchen. / In the kitchen there is a table.|has|h
+b Evde iki banyo var.|There are two bathrooms in the house. / In the house there are two bathrooms.|is|t
+b Burada hastane var mı?|Is there a hospital here?|has|q
+b Banyoda pencere yok.|There isn't a window in the bathroom. / In the bathroom there isn't a window.|doesn't|n
+c Bahçede bir kedi var.|There is a cat in the garden. / In the garden there is a cat.|h
+c Burada bir park var.|There is a park here. / Here there is a park.|h
+l There is a chair in the room.|There are chairs in the room.|There is a chair in the garden.|t
+l There isn't a shop here.|There is a shop here.|There isn't a school here.|n
+l Are there two beds?|Are there two bags?|There are two beds.|q
+e There are two cats in the garden.|Bahçede iki kedi var.|t`,
+
+'a13|Anahtarım nerede?|Yer söylemek': `
+D Ali|Where are my keys?|Anahtarlarım nerede?
+D Mary|Are they on the table?|Masanın üstünde mi?
+D Ali|No, they aren't.|Hayır, değil.
+D Mary|Look, they are under the chair!|Bak, sandalyenin altında!
+D Ali|Thank you! And where is my bag?|Teşekkürler! Peki çantam nerede?
+D Mary|It is in the car, next to your umbrella.|Arabada, şemsiyenin yanında.
+K Türkçede yer sona yazılır: "masanın üstünde". İngilizcede yer söyleyen kelime öne geçer: *on the table*.
+K *in* içinde, *on* üstünde, *under* altında.
+K *behind* arkasında, *near* yakınında. İki de çok kelimeli var: *next to* yanında, *in front of* önünde.
+K Bazı yerler *at* ile kalıplaşmıştır: *at home* (evde), *at work* (işte), *at school* (okulda).
+X The dog is under the bed.|Köpek yatağın altında.
+X The bank is next to the school.|Banka okulun yanında.
+X My father is at work.|Babam işte.
+T The cat is the table under.|The cat is under the table.|"Under" kelimesi "the table"dan önce gelir, Türkçedeki sıranın tersi.
+W under, behind, next to, in front of, near, box
+N o|Yer söyleyen kelime eşyadan önce gelir: *under the table*.
+N i|*in* içinde, *on* üstünde, *under* altında, *behind* arkasında.
+N n|*next to* (yanında) ve *in front of* (önünde) eksiksiz söylenir.
+N h|Kalıp: *at home, at work, at school*.
+N s|Yer sorarken önce *where*, sonra *is / are*, sonra kişi ya da eşya.
+t Çanta masanın üstünde.|The bag is on the table.|The bag is under the table.|The bag is in the table.|i
+t Kedi sandalyenin altında.|The cat is under the chair.|The cat is the chair under.|The cat under is the chair.|o
+t Süt mutfakta. The milk is ___ the kitchen.|in|on|under|i
+t Banka parkın yanında. The bank is ___ the park.|next to|next|behind|n
+t Okulun önünde bekleriz. We wait ___ the school.|in front of|in front|front of|n
+t Annem evde.|My mother is at home.|My mother is on home.|My mother is to home.|h
+t Köpek kapının arkasında. The dog is ___ the door.|behind|under|on|i
+t Telefonum nerede?|Where is my phone?|Where my phone is?|My phone is where?|s
+g The key is ___ the box.|in / inside|Anahtar kutunun içinde.|i
+g Your bag is ___ the bed.|under|Çantan yatağın altında.|i
+g The shop is next ___ the bank.|to|Dükkân bankanın yanında.|n
+b Kitap masanın üstünde.|The book is on the table.|in|i
+b Araba evin önünde.|The car is in front of the house.|behind|n
+b Köpek nerede?|Where is the dog?|does|s
+b Kız kardeşim okulda.|My sister is at school.|on|h
+c Kedi kutunun içinde.|The cat is in the box. / The cat is inside the box.|i
+c Evdeyim.|I am at home. / I am home.|h
+l The phone is on the book.|The phone is under the book.|The phone is on the bed.|i
+l The park is behind the school.|The park is next to the school.|The bank is behind the school.|i
+l Where is your umbrella?|Where is your brother?|Where is her umbrella?|s
+e The bag is under the table.|Çanta masanın altında.|i`,
+
+'a14|Şu an ne yapıyorsun?|Şu anda olanı anlatmak': `
+D Tom|Hi, Emma! What are you doing?|Selam Emma! Ne yapıyorsun?
+D Emma|I'm cooking. And you?|Yemek pişiriyorum. Ya sen?
+D Tom|I'm watching TV. Is your brother at home?|Televizyon izliyorum. Erkek kardeşin evde mi?
+D Emma|Yes, but he is sleeping now.|Evet ama şu an uyuyor.
+D Tom|He sleeps every afternoon!|Her öğleden sonra uyuyor!
+D Emma|Yes! And it's raining, so we aren't going to the park.|Evet! Hem yağmur yağıyor, o yüzden parka gitmiyoruz.
+K Şu an olan şey için iki parça gerekir: *am / is / are* ve fiilin *-ing* hâli. "Okuyorum" → *I am reading*.
+K Türkçede "her gün çay içiyorum" da denir. İngilizcede ikisi ayrılır: her gün *I drink tea*, şu an *I am drinking tea*.
+K *Not* ve soru, *am / is / are* ile yapılır: *He isn't sleeping. Are you working?*
+K Yazarken sondaki *-e* düşer: *write → writing*. Bazı kısa fiillerde son harf ikilenir: *run → running, sit → sitting*.
+K *like, want* gibi fiiller şu an için de *-ing* almaz: "Çay istiyorum" → *I want tea*.
+X She is working now.|Şu an çalışıyor.
+X They aren't listening.|Dinlemiyorlar.
+X What are you reading?|Ne okuyorsun?
+T I reading now.|I am reading now.|"-ing" tek başına yetmez, önünde "am / is / are" olmalı.
+W now, wait, listen, write, run, sit, play, rain
+N b|Şu an olan şey: *am / is / are* + *-ing*. İkisi birden gerekir.
+N h|Her zaman yapılan şeyde *-ing* olmaz: She drinks coffee every day.
+N n|"-miyor" → *am not / isn't / aren't* + *-ing*. *Don't* kullanılmaz.
+N q|Soruda *am / is / are* kişinin önüne geçer: What are you doing?
+N y|Sondaki *-e* düşer: writing. Bazı kısa fiillerde son harf ikilenir: running, sitting.
+N w|*Like* ve *want* genelde *-ing* almaz: I want tea.
+t I ___ a book now.|am reading|reading|am read|b
+t They ___ in the garden now.|are playing|is playing|playing|b
+t O (Ali) şu an uyuyor.|He is sleeping now.|He sleeping now.|He is sleep now.|b
+t She ___ coffee every day.|drinks|is drinking|drinking|h
+t Look! It ___.|is raining|raining|is rain|b
+t We ___ working now.|aren't|don't|not|n
+t What ___ you doing?|are|do|is|q
+t Çay istiyorum.|I want tea.|I am want tea.|I wanting tea.|w
+g She is ___ her name. (write)|writing|Adını yazıyor.|y
+g My brother is ___ in the park. (run)|running|Erkek kardeşim parkta koşuyor.|y
+g ___ he sleeping?|Is|Uyuyor mu?|q
+b Müzik dinliyorum.|I am listening to music.|listen|b
+b Annem mutfakta yemek pişiriyor.|My mother is cooking in the kitchen.|cooks|b
+b Şu an çalışmıyorum.|I am not working now. / Now I am not working.|don't|n
+b Ne yapıyorsun?|What are you doing?|do|q
+c Kitap okuyorum. (şu an)|I am reading a book. / I am reading a book now. / I am reading a book right now.|b
+c Bekliyoruz. (şu an)|We are waiting. / We are waiting now. / We are waiting right now.|b
+l He is eating.|He is reading.|She is eating.|b
+l We are walking in the park.|We are working in the park.|They are walking in the park.|b
+l They aren't playing.|They are playing.|We aren't playing.|n
+e I am waiting for you.|Seni bekliyorum.|b`,
+
+'a15|Alışverişte|Fiyat ve miktar sormak': `
+D Mary|Hello. Do you have any tomatoes?|Merhaba. Domates var mı?
+D Ali|Yes. How many do you want?|Evet. Kaç tane istiyorsunuz?
+D Mary|Five, please. How much are they?|Beş tane lütfen. Ne kadar?
+D Ali|They are two euros. Do you want some cheese?|İki euro. Biraz peynir ister misiniz?
+D Mary|Yes, please. How much is it?|Evet, lütfen. Ne kadar?
+D Ali|It is six euros. We have some good bread too.|Altı euro. Güzel ekmeğimiz de var.
+D Mary|No, thank you. I don't want any bread.|Hayır, teşekkürler. Ekmek istemiyorum.
+K Fiyat sorarken tek şey için *How much is it?*, birden fazlası için *How much are they?*
+K Sayabildiğin şeyde "kaç" → *how many eggs*. Sayamadığın şeyde "ne kadar" → *how much water*.
+K Süt, su, ekmek, peynir, pirinç, para İngilizcede sayılmaz. Başına *a*, sonuna *-s* gelmez: *some bread*.
+K "Biraz, birkaç" → *some*. Olumsuzda ve çoğu soruda *any*: *I don't have any milk. Do you have any eggs?*
+K İkram ederken soruda da *some* denir: *Do you want some tea?*
+X How much is this shirt?|Bu gömlek ne kadar?
+X We need some eggs.|Birkaç yumurtaya ihtiyacımız var.
+X There isn't any sugar.|Hiç şeker yok.
+T How much eggs?|How many eggs?|Yumurta sayılır, sayılan şeylerde "many" kullanılır.
+W tomato, rice, sugar, shirt, shoe, euro, need, cheap, expensive
+N p|Fiyat: tek şey için *how much is*, birden fazlası için *how much are*.
+N m|Sayılan şeyle *how many*, sayılmayanla *how much*.
+N s|"Biraz, birkaç" → *some*. Süt, ekmek, su gibi şeyler *a* ve *-s* almaz.
+N a|Olumsuzda ve çoğu soruda *any* gelir.
+t How much ___ this bag?|is|are|do|p
+t How much ___ these apples?|are|is|do|p
+t How ___ eggs do you want?|many|much|some|m
+t How ___ milk do you want?|much|many|any|m
+t I have ___ bread.|some|any|a|s
+t We don't have ___ sugar.|any|a|many|a
+t Biraz su istiyorum.|I want some water.|I want some waters.|I want any water.|s
+t Do you have ___ tomatoes?|any|much|a|a
+g How ___ is this shirt?|much|Bu gömlek ne kadar?|p
+g How ___ apples do you want?|many|Kaç elma istiyorsun?|m
+g I don't have ___ money.|any|Hiç param yok.|a
+b Bu ayakkabılar ne kadar?|How much are these shoes?|is|p
+b Biraz peynir istiyorum.|I want some cheese.|any|s
+b Hiç elmamız yok.|We don't have any apples.|some|a
+b Kaç yumurta istiyorsun?|How many eggs do you want?|much|m
+c Bu ne kadar?|How much is this? / How much is it? / How much does this cost? / How much does it cost?|p
+c Biraz pirinç istiyorum.|I want some rice. / I want a little rice. / I would like some rice.|s
+l How much is this bag?|How much is this book?|How much are these bags?|p
+l We have some milk.|We have some meat.|We don't have any milk.|s
+l How many tomatoes do you want?|How many apples do you want?|How much tea do you want?|m
+e I want some sugar.|Biraz şeker istiyorum.|s`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
