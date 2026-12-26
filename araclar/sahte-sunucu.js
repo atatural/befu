@@ -82,14 +82,14 @@ http.createServer((q, r) => {
     if (p === '/mock') { google = u.searchParams.get('google') === '1'; return J(200, { google }); }
     if (p === '/auth/v1/settings') return J(200, { external: { google } });
     if (p === '/auth/v1/signup') return users.has(body.email) ? J(422, { error_code: 'user_already_exists' }) : J(200, sess(mk(body.email, body.password)));
-    if (p === '/auth/v1/authorize') {
-      const back = u.searchParams.get('redirect_to'); if (u.searchParams.get('code_challenge_method') !== 's256') return J(400, {});
-      if (process.env.CANCEL) { r.writeHead(302, { Location: back + '?error=access_denied' }); return r.end(); }
-      codes.set('kod1', u.searchParams.get('code_challenge')); r.writeHead(302, { Location: back + '?code=kod1' }); return r.end();
+    if (p === '/google') {
+      const s = u.searchParams, back = s.get('redirect_uri'); if (s.get('response_type') !== 'id_token' || !s.get('nonce') || !s.get('client_id')) return J(400, {});
+      const h = process.env.CANCEL ? { error: 'access_denied' } : { id_token: 'belge1' };
+      codes.set('belge1', s.get('nonce')); r.writeHead(302, { Location: back + '#' + new URLSearchParams({ ...h, state: s.get('state') }) }); return r.end();
     }
     if (p === '/auth/v1/token') {
       const g = u.searchParams.get('grant_type');
-      if (g === 'pkce') { const h = crypto.createHash('sha256').update(body.code_verifier).digest('base64url'), ok = codes.get(body.auth_code) === h; codes.delete(body.auth_code); return ok ? J(200, sess(users.get('g@ornek.test') || mk('g@ornek.test'))) : J(400, { error_code: 'bad_code_verifier' }); }
+      if (g === 'id_token') { const h = crypto.createHash('sha256').update(body.nonce).digest('hex'), ok = codes.get(body.id_token) === h; codes.delete(body.id_token); return ok ? J(200, sess(users.get('g@ornek.test') || mk('g@ornek.test'))) : J(400, { error_code: 'bad_id_token' }); }
       const x = users.get(body.email); return x && x.password === body.password ? J(200, sess(x)) : J(400, { error_code: 'invalid_credentials' });
     }
     if (p === '/auth/v1/logout') return J(204);
@@ -105,7 +105,7 @@ http.createServer((q, r) => {
       for (const x of body) { const k = x.kind + ':' + x.id, old = mine.get(k); if (!old || x.updated >= old.updated) mine.set(k, { deleted: false, data: {}, ...x, synced_at: now() }); }
       return J(201); }
     if (p.startsWith('/rest/v1/rpc/')) { const f = RPC[p.slice(13)]; if (!f) return J(404, { code: 'PGRST202' }); const out = f(id, body); return out === undefined ? J(204) : J(200, out); }
-    if (p === '/config.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(`var CONFIG = { url: location.origin, key: 'deneme' };`); }
+    if (p === '/config.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(`var CONFIG = { url: location.origin, key: 'deneme', google: 'deneme', googleUrl: location.origin + '/google' };`); }
     const f = path.join(dir, p === '/' ? 'index.html' : path.basename(p) === p.slice(1) ? p : 'icons/' + path.basename(p));
     if (!fs.existsSync(f)) return J(404, {});
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); r.end(fs.readFileSync(f));
