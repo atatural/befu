@@ -178,7 +178,7 @@ var Engine = (function () {
     return out;
   }
 
-  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
   function splitTr(tr) { return String(tr).split(/[,;\/]/).map(norm).filter(Boolean); }
   function sameMeaning(a, b) {

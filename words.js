@@ -1048,6 +1048,139 @@ gain|v|kazanmak, almak|I don't want to gain weight.
 race|n|yarış|Who won the race?
 boy|n|oğlan|The boy is playing in the garden.
 foot|n|ayak|I hurt my foot yesterday.
+let|v|izin vermek|Let me help you.
+get|v|almak, olmak, ikna etmek|I need to get some sleep.
+ice cream|n|dondurma|The children want ice cream.
+cry|v|ağlamak|Please don't cry.
+all|adv|hepsi, tek|All I want is some sleep.
+only|adv|yalnızca, tek|This is the only key.
+first|adv|ilk, önce|First, wash your hands.
+few|adj|pek az (sayılan)|Few people know this place.
+little|adj|küçük, pek az|We have little time.
+each|adj|her biri|Each child got a book.
+every|adj|her|I run every morning.
+none|n|hiçbiri|None of them came.
+frankly|adv|açıkçası|Frankly, I don't like it.
+luckily|adv|neyse ki|Luckily, nobody was hurt.
+unfortunately|adv|ne yazık ki|Unfortunately, we lost the match.
+apparently|adv|görünüşe göre|Apparently, the shop is closed.
+surprisingly|adv|şaşırtıcı biçimde|Surprisingly, it was easy.
+suppose|v|varsaymak, sanmak|I suppose you are right.
+provided that|ph|-mek şartıyla|You can go provided that you call me.
+what if|ph|ya … -se|What if it rains?
+if only|ph|keşke|If only I had more time!
+million|n|milyon|The house costs a million euros.
+accuse|v|suçlamak|They accuse him of lying.
+congratulate|v|tebrik etmek|I want to congratulate you on your new job.
+burn|v|yakmak, yanmak|Don't burn the soup.
+favour|n|iyilik|Could you do me a favour?
+look|n|bakış|Have a look at this.
+reply|v|cevap vermek|Please reply soon.
+not at all|ph|hiç de değil, rica ederim|Not at all, please come in.
+minister|n|bakan|The minister will speak tonight.
+uniform|n|üniforma|All nurses wear a uniform.
+set to|ph|-mesi bekleniyor|Prices are set to rise.
+due|adj|beklenen, zamanı gelen|The train is due at six.
+verge|n|eşik, kıyı|She was on the verge of crying.
+announce|v|duyurmak|They will announce the results today.
+as well|ph|de, da|I speak German as well.
+president|n|başkan|The president lives here.
+plane|n|uçak|Our plane is late.
+married|adj|evli|My brother is married.
+bottle|n|şişe|There is a bottle on the table.
+theatre|n|tiyatro|We went to the theatre.
+shower|n|duş|I have a shower every morning.
+language|n|dil|English is a useful language.
+fault|n|suç, kabahat|It wasn't your fault.
+simple|adj|basit|The answer is simple.
+goodbye|n|hoşça kal|She left without saying goodbye.
+mess|n|dağınıklık|Who made this mess?
+land|v|inmek (uçak)|The plane will land soon.
+tree|n|ağaç|There is a tree in the garden.
+bike|n|bisiklet|I go to work by bike.
+`,
+C2: `
+hill|n|tepe|There is a castle on the hill.
+stranger|n|yabancı|A stranger came to our door.
+admire|v|hayran olmak|I admire her courage.
+though|adv|-se de, ama|It was cold, though sunny.
+much as|ph|ne kadar -se de|Much as I like him, I can't agree.
+possible|adj|mümkün|Is it possible to change the date?
+wallet|n|cüzdan|I lost my wallet on the bus.
+noon|n|öğle vakti|Let's meet at noon.
+worth|adj|-meye değer|This museum is worth visiting.
+point|n|anlam, amaç|What is the point of this?
+feel like|v|canı istemek|I feel like eating pizza.
+check|v|kontrol etmek|Please check your answers.
+popcorn|n|patlamış mısır|We ate popcorn at the cinema.
+claim|v|iddia etmek|They claim that it is safe.
+pretend|v|-miş gibi yapmak|Don't pretend to be asleep.
+appear|v|görünmek|You appear to be tired.
+grandfather|n|dede|My grandfather was a sailor.
+wonderful|adj|harika|We had a wonderful day.
+sail|v|yelkenliyle gitmek|They want to sail around the world.
+arm|n|kol|He broke his arm.
+leg|n|bacak|My leg hurts.
+nail|n|çivi, tırnak|There is a nail in the wall.
+head|n|baş|My head hurts.
+blue|adj|mavi|She has blue eyes.
+spill|v|dökmek|Don't spill your coffee.
+uncommon|adj|az rastlanan|Snow is uncommon here.
+service|n|hizmet, servis|The service was very slow.
+bit|n|parça, biraz|I'm a bit tired today.
+could do with|ph|… fena olmazdı|I could do with a coffee.
+let alone|ph|bırak … -meyi|I can't walk, let alone run.
+if anything|ph|aksine|If anything, it is worse now.
+as for|ph|… gelince|As for me, I'm staying.
+knee|n|diz|My knee hurts when I run.
+worse|adj|daha kötü|The weather is worse today.
+boil|v|kaynatmak, haşlamak|Boil the eggs for ten minutes.
+pleased|adj|memnun|I'm pleased to meet you.
+Chinese|adj|Çince, Çinli|We love Chinese food.
+turn out|v|meğer … çıkmak|These things often turn out well.
+cousin|n|kuzen|My cousin lives in Germany.
+become|v|olmak|She wants to become a doctor.
+again|adv|yeniden, bir daha|Please say it again.
+private|adj|özel|This is a private road.
+quality|n|kalite|The quality is very good.
+determined|adj|kararlı|She is determined to win.
+nosy|adj|başkasının işine karışan|Our nosy neighbour saw everything.
+affordable|adj|hesaplı|We found an affordable flat.
+slim|adj|ince, zarif|She is tall and slim.
+skinny|adj|sıska|The dog was hungry and skinny.
+thrifty|adj|tutumlu|My thrifty aunt saves everything.
+stingy|adj|cimri|Don't be so stingy with your money.
+thief|n|hırsız|The thief ran away.
+grandmother|n|büyükanne|My grandmother makes great soup.
+waste|v|boşa harcamak|Don't waste water.
+card|n|kart|I wrote a birthday card for her.
+naturally|adv|doğal olarak|Children are naturally curious.
+turn a blind eye|ph|görmezden gelmek|We can't turn a blind eye to this.
+bite the bullet|ph|dişini sıkmak|You have to bite the bullet and tell her.
+beat around the bush|ph|lafı dolandırmak|Don't beat around the bush.
+the last straw|ph|bardağı taşıran son damla|His lie was the last straw.
+read between the lines|ph|satır arasını okumak|You must learn to read between the lines.
+quintessential|adj|en tipik örneği olan|It is the quintessential English village.
+ephemeral|adj|gelip geçici|Fame is often ephemeral.
+exquisite|adj|enfes, çok zarif|The food was exquisite.
+serendipity|n|güzel tesadüf|We met by pure serendipity.
+ineffable|adj|kelimelerle anlatılamaz|She felt an ineffable joy.
+fastidious|adj|titiz|He is fastidious about his clothes.
+idiosyncrasy|n|kendine özgü huy|Everyone has an idiosyncrasy or two.
+magnanimous|adj|yüce gönüllü|She was magnanimous in victory.
+sycophant|n|dalkavuk|The boss likes every sycophant in the office.
+vicarious|adj|başkası üzerinden yaşanan|I get vicarious pleasure from her travels.
+cacophony|n|kulak tırmalayan gürültü|A cacophony of horns woke me up.
+equivocal|adj|iki anlama çekilebilen|His answer was equivocal.
+acumen|n|keskin kavrayış|She has great business acumen.
+zenith|n|doruk|The empire was at its zenith.
+laconic|adj|az ve öz konuşan|He gave a laconic reply.
+gregarious|adj|sokulgan, girişken|She is gregarious and loves parties.
+capricious|adj|kaprisli, değişken|The weather here is capricious.
+juxtapose|v|yan yana koymak|The artist likes to juxtapose old and new.
+vindicate|v|haklı çıkarmak|The results will vindicate her.
+ameliorate|v|iyileştirmek|We must ameliorate working conditions.
+repudiate|v|reddetmek|He will repudiate the claim.
 `
 }).flatMap(([level, text]) => text.trim().split('\n').map(line => {
   const [en, pos, tr, ex] = line.split('|');
