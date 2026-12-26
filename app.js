@@ -6,6 +6,19 @@ const view = $('#view'), full = $('#full'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const today = () => E.dayOf(new Date());
 const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+// Befu'nun maskotu, merdiven çıkan dağ keçisi. Yüzü duruma göre değişir: selam, sevinc, dusun, destek.
+const FACES = {
+  selam: '<circle cx="39" cy="50" r="4.5" fill="#2a1238"/><circle cx="61" cy="50" r="4.5" fill="#2a1238"/><circle cx="40.5" cy="48.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="48.5" r="1.4" fill="#fff"/><path d="M44 70q6 5 12 0"/>',
+  sevinc: '<path d="M33 52q6-8 12 0M55 52q6-8 12 0"/><path d="M42 68q8 11 16 0z" fill="#d81e5b"/>',
+  dusun: '<circle cx="41" cy="48" r="4.5" fill="#2a1238"/><circle cx="63" cy="48" r="4.5" fill="#2a1238"/><circle cx="43" cy="46" r="1.4" fill="#fff"/><circle cx="65" cy="46" r="1.4" fill="#fff"/><path d="M56 37q6-4 11 0M46 71h9"/>',
+  destek: '<circle cx="39" cy="52" r="4.5" fill="#2a1238"/><circle cx="61" cy="52" r="4.5" fill="#2a1238"/><path d="M32 45l10-4M68 45l-10-4M45 71q5 3 10 0"/>'
+};
+const goat = mood => `<svg class="goat" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2a1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M39 27C37 12 26 3 11 7c9 3 14 11 16 25zM61 27C63 12 74 3 89 7c-9 3-14 11-16 25z" fill="#7a5a8c"/>
+  <path d="M27 40C15 33 6 37 3 45c8 6 17 6 25 2zM73 40c12-7 21-3 24 5-8 6-17 6-25 2z" fill="#fff"/>
+  <path d="M44 82q6 17 12 0z" fill="#fff"/>
+  <path d="M50 22c17 0 25 11 25 25 0 9-4 14-7 22-3 9-9 15-18 15s-15-6-18-15c-3-8-7-13-7-22 0-14 8-25 25-25z" fill="#fff"/>
+  <path d="M42 24q3 9 8 3 5 6 8-3-8-6-16 0z" fill="#7a5a8c"/><path d="M46 61q4-3 8 0l-4 4z" fill="#d81e5b"/>${FACES[mood]}</g></svg>`;
 const byId = id => state.words.find(w => w.id === id);
 // Görüntü alınmadan önce çağrılır: yenilenen metin "değişti" sayılıp başka cihazdaki ilerlemeyi ezmesin.
 const renew = s => E.renew(s, WORDS, OLD_WORDS);
@@ -91,7 +104,7 @@ function home() {
     <p>${ask ? 'Amacına uygun testle başlayalım, seviyeni ona göre bulalım.' : going ? 'Derslerin yanında kelime de ekleyebilirsin. Her kelime yedi adımda öğrenilir.' : none ? 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'
       : due ? 'Doğru cevap bir adım çıkarır, yanlış cevap iki adım indirir.'
       : 'Kelimeler akılda kalsın diye adımlar günlere yayılıyor. Yarın devam.'}</p>
-    <div class="stairs">${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div></header>
+    <div class="stairs">${goat(ask || none || due ? 'selam' : 'sevinc')}${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div></header>
   <div class="body">${ask
     ? `<button class="btn goal" data-act="talk">Günlük hayat ve iş için<small>Konuşma testi, 3-5 dakika</small></button><button class="btn goal dark" data-act="level">${half ? 'Sınava devam et' : 'Sınava hazırlanıyorum'}<small>Şıklı seviye sınavı, 15-20 dakika</small></button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
     : none
@@ -623,7 +636,37 @@ function lessons() {
 function lessonOpen(mode, id, weak) { lessonRun(Lesson.start(state, mode, id, today(), !!voice, Math.random, weak)); }
 function lessonRun(run) {
   quiz = { mode: 'ders', run, items: Array(Lesson.total(run) + 3), at: 0, missed: [] };
-  full.hidden = false; document.body.style.overflow = 'hidden'; lessonShow();
+  full.hidden = false; document.body.style.overflow = 'hidden';
+  if (run.mode === 'lesson' && !run.step && !run.at && !Lesson.record(state, run.id)) warmShow(); else lessonShow();
+}
+// Ders öncesi: dersin ilk örnek cümlesi denenir. Puana sayılmaz, yanlış denmez.
+const warmLine = () => Lesson.get(quiz.run.id).samples[0];
+function warmShow() {
+  const l = Lesson.get(quiz.run.id);
+  frame(`<p class="soft small part">${lessonNo(l)}. ders: ${esc(l.title)}</p><div class="says">${goat('dusun')}<p>Derse başlamadan bir dene. Bilmesen de olur, puana sayılmaz.</p></div>
+    <p class="soft">Bunu İngilizce nasıl derdin?</p><h1 class="ask">${esc(warmLine().tr)}</h1>
+    <form id="warm-form"><input id="answer" aria-label="Cevabın" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done"><button class="btn">Karşılaştır</button></form>
+    <div class="end"><button class="btn quiet" data-act="ders-basla">Bilmiyorum, derse geç</button></div>`);
+}
+function warmDone() {
+  const mine = $('#answer').value.trim(), x = warmLine(); if (!mine) return $('#answer').focus();
+  const same = Lesson.check({ accept: [x.en] }, mine) === 'right';
+  $('#warm-form').outerHTML = `<div class="result ok" role="status"><p>Örnek cevap</p><strong lang="en">${esc(x.en)}</strong><p>Sen: <span lang="en">${esc(mine)}</span></p><p>${same ? 'Birebir aynı. Derste biraz daha pekiştir.' : 'Farkı aklında tut, nedenini derste göreceksin.'}</p></div>`;
+  $('[data-act=ders-basla]').textContent = 'Derse başla'; $('[data-act=ders-basla]').classList.remove('quiet'); say(x.en, .85);
+}
+// Ders sonu: iki replik dinlenir, ne olduğu iki şıktan seçilir.
+function sceneBlock(id) {
+  const s = SCENES[id]; quiz.scene = { ...s, opts: E.shuffle([s.right, s.wrong], Math.random), done: false };
+  return `<h2>Kısa sahne</h2><div id="scene"><p class="soft">${voice ? 'İki kişiyi dinle.' : 'Konuşmayı oku.'} Hangisi doğru?</p>
+    ${voice ? `<button class="btn quiet" data-act="sahne-dinle">${icon('ses')} Dinle</button><button class="link" data-act="sahne-yazi">Dinleyemiyorum, yazısını göster</button>` : ''}<div id="lines">${voice ? '' : sceneLines(false)}</div>
+    <div class="opts">${quiz.scene.opts.map((o, i) => `<button data-act="sahne-sec" data-i="${i}">${esc(o)}</button>`).join('')}</div><p id="scene-out" role="status"></p></div>`;
+}
+const sceneLines = tr => `<ul class="rows plain">${quiz.scene.lines.map(l => `<li><strong lang="en">${esc(l.en)}</strong>${tr ? esc(l.tr) : ''}</li>`).join('')}</ul>`;
+function scenePick(b) {
+  const s = quiz.scene, ok = s.opts[b.dataset.i] === s.right; if (s.done) return; s.done = true;
+  $('#scene').querySelectorAll('.opts button').forEach((x, i) => { x.disabled = true; if (s.opts[i] === s.right) x.className = 'ok'; else if (x === b) x.className = 'bad'; });
+  $('#lines').innerHTML = sceneLines(true); const link = $('[data-act=sahne-yazi]'); if (link) link.remove();
+  $('#scene-out').textContent = ok ? 'Doğru anladın.' : voice ? 'Repliklerin Türkçesine bak, sonra bir daha dinle.' : 'Repliklerin Türkçesine bak.';
 }
 function sayAll(lines, rate = .85) {
   if (!synth) return;
@@ -729,7 +772,7 @@ function lessonEnd() {
     : run.mode === 'review' ? (ok ? again.due ? `Aklında kalmış. Bir sonraki tekrar: ${longDay(again.due)}.` : 'Bu ders artık oturdu, tekrar sorulmayacak.' : `Biraz unutulmuş. ${longDay(again.due)} günü yine soracağım.`)
     : !ok ? `Geçmek için ${need} doğru gerekiyor. Zorlandığın bölümden 6 soru daha çözersen ders tamam olur.` : first ? 'Ders tamam. Yarın beş soruyla tekrar gelecek.' : 'Bir kez daha tamamladın.';
   const hard = [...new Set(run.wrong.map(id => id.split('-')[0]))].map(Lesson.get), notes = [...new Set(run.wrong.map(id => Lesson.get(id.split('-')[0]).notes[Lesson.ask(id).note]))];
-  frame(`${card(ok ? 'Bitti' : 'Az kaldı', score, `<p>${say1}</p>`)}${bump('pg', 10 * run.right / n)}
+  frame(`${card(goat(ok ? 'sevinc' : 'destek') + (ok ? 'Bitti' : 'Az kaldı'), score, `<p>${say1}</p>`)}${bump('pg', 10 * run.right / n)}${run.mode === 'unit' || !ok ? '' : sceneBlock(run.id)}
     ${notes.length ? `<h2>Aklında kalsın</h2><ul class="plainlist">${notes.slice(0, 5).map(x => `<li>${fmt(x)}</li>`).join('')}</ul>` : ''}
     ${run.mode === 'unit' && !ok ? `<h2>Zorlandığın dersler</h2><ul class="rows">${hard.map(l => `<li><button data-act="ders" data-id="${l.id}"><span><strong>${esc(l.title)}</strong>${esc(l.goal)}</span></button></li>`).join('')}</ul>` : ''}
     <div class="end">${!ok && (run.mode === 'lesson' || run.mode === 'weak') ? `<button class="btn" data-act="ders-weak" data-id="${run.id}" data-weak="${Lesson.weakParts(run)}">Zorlandığım yeri çalış</button>` : run.mode === 'unit' && !ok ? '' : goNext}
@@ -900,7 +943,7 @@ function listenMe({ begin, done, fail }) {
 /* Konuşma testi */
 function talkIntro() {
   openFull('talk', { items: Array(Talk.TOTAL) });
-  frame(`<h1 class="ask">Konuşma testi</h1><p>Türkçe bir cümle göreceksin, İngilizcesini ${canTalk ? 'sesli söyleyeceksin' : 'yazacaksın'}. En fazla ${Talk.TOTAL} cümle, 3-5 dakika.</p>
+  frame(`${goat('selam')}<h1 class="ask">Konuşma testi</h1><p>Türkçe bir cümle göreceksin, İngilizcesini ${canTalk ? 'sesli söyleyeceksin' : 'yazacaksın'}. En fazla ${Talk.TOTAL} cümle, 3-5 dakika.</p>
     <ul class="plainlist"><li>Şık yok, cümleyi sen kurarsın. Kelimesi kelimesine aynı olması gerekmez.</li><li>Ne kadar çabuk başladığın da sayılır. Düşünmeden söyleyebildiğin seviyeyi arıyoruz.</li><li>Cümleler cevaplarına göre zorlaşır ya da kolaylaşır. Bilmediğini geç.</li></ul>
     ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : '<p class="warn">Bu tarayıcıda ses tanıma yok, cevaplarını yazarak vereceksin.</p>'}
     <div class="end"><button class="btn" data-act="talk-go">${canTalk ? 'Konuşarak başla' : 'Başla'}</button>${canTalk ? '<button class="btn quiet" data-act="talk-type">Konuşamıyorum, yazarak gireyim</button>' : ''}</div>`);
@@ -946,7 +989,7 @@ function talkEnd() {
   state.exams.push(e); save(); quiz.at = quiz.items.length;
   const l = Exam.levelOf(e.scores.s), bad = run.answers.filter(a => !a.ok), slow = run.answers.filter(a => a.slow).length, next = Lesson.next(state, grammarLevel());
   setLevel(E.LEVELS.includes(l) ? l : 'A1');
-  frame(`${card(run.typed ? 'Cümle kurma seviyen' : 'Konuşma seviyen', l, `<p>${run.answers.length - bad.length} / ${run.answers.length} cümle${before ? `. Önceki testte ${Exam.levelOf(before.scores.s)}` : ''}</p>`)}
+  frame(`${card(goat('sevinc') + (run.typed ? 'Cümle kurma seviyen' : 'Konuşma seviyen'), l, `<p>${run.answers.length - bad.length} / ${run.answers.length} cümle${before ? `. Önceki testte ${Exam.levelOf(before.scores.s)}` : ''}</p>`)}
     ${slow ? `<p>${slow} cümleyi doğru kurdun ama uzun düşündün, onlar bir seviye aşağıdan sayıldı.</p>` : ''}
     <p class="soft small">Bu, Befu'nun tahminidir. ${run.typed ? 'Yazarak cevapladığın için telaffuzun ve konuşma hızın ölçülmedi.' : 'Cümle kurmanı ve hızını ölçer, telaffuza puan vermez.'}</p>
     ${bad.length ? `<h2>Bunlara bak</h2><ul class="rows plain">${bad.map(a => { const q = Talk.find(a.id); return `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.en)}</strong>${a.said ? `Sen: ${esc(a.said)}` : 'Boş geçtin'}</li>`; }).join('')}</ul>` : ''}
@@ -978,6 +1021,7 @@ const lessonActs = {
   'ders-review': b => lessonOpen('review', b.dataset.id),
   'ders-unit': b => lessonOpen('unit', b.dataset.id),
   'ders-weak': b => lessonOpen('weak', b.dataset.id, b.dataset.weak.split(',').filter(Boolean)),
+  'ders-basla': lessonShow, 'sahne-dinle': () => { if (synth) synth.cancel(); sayAll(quiz.scene.lines, .9); }, 'sahne-yazi': b => { $('#lines').innerHTML = sceneLines(false); b.remove(); }, 'sahne-sec': scenePick,
   'ders-step': b => { quiz.run.step += +b.dataset.to; lessonShow(); },
   'ders-talk': () => sayAll(Lesson.get(quiz.run.id).talk),
   'ders-line': b => { const x = Lesson.get(quiz.run.id).talk[+b.dataset.i], em = b.querySelector('em'); em.hidden = false; b.setAttribute('aria-expanded', 'true'); say(x.en, .85); },
@@ -1182,7 +1226,7 @@ function gate() {
   const up = authMode === 'up', mine = !u && !!(state.words.length || state.notes.length || state.lessons.length || state.exams.length);
   const title = u ? 'Son bir adım' : invite ? `@${esc(invite)} seni çağırıyor` : up ? 'Befu’ya hoş geldin' : 'Tekrar hoş geldin';
   const text = u ? 'Arkadaşların seni bu adla bulacak.' : invite ? 'Arkadaş olmak için üye ol ya da giriş yap.' : up ? 'İngilizce kelimeleri yedi adımda öğren, dersleri bitir, arkadaşlarınla yarış.' : 'Kaldığın yerden devam et.';
-  return `<div id="gate"><header class="top home"><h1>${title}</h1><p>${text}</p><div class="stairs" aria-hidden="true">${Array.from({ length: E.GOAL + 1 }, (_, i) => `<div style="--h:${i}"></div>`).join('')}</div></header>
+  return `<div id="gate"><header class="top home"><h1>${title}</h1><p>${text}</p><div class="stairs" aria-hidden="true">${goat('selam')}${Array.from({ length: E.GOAL + 1 }, (_, i) => `<div style="--h:${i}"></div>`).join('')}</div></header>
     <div class="body">${u ? `${nameForm()}<button class="link" data-act="sign-out-now">Çıkış yap</button>` : `${authSeg(up)}${mine ? '<p class="soft small">Bu cihazdaki kelimelerin ve ilerlemen hesabına aktarılır.</p>' : ''}${authForm(up)}
       ${mine ? '<button class="link" data-act="as-guest">Şimdilik üye olmadan devam et</button>' : ''}<p class="soft small"><a href="gizlilik.html">Gizlilik</a></p>`}</div></div>`;
 }
@@ -1850,6 +1894,7 @@ document.addEventListener('submit', e => {
   if (friendForms[f.id]) return busy(f, () => friendForms[f.id](d, f));
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
+  if (f.id === 'warm-form') return warmDone();
   if (f.id === 'talk-form') { const v = $('#answer').value.trim(); return v ? talkAnswer([v]) : undefined; }
   if (f.id === 'ders-typed') return lessonTyped();
   if (f.id === 'exam') return startExam(d);
