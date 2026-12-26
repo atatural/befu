@@ -1,0 +1,5 @@
+#!/bin/sh
+# macOS'un kendi JavaScript motoruyla çalışır, kurulum gerekmez.
+cd "$(dirname "$0")/.." || exit 1
+J=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
+"$J" tests/engine.test.js && "$J" tests/sync.test.js && "$J" tests/sozluk.test.js && "$J" tests/sinav.test.js && "$J" tests/ders.test.js
