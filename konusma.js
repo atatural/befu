@@ -117,3 +117,36 @@ var Form = (function () {
   }
   return { SKILLS, now, add, tasks };
 })();
+
+// Günün konuşması: derslerdeki Türkçe cümleler şıksız söylenir. Yanlış cümle hem o gün sonda hem sonraki günlerde yeniden gelir.
+// memo bu cihazda durur: miss yanlış söylenenler, seen son sorulanlar.
+var Drill = (function () {
+  const SIZE = 8, OLD = 4, SEEN = 200;   // OLD: bir günde en fazla bu kadar eski yanlış gelir
+  const fits = q => !!q && (q.type === 'c' || q.type === 'b') && !!q.tr;
+  const memo = m => ({ miss: m && Array.isArray(m.miss) ? m.miss.filter(id => typeof id === 'string' && fits(Lesson.ask(id))) : [], seen: m && Array.isArray(m.seen) ? m.seen.filter(x => typeof x === 'string').slice(-SEEN) : [] });
+  // Biten derslerin cümleleri; henüz az ders bittiyse kişinin seviyesindeki dersler.
+  function pool(state, level) {
+    const of = list => list.flatMap(l => l.asks.filter(fits).map(q => q.id)), done = of(LESSONS.filter(l => Lesson.record(state, l.id)));
+    return done.length >= SIZE * 2 ? done : [...new Set([...done, ...of(UNITS.filter(u => u.level === (level || 'A1')).slice(0, 2).flatMap(u => u.lessons.map(Lesson.get)))])];
+  }
+  function start(state, m, level, rnd) {
+    const old = m.miss.slice(0, OLD), last = id => m.seen.lastIndexOf(id);
+    const rest = Engine.shuffle(pool(state, level).filter(id => !m.miss.includes(id)), rnd).sort((a, b) => last(a) - last(b));
+    // Aynı dersten art arda çok cümle gelmesin
+    const by = {}, fresh = rest.filter(id => { const l = id.split('-')[0]; by[l] = (by[l] || 0) + 1; return by[l] <= 2; });
+    const items = [...old, ...[...fresh, ...rest.filter(id => !fresh.includes(id))].slice(0, SIZE - old.length)];
+    return { items: Engine.shuffle(items, rnd), size: items.length, at: 0, right: 0 };
+  }
+  const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  // Ses tanıma sayıları rakamla yazar: 7 → seven
+  const spell = s => String(s).replace(/\b(\d{1,2})\b/g, (x, n) => NUMS[+n] || x);
+  const right = (q, heard) => heard.some(h => Lesson.check({ accept: q.accept.map(spell) }, spell(h)) !== 'wrong');
+  // Söylenene en yakın kabul edilen cevap ve eksik kelimeleri
+  const near = (q, heard) => q.accept.flatMap(a => heard.map(h => ({ goal: a, said: h, ...Talk.match(spell(a), spell(h)) }))).sort((a, b) => b.part - a.part)[0] || { goal: q.accept[0], said: '', part: 0, miss: [] };
+  function answer(run, m, ok) {
+    const id = run.items[run.at], first = run.at < run.size;
+    if (first) { m.seen.push(id); if (m.seen.length > SEEN) m.seen.shift(); m.miss = m.miss.filter(x => x !== id); if (ok) run.right++; else { m.miss.push(id); run.items.push(id); } }
+    run.at++;
+  }
+  return { SIZE, memo, pool, start, right, near, answer };
+})();

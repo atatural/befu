@@ -165,7 +165,7 @@ details{margin:14px 0}summary{font-weight:700;min-height:44px;padding:10px 0;cur
 .goat{width:92px;height:92px;display:block}.card .goat{margin:0 auto 6px;width:80px;height:80px}
 .stairs{position:relative}.stairs .goat{position:absolute;left:0;top:0}
 .says{display:flex;align-items:center;gap:14px;margin:10px 0 18px}.says .goat{flex:none;width:80px;height:80px}.says p{margin:0;background:var(--field);border-radius:16px;padding:12px 14px}
-#warm-form .btn{margin-top:10px}
+#warm-form .btn,#drill-form .btn{margin-top:10px}
 .tfn{border:0;margin:18px 0;padding:0;min-width:0}.tfn legend{padding:0;font-weight:700}.tfn div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .tfn button{min-height:48px;border-radius:14px;background:var(--field);font-weight:600}.tfn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .gap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 0;font-weight:600}.gap input{flex:1 1 130px;min-width:0;margin:0}

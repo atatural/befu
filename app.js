@@ -116,7 +116,7 @@ function home() {
        <div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>
        ${scoreCard()}${lessonsHome()}
        <div id="panel">${panel()}</div>${lastNote()}
-       <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ['talk', 'Konuşma testi', 'Şık yok, cümleyi sen söylersin'], ['is', 'İş İngilizcesi', 'Telefon, toplantı, e-posta, sunum'], ['ielts', 'IELTS alıştırmaları', 'Okuma, dinleme ve konuşma'], ...(state.exams.length ? [['growth', 'Gelişimim', `Genel seviyen ${myLevel()}`]] : [])]
+       <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ['gunluk', 'Günün konuşması', 'Derslerdeki cümleleri sesli söyle'], ['talk', 'Konuşma testi', 'Şık yok, cümleyi sen söylersin'], ['is', 'İş İngilizcesi', 'Telefon, toplantı, e-posta, sunum'], ['ielts', 'IELTS alıştırmaları', 'Okuma, dinleme ve konuşma'], ...(state.exams.length ? [['growth', 'Gelişimim', `Genel seviyen ${myLevel()}`]] : [])]
          .map(([a, t, d]) => `<li><button data-act="${a}"><span><strong>${t}</strong>${d}</span></button></li>`).join('')}</ul>
        <p class="soft small">Testler alıştırma içindir, kelimelerin adımını değiştirmez.</p>`}
   </div>`;
@@ -139,6 +139,7 @@ function taskFor(t) {
   const row = (act, id, text) => `<li><button data-act="${act}" data-id="${id}"><span><strong>Görev: ${esc(text)}</strong>${Form.SKILLS.find(s => s[0] === t.id)[1]} ${t.score === null ? 'puanını başlatır' : `puanın ${points(t.score)}, yükselt`}</span></button></li>`;
   if (t.id === 'pv') return state.words.some(w => E.isDue(w, today())) ? row('start', '', 'Bugünkü kelimelerini çöz') : state.words.length > 4 ? row('exam-open', '', 'Kendine bir kelime testi kur') : '';
   if (t.id === 'pg') { const d = Lesson.due(state, today())[0], n = Lesson.next(state, grammarLevel()); return d ? row('ders-review', d.id, `${Lesson.get(d.id).title} tekrarı`) : n ? row('ders', n.id, n.title) : ''; }
+  if (t.id === 'ps' && canTalk) return row('gunluk', '', 'Günün konuşması');
   const act = { pr: 'oku', pl: 'dinle', ps: 'konus' }[t.id], level = grammarLevel() || 'A1', list = UNITS.filter(u => u.level === level).map(u => extras(u).find(x => x.act === act));
   const x = list.find(x => !Lesson.record(state, x.id)) || list[today() % list.length];
   return row(x.act, x.id, x.name);
@@ -616,6 +617,7 @@ function lessonsHome() {
   const row = (act, id, t, d) => `<li><button data-act="${act}" data-id="${id}"><span><strong>${esc(t)}</strong>${d}</span></button></li>`;
   return `<h2>Dersler</h2><ul class="rows">${half ? row('ders-resume', '', runName(half), 'Yarım kaldı, devam et') : next ? row('ders', next.id, `${lessonNo(next)}. ${next.title}`, done ? 'Sıradaki ders' : next === LESSONS[0] ? 'İlk ders, 8-10 dakika' : 'Seviyene göre ilk dersin, 8-10 dakika') : ''}
     ${due.length ? row('ders-review', due[0].id, Lesson.get(due[0].id).title, `Tekrar zamanı, 5 soru${due.length > 1 ? `. ${due.length - 1} ders daha bekliyor` : ''}`) : ''}
+    ${(begun() || state.exams.length) && (Lesson.record(state, 'ps') || {}).done !== today() ? row('gunluk', '', 'Günün konuşması', `${Drill.SIZE} cümle, ${canTalk ? 'sesli' : 'yazarak'}, 3 dakika`) : ''}
     ${extra ? row(extra.act, extra.id, extra.name, extra.about) : ''}
     ${row('lessons', '', 'Bütün dersler', `${done} / ${LESSONS.length} ders tamam`)}</ul>`;
 }
@@ -1024,6 +1026,61 @@ function listenMe({ begin, done, fail }) {
   try { e.start(); } catch (x) { ear = null; fail('Bu cihazda ses tanıma çalışmadı.', true); }
 }
 
+/* Günün konuşması */
+const drillMemo = () => { try { return Drill.memo(JSON.parse(keep(store() + '.konus'))); } catch (e) { return Drill.memo(null); } };
+function drillOpen() {
+  dropTake(); const memo = drillMemo(), run = Drill.start(state, memo, grammarLevel(), Math.random);
+  openFull('gunluk', { items: Array(run.size), run, memo, typed: !canTalk });
+  frame(`<div class="says">${goat('selam')}<p>${run.size} cümle. Türkçesini gör, İngilizcesini ${canTalk ? 'söyle' : 'yaz'}. Takıldığın cümle sonda ve sonraki günlerde yeniden gelir.</p></div><h1 class="ask">Günün konuşması</h1>
+    ${memo.miss.length ? `<p>Önceki günlerden ${memo.miss.length} cümle tekrar bekliyor.</p>` : ''}
+    ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : '<p class="warn">Bu tarayıcıda ses tanıma yok, cevaplarını yazarak vereceksin.</p>'}
+    <div class="end"><button class="btn" data-act="gunluk-basla">Başla</button>${canTalk ? '<button class="btn quiet" data-act="gunluk-yaz">Konuşamıyorum, yazayım</button>' : ''}</div>`);
+}
+function drillShow(note) {
+  const run = quiz.run; stopEar(); if (synth) synth.cancel();
+  if (run.at >= run.items.length) return drillEnd();
+  const q = Lesson.ask(run.items[run.at]); quiz.at = Math.min(run.at, run.size); quiz.q = { q, tries: 0, done: false };
+  frame(`<p class="soft small part">${run.at < run.size ? `Cümle ${run.at + 1} / ${run.size}` : 'Az önce kaçırdığın cümle'}</p>${card('İngilizcesini ' + (quiz.typed ? 'yaz' : 'söyle'), q.tr)}
+    ${note ? `<p class="warn">${note}</p>` : ''}<div id="out" role="status"></div>
+    <div id="act">${quiz.typed ? `<form id="drill-form"><input id="answer" aria-label="Cevabın" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done"><button class="btn">Kontrol et</button></form>` : `<button class="btn" data-act="gunluk-mic">${icon('mikrofon')} <span>Konuş</span></button>`}
+      <button class="btn quiet" data-act="gunluk-goster" style="margin-top:10px">Bilmiyorum, göster</button>${quiz.typed ? '' : '<button class="link" data-act="gunluk-gec">Konuşamıyorum, yazarak devam edeyim</button>'}</div>`);
+  if (quiz.typed) $('#answer').focus();
+}
+function drillMic(b) {
+  if (ear) return ear.stop();
+  if (synth) synth.cancel();
+  const label = b.querySelector('span'), me = quiz.q; label.textContent = 'Dinliyorum, söyle';
+  listenMe({
+    done(texts) { if (quiz && quiz.q === me) { label.textContent = 'Bir daha söyle'; drillHeard(texts); } },
+    fail(text, off) { if (!quiz || quiz.q !== me) return; if (off && !me.done) { quiz.typed = true; return drillShow(text + ' Yazarak devam edebilirsin.'); } label.textContent = 'Konuş'; $('#out').innerHTML = `<p class="warn">${text}</p>`; }
+  });
+}
+// Ses tanıma da yanılabilir: ilk tutmayan denemede cevap gösterilmez, bir hak daha verilir.
+function drillHeard(texts) {
+  const s = quiz.q, ok = Drill.right(s.q, texts), x = Drill.near(s.q, texts);
+  if (s.done) { $('#again').innerHTML = `<p>${ok ? 'Şimdi oldu.' : `Duyduğum: <span lang="en">${esc(x.said)}</span>`}</p>`; return; }
+  if (ok) return drillSettle(true, x);
+  if (++s.tries > 1) return drillSettle(false, x);
+  $('#out').innerHTML = `<div class="result"><p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p><strong>Tam olmadı, bir daha dene.</strong></div>`;
+}
+function drillSettle(ok, x) {
+  const s = quiz.q, run = quiz.run; if (s.done) return; s.done = true; stopEar();
+  const goal = x && x.part ? x.goal : s.q.accept[0], first = run.at < run.size;
+  Drill.answer(run, quiz.memo, ok); keep(store() + '.konus', JSON.stringify(quiz.memo));
+  if (first) { const d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 }; d[ok ? 'right' : 'wrong']++; save(); }
+  const lesson = Lesson.get(s.q.id.split('-')[0]);
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}"><p>${ok ? 'Doğru' : 'Doğrusu'}</p><strong lang="en">${esc(goal)}</strong>${!ok && x && x.said ? `<p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p>` : ''}${ok ? '' : `<p>${fmt(lesson.notes[s.q.note])}</p>`}</div>`;
+  $('#act').innerHTML = `${ok || quiz.typed ? '' : `<button class="btn quiet" data-act="gunluk-mic">${icon('mikrofon')} <span>Doğrusunu sesli tekrar et</span></button><div id="again" role="status"></div>`}<button class="btn" data-act="gunluk-sonra" style="margin-top:10px">Devam</button>`;
+  say(goal, .9);
+}
+function drillEnd() {
+  const run = quiz.run, n = run.size; quiz.at = quiz.items.length;
+  const left = [...new Set(run.items.slice(n))].map(Lesson.ask);
+  frame(`${card(goat(run.right >= n * .7 ? 'sevinc' : 'destek') + 'Bitti', `${run.right} / ${n} cümle`, `<p>${left.length ? 'Kaçırdıkların sonraki günlerde yeniden gelecek.' : 'Hepsi doğru.'}</p>`)}${bump(quiz.typed ? 'pg' : 'ps', 10 * run.right / n)}
+    ${left.length ? `<h2>Yeniden gelecekler</h2><ul class="rows plain">${left.map(q => `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.accept[0])}</strong></li>`).join('')}</ul>` : ''}
+    <div class="end"><button class="btn quiet" data-act="gunluk">${Drill.SIZE} cümle daha</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
+}
+
 /* Konuşma testi */
 function talkIntro() {
   openFull('talk', { items: Array(Talk.TOTAL) });
@@ -1080,6 +1137,7 @@ function talkEnd() {
     <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">${begun() ? 'Sıradaki ders' : 'Sana uygun ilk ders'}: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
 const readActs = {
+  gunluk: drillOpen, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
   is: workHome, ielts: ieltsHome, 'ielts-ac': b => ieltsOpen(b.dataset.id), 'ielts-tfn': b => b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)), 'ielts-bitir': ieltsCheck, 'ielts-dinle': ieltsPlay,
   'ielts-hazirlan': b => { b.remove(); ieltsClock(60, 'Hazırlık bitti, konuşmaya geç.'); }, 'ielts-konus': ieltsTalk, 'ielts-sure': b => { b.remove(); ieltsClock(120, 'Süre doldu.'); }, 'ielts-ornek': ieltsSample, 'ielts-oku': () => say(quiz.x.sample, .9),
   talk: talkIntro, 'talk-go': () => talkGo(!canTalk), 'talk-type': () => talkGo(true), 'talk-mic': talkMic, 'talk-skip': () => { stopEar(); talkAnswer([]); }, 'talk-next': () => talkAnswer(quiz.q.texts),
@@ -1980,6 +2038,7 @@ document.addEventListener('submit', e => {
   if (friendForms[f.id]) return busy(f, () => friendForms[f.id](d, f));
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
+  if (f.id === 'drill-form') { const v = $('#answer').value.trim(); return v ? drillHeard([v]) : undefined; }
   if (f.id === 'ielts-form') return ieltsCheck();
   if (f.id === 'warm-form') return warmDone();
   if (f.id === 'talk-form') { const v = $('#answer').value.trim(); return v ? talkAnswer([v]) : undefined; }
