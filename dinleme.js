@@ -70,7 +70,7 @@ Nina|You should try a short flight first.|Önce kısa bir uçuş denemelisin.
 Mert|Maybe. Which is the shortest?|Belki. En kısası hangisi?
 Nina|Izmir is only one hour. I'll come with you!|İzmir yalnızca bir saat. Ben de seninle gelirim!
 ? Mert neden İtalya'ya gitmemiş?|Uçaktan korkuyor|Parası yok|Zamanı yok
-? Mert bir keresinde havaalanından ne yaptı?|Eve döndü|Nina'yı aradı|İzmir'e uçtu
+? Mert bir keresinde havaalanındayken ne yaptı?|Eve döndü|Nina'yı aradı|İzmir'e uçtu
 ? Nina ne öneriyor?|Kısa bir uçuş|Trenle gitmeyi|Evde kalmayı
 
 d7|Yeni iş
@@ -102,7 +102,7 @@ Kate|Have you seen the kitchen window? It's been broken!|Mutfak camını gördü
 Ben|I've just come home. When did it happen?|Eve yeni geldim. Ne zaman olmuş?
 Kate|I don't know. It might be the wind.|Bilmiyorum. Rüzgâr olabilir.
 Ben|It can't be the wind. There's a ball in the sink.|Rüzgâr olamaz. Lavaboda bir top var.
-Kate|Then it must be the boy next door. He told me that he was sorry this morning, and I didn't understand why!|O zaman yandaki çocuk olmalı. Bu sabah bana üzgün olduğunu söyledi, nedenini anlamadım!
+Kate|Then it must be the boy next door. This morning he told me that he was sorry, and I didn't understand why!|O zaman yandaki çocuk olmalı. Bu sabah benden özür diledi, nedenini anlamadım!
 Ben|If I were you, I would talk to his parents.|Yerinde olsam anne babasıyla konuşurdum.
 Kate|No, he's only six. I'll give him his ball back.|Hayır, daha altı yaşında. Topunu geri vereceğim.
 ? How do they know it wasn't the wind?|There is a ball in the sink|The window was open|There was no wind
@@ -136,9 +136,9 @@ Selin|Please don't. I'll give you my hairdresser's number so that you don't have
 d12|Where Is Daniel?
 Ayla|Daniel should have been here an hour ago.|Daniel bir saat önce burada olmalıydı.
 Chris|He may have missed the train.|Treni kaçırmış olabilir.
-Ayla|He can't have missed it. He sent me a photo from the station.|Kaçırmış olamaz. Bana istasyondan fotoğraf gönderdi.
+Ayla|He can't have missed it. He sent me a photo from the train.|Kaçırmış olamaz. Bana trenden fotoğraf gönderdi.
 Chris|Then the train must have been delayed. The line is being repaired this week.|O zaman tren gecikmiş olmalı. Bu hafta hat onarılıyor.
-Ayla|Unless he calls in ten minutes, I'll drive there.|On dakika içinde aramazsa arabayla oraya gideceğim.
+Ayla|Unless he calls in the next ten minutes, I'll drive there.|Önümüzdeki on dakikada aramazsa arabayla oraya gideceğim.
 Chris|Did you remember to tell him the new address?|Ona yeni adresi söylemeyi hatırladın mı?
 Ayla|Oh no. He's standing outside our old flat, isn't he?|Eyvah. Eski dairemizin önünde duruyor, değil mi?
 ? How does Ayla know Daniel caught the train?|He sent her a photo|He called her|Chris saw him
@@ -173,11 +173,11 @@ Irem|Could you tell me what you think of these two jobs?|Bu iki iş hakkında ne
 Paul|Well, the first one pays more, whereas the second is close to your home.|Birincisi daha çok kazandırıyor, ikincisi ise evine yakın.
 Irem|Exactly. On the other hand, the first office seems friendlier.|Aynen. Öte yandan birinci ofis daha sıcak görünüyor.
 Paul|Do you know how long the journey takes?|Yolun ne kadar sürdüğünü biliyor musun?
-Irem|Nearly two hours each way.|Gidiş geliş her biri neredeyse iki saat.
+Irem|Nearly two hours each way.|Tek yön neredeyse iki saat.
 Paul|Never have I heard you say that you enjoy buses.|Otobüsleri sevdiğini söylediğini hiç duymadım.
 Irem|You talk as if I had already decided. But you're right, it needs thinking about.|Çoktan karar vermişim gibi konuşuyorsun. Ama haklısın, üstünde düşünmek gerek.
 ? What is good about the second job?|It is near her home|It pays more|The people are friendlier
-? How long is the journey to the first job?|Almost two hours one way|Two hours both ways|Twenty minutes
+? How long is the journey to the first job?|Almost two hours one way|Two hours there and back|Twenty minutes
 ? What does Paul suggest with his joke?|She would hate the long journey|She should buy a car|She loves travelling by bus
 
 d16|The Report
@@ -213,7 +213,7 @@ Jack|You'd make me buy you a car!|Bana araba aldırırdın!
 Mina|All I'd want is a small one.|Tek isteyeceğim küçük bir tane olurdu.
 Jack|Few people would stop at that. My uncle won some money once, and his cousins got him to pay for everything.|Pek az insan bununla yetinirdi. Amcam bir keresinde biraz para kazanmıştı, kuzenleri her şeyi ona ödetti.
 Mina|Did he have any left?|Elinde bir şey kaldı mı?
-Jack|A little. Enough for a bus ticket out of town, fortunately.|Biraz. Neyse ki şehirden kaçacak bir otobüs biletine yetecek kadar.
+Jack|A little. Enough for a bus ticket out of town, fortunately.|Biraz. Neyse ki şehirden kaçmak için bir otobüs biletine yetecek kadar.
 ? What would Jack do if he won?|Keep it a secret|Buy Mina a car|Give it to his uncle
 ? What happened to his uncle?|His relatives made him pay for things|He lost his ticket|He bought a bus
 ? How much money did the uncle have in the end?|Very little|None at all|More than before
@@ -231,13 +231,13 @@ Caller|Neither can we. That's why we're looking for someone to end them.|Biz de 
 ? Why does the committee want her?|To stop meetings going on too long|To make better coffee|To meet more often
 
 d20|The Old Theatre
-Guide|On this stage stood some of the greatest actors of the century.|Yüzyılın en büyük oyuncularından bazıları bu sahnede durdu.
+Guide|On this stage stood some of the greatest actors of the century.|Yüzyılın en büyük oyuncularından bazıları bu sahneye çıktı.
 Visitor|Is it still used?|Hâlâ kullanılıyor mu?
 Guide|Rarely. Beautiful though it is, the roof lets in the rain.|Nadiren. Ne kadar güzel olsa da çatısı yağmuru geçiriyor.
 Visitor|Surely it's worth repairing?|Onarmaya değer herhâlde?
 Guide|It would be, if anyone knew who owned it. The papers seem to have been lost in a fire.|Değerdi, sahibinin kim olduğunu bilen olsa. Belgeler bir yangında kaybolmuş gibi görünüyor.
 Visitor|I'd love to have seen it full.|Onu dolu görmüş olmayı çok isterdim.
-Guide|Come on a windy night, when asked nicely, the old seats still applaud.|Rüzgârlı bir gecede gelin; kibarca istenince eski koltuklar hâlâ alkışlar.
+Guide|Come on a windy night and, when asked nicely, the old seats still applaud.|Rüzgârlı bir gecede gelin; kibarca istenince eski koltuklar hâlâ alkışlar.
 ? Why is the theatre rarely used?|The roof is damaged|It is too small|No actors want to come
 ? Why hasn't it been repaired?|Nobody knows who owns it|It isn't beautiful enough|The visitors are against it
 ? What does the guide mean by the last sentence?|The seats make a noise in the wind|There are shows on windy nights|People still come every night

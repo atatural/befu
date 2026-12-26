@@ -388,7 +388,7 @@ tennis|n|tenis|We play tennis on Sunday.
 song|n|şarkı|I love this song!
 newspaper|n|gazete|My father reads the newspaper.
 colour|n|renk|What colour is your car?
-favourite|adj|en sevilen, favori|Blue is my favourite colour.
+favourite|adj|en sevdiğim, favori|Blue is my favourite colour.
 strong|adj|güçlü|He is very strong.
 thin|adj|ince, zayıf|The book is very thin.
 fat|adj|şişman|Our cat is a little fat.
@@ -710,7 +710,7 @@ elephant|n|fil|An elephant never forgets.
 thousand|adj|bin (sayı)|Two thousand people live here.
 zero|n|sıfır|It is zero degrees outside.
 calendar|n|takvim|I wrote it on the calendar.
-during|prep|sırasında, boyunca|Don't talk during the film.
+during|prep|sırasında, esnasında|Don't talk during the film.
 neck|n|boyun|I have a pain in my neck.
 stomach|n|karın, mide|My stomach is empty.
 heart|n|kalp|My heart was beating fast.
@@ -724,7 +724,7 @@ lip|n|dudak|She bit her lip.
 tongue|n|dil (organ)|The soup burned my tongue.
 pepper|n|biber, karabiber|Would you like some pepper on it?
 oil|n|sıvı yağ, petrol|Heat the oil in a pan.
-grape|n|üzüm|This grape is very sweet.
+grape|n|üzüm (tanesi)|There is only one grape left in the bowl.
 lemon|n|limon|I drink tea with lemon.
 strawberry|n|çilek|I'd like a strawberry ice cream.
 biscuit|n|bisküvi|Have a biscuit with your tea.
@@ -755,7 +755,7 @@ soap|n|sabun|Wash your hands with soap.
 roof|n|çatı|The cat is on the roof.
 carpet|n|halı|I spilled coffee on the carpet.
 cupboard|n|dolap|The cups are in the cupboard.
-oven|n|fırın (ocak)|The cake is in the oven.
+oven|n|fırın (mutfaktaki)|The cake is in the oven.
 washing machine|n|çamaşır makinesi|The washing machine is very old.
 pillow|n|yastık|I can't sleep without my pillow.
 candle|n|mum|There was a candle on every table.
@@ -792,7 +792,7 @@ field|n|tarla, alan|The cows are in the field.
 coast|n|kıyı, sahil şeridi|We drove along the coast.
 ice|n|buz|I'd like some ice in my drink.
 fog|n|sis|I can't see the road in this fog.
-temperature|n|sıcaklık, ısı derecesi|What is the temperature today?
+temperature|n|sıcaklık, hava sıcaklığı|What is the temperature today?
 nature|n|doğa|I love being in nature.
 planet|n|gezegen|Which planet is the biggest?
 cloudy|adj|bulutlu|It will be cloudy tomorrow.
@@ -851,7 +851,7 @@ boyfriend|n|erkek arkadaş, sevgili|Her boyfriend is from Spain.
 girlfriend|n|kız arkadaş, sevgili|He bought flowers for his girlfriend.
 twin|n|ikiz|I have a twin sister.
 weak|adj|zayıf, güçsüz|He felt weak after the illness.
-pretty|adj|hoş, sevimli|What a pretty garden!
+pretty|adj|güzel, hoş|What a pretty garden!
 shy|adj|utangaç|She is shy with new people.
 cute|adj|sevimli, tatlı|Your dog is so cute!
 soft|adj|yumuşak|This pillow is very soft.
@@ -884,7 +884,7 @@ another|adj|başka bir, bir tane daha|Can I have another coffee?
 between|prep|arasında (iki şeyin)|The bank is between the café and the school.
 through|prep|içinden, arasından|We walked through the park.
 above|prep|üstünde, yukarısında|There is a mirror above the sofa.
-inside|adv|içeride|It's raining, let's go inside.
+inside|adv|içeride, içeriye|It's raining, let's go inside.
 everywhere|adv|her yerde|I looked everywhere for my keys.
 somewhere|adv|bir yerde|I put it somewhere safe.
 finally|adv|sonunda|The bus finally came.
@@ -946,7 +946,7 @@ website|n|internet sitesi|Look at our website.
 email|n|e-posta|I sent you an email.
 password|n|şifre, parola|I forgot my password.
 camera|n|fotoğraf makinesi, kamera|This camera takes great photos.
-video game|n|bilgisayar oyunu|He got a new video game.
+video game|n|video oyunu|He got a new video game.
 printer|n|yazıcı|The printer has no paper.
 battery|n|pil, batarya|My battery is low.
 file|n|dosya|I can't open the file.
@@ -959,7 +959,7 @@ gym|n|spor salonu|I go to the gym after work.
 winner|n|kazanan|The winner gets a free holiday.
 coin|n|madenî para|I found an old coin.
 cash|n|nakit|Can I pay in cash?
-credit card|n|kredi kartı|Do you take credit card?
+credit card|n|kredi kartı|Can I pay by credit card?
 bank account|n|banka hesabı|I opened a bank account.
 band|n|müzik grubu, bant|My brother plays in a band.
 festival|n|festival, şenlik|The film festival starts today.
@@ -988,7 +988,7 @@ information|n|bilgi|I need some information about trains.
 rule|n|kural|The first rule is: be on time.
 war|n|savaş|My grandfather was in the war.
 wood|n|odun, ahşap|The table is made of wood.
-plastic|n|plastik|These cups are plastic.
+plastic|n|plastik|These cups are made of plastic.
 gold|n|altın|Her ring is made of gold.
 silver|n|gümüş|I bought silver earrings.
 stone|n|taş|He threw a stone into the lake.
@@ -1249,7 +1249,7 @@ silence|n|sessizlik|There was a long silence after his answer.
 guard|n|bekçi, güvenlik görevlisi|The guard closed the gate at six.
 throw away|v|çöpe atmak|Don't throw away that box.
 impossible|adj|imkânsız|It is impossible to sleep here.
-several|adj|birkaç, birçok|I have seen that film several times.
+several|adj|birkaç, birkaç tane|I have seen that film several times.
 moment|n|an|Wait a moment, please.
 subject|n|konu, okul dersi|Let's change the subject.
 tower|n|kule|You can see the tower from here.
@@ -1271,7 +1271,7 @@ nephew|n|erkek yeğen|My nephew is five years old.
 niece|n|kız yeğen|My niece starts school this year.
 crowd|n|kalabalık (insan)|He disappeared into the crowd.
 member|n|üye|Are you a member of the club?
-enemy|n|düşman|He has no enemy in the world.
+enemy|n|düşman|The cat thinks the dog is its enemy.
 hero|n|kahraman|The firefighter was a real hero.
 journalist|n|gazeteci|A journalist asked her a question.
 scientist|n|bilim insanı|The scientist won a prize.
@@ -1291,7 +1291,7 @@ ancient|adj|çok eski, antik|We visited an ancient city.
 tiny|adj|minicik|They live in a tiny flat.
 cruel|adj|acımasız|Don't be cruel to animals.
 pregnant|adj|hamile|My sister is pregnant.
-foreign|adj|yabancı (dil)|Do you speak any foreign languages?
+foreign|adj|yabancı (dil ya da ülke)|Do you speak any foreign languages?
 main|adj|ana, başlıca|What is the main idea of the text?
 whole|adj|bütün, tüm|I ate the whole pizza.
 extra|adj|fazladan, ek|Do you have an extra pen?
@@ -2110,7 +2110,6 @@ A2|how have you been|ph|görüşmeyeli nasılsın|How have you been? I missed yo
 // Düzeltilen satırların eski hâli: kelime|eski anlam|eski cümle, değişmeyen yer boş kalır.
 // Kelimeyi daha önce ekleyenlerde bu metin yenisiyle değişir, kişinin kendi yazdığına dokunulmaz.
 var OLD_WORDS = `
-German||My friend speaks German at home.
 aisle|koridor|
 all|hepsi, tek|All I want is some sleep.
 anomaly|aykırılık|
@@ -2119,16 +2118,24 @@ boy|oğlan|
 brb||The door is ringing, brb!
 castigate|sertçe azarlamak|
 circumstance||I would not lie under any circumstance.
+credit card||Do you take credit card?
 diminish|azaltmak, eksilmek|
 drive|araba kullanmak|
+during|sırasında, boyunca|
 each|her biri|
 elicit|ortaya çıkarmak, sağlamak|
+enemy||He has no enemy in the world.
 ensure|garantiye almak|
 expand|genişletmek|
 expectation||The film was better than my expectation.
+favourite|en sevilen, favori|
 food|yiyecek|
+foreign|yabancı (dil)|
+German||My friend speaks German at home.
 get|almak, olmak, ikna etmek|
+grape|üzüm|This grape is very sweet.
 hang on|beklemek|
+inside|içeride|
 laconic|az ve öz konuşan|
 maths||Maths is my favourite lesson.
 neither|ne (… ne de)|
@@ -2137,8 +2144,11 @@ obsolete|modası geçmiş|
 obv|belli ki, tabii belli|
 offer|teklif etmek|
 only|yalnızca, tek|This is the only key.
+oven|fırın (ocak)|
+plastic||These cups are plastic.
 play|oynamak|
 president|başkan|
+pretty|hoş, sevimli|
 pull someone's leg||He likes to pull someone's leg.
 put off||Stop trying to put off your homework until Sunday.
 put on|giymek|
@@ -2146,8 +2156,10 @@ replace|yerine koymak|
 restart||Try to restart your computer.
 run out of|tükenmek, bitirmek|
 semblance|benzer görüntü|
+several|birkaç, birçok|
 stranger|yabancı|
 take advantage of|yararlanmak, faydalanmak|
+temperature|sıcaklık, ısı derecesi|
 than|-den daha|
 therefore||It was raining, therefore we stayed home.
 toe the line|kurala uymak zorunda kalmak|
@@ -2155,6 +2167,7 @@ turn off|kapatmak|
 turn on|açmak, çalıştırmak|
 turn out|meğer … çıkmak|
 used to|eskiden yapardı|
+video game|bilgisayar oyunu|
 weather|hava durumu|
 wfh|evden çalışma|
 `.trim().split('\n').map(line => { const [en, tr, ex] = line.split('|'); return { en, tr, ex }; });

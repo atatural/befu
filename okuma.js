@@ -115,7 +115,7 @@ Emma enjoys growing tomatoes, and Paul has learned to make bread.|Emma domates y
 ? Paul ne öğrendi?|Ekmek yapmayı|Domates yetiştirmeyi|Öğretmenliği
 
 r8|Kapıdaki kutu|box, nobody, letter, slowly, wall
-Last Tuesday someone left a box in front of my door.|Geçen salı biri kapımın önüne bir kutu bıraktı.
+Last winter someone left a box in front of my door.|Geçen kış biri kapımın önüne bir kutu bıraktı.
 It was a small box, and there was no name on it.|Küçük bir kutuydu ve üstünde isim yoktu.
 I looked outside, but there was nobody in the street.|Dışarı baktım ama sokakta kimse yoktu.
 I opened the box slowly and carefully.|Kutuyu yavaşça ve dikkatle açtım.
@@ -137,7 +137,7 @@ For many years it was used by everybody, because few people had a watch.|Uzun y�
 Ten years ago the clock stopped at twenty past four.|On yıl önce saat dördü yirmi geçe durdu.
 The council said that it was too expensive to repair.|Belediye, tamirinin fazla pahalı olduğunu söyledi.
 -
-Now the tower has just been opened again.|Şimdi kule yeniden, daha yeni açıldı.
+The tower has just been opened again.|Kule kısa süre önce yeniden açıldı.
 The clock was repaired by a group of students from the local school.|Saati, yerel okuldan bir grup öğrenci tamir etti.
 They haven't told anyone how much it cost, but it can't be much.|Kaça mal olduğunu kimseye söylemediler ama çok olamaz.
 Most of the parts were made from old bicycles!|Parçaların çoğu eski bisikletlerden yapıldı!
@@ -263,7 +263,7 @@ He could hardly stand when he crossed the line.|Çizgiyi geçtiğinde ayakta zor
 -
 What happened next is almost as interesting.|Ardından olanlar da neredeyse bunun kadar ilginç.
 Hardly had the celebrations ended when another runner beat his time.|Kutlamalar daha yeni bitmişti ki başka bir koşucu onun süresini geçti.
-Within a few years, several others had done so too.|Birkaç yıl içinde başka birçok kişi de aynısını yaptı.
+Within a few years, several others had done so too.|Birkaç yıl içinde birkaç kişi daha aynısını yaptı.
 -
 Some people therefore claim that the real barrier was in the mind.|Bu nedenle bazıları asıl engelin zihinde olduğunu öne sürer.
 Others are less sure, pointing out that tracks, shoes and training were improving anyway.|Başkaları ise pistlerin, ayakkabıların ve antrenmanın zaten geliştiğini söyleyerek bundan o kadar emin değil.
