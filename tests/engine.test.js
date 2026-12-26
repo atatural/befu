@@ -99,6 +99,16 @@ eq('paketler', [PACKS.length, PACKS.every(p => p.words.length >= 30 && p.words.e
   eq('kısaltma okunuşu', ['btw', 'lol', 'pls'].map(e => WORDS.find(w => w.en === e).say), ['B T W', 'lol', 'please']); }
 eq('özel karakterli kelime', Engine.cloze({ en: 'c++ (x)', ex: 'I use c++ (x) daily.' }), 'I use _____ daily.');
 
+// Düzeltilen anlamlar, kelimeyi önceden ekleyenlere de ulaşır
+{ const s = Engine.empty(), put = (en, tr, ex) => Engine.add(s, { en, tr, ex }, new Date());
+  put('aisle', 'koridor', 'My own sentence.'); put('get', 'benim anlamım', ''); put('all', 'hepsi, tek', 'All I want is some sleep.');
+  s.words[0].streak = 3; s.words[0].note = 'notum'; Engine.renew(s, WORDS, OLD_WORDS);
+  const all = WORDS.find(w => w.en === 'all'), [a, b, c] = s.words;
+  eq('eski anlam yenilenir', [a.tr, a.ex, a.streak, a.note], [WORDS.find(w => w.en === 'aisle').tr, 'My own sentence.', 3, 'notum']);
+  eq('kişinin anlamı kalır', b.tr, 'benim anlamım'); eq('cümle de yenilenir', [c.tr, c.ex], [all.tr, all.ex]);
+  const once = JSON.stringify(s); eq('ikinci kez değişmez', JSON.stringify(Engine.renew(s, WORDS, OLD_WORDS)), once);
+  eq('eski satırlar', OLD_WORDS.filter(o => { const w = WORDS.find(x => x.en === o.en); return !w || !(o.tr || o.ex) || w.tr === o.tr || w.ex === o.ex; }).map(o => o.en), []); }
+
 // Günlük seri
 { const s = Engine.empty(), h = { right: 1, wrong: 0, learned: 0 };
   s.history[D - 1] = h; s.history[D - 2] = h; eq('bugün henüz yok', Engine.dayStreak(s, D), 2);

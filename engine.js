@@ -246,6 +246,18 @@ var Engine = (function () {
     return { id: r.id, title: str(r.title), text: str(r.text), at: num(r.at) };
   }
 
+  // Listede duran kelimenin bizden gelen eski metnini yeniler; ilerlemeye ve kişinin yazdığına dokunmaz.
+  function renew(state, list, old) {
+    const now = new Map(list.map(w => [normEn(w.en), w])), mine = new Map(state.words.map(w => [normEn(w.en), w]));
+    for (const o of old) {
+      const w = mine.get(normEn(o.en)), n = now.get(normEn(o.en));
+      if (!w || !n) continue;
+      if (o.tr && w.tr === o.tr) w.tr = n.tr;
+      if (o.ex && w.ex === o.ex) w.ex = n.ex;
+    }
+    return state;
+  }
+
   // Yedekten gelen veriyi doğrular; bozuksa null döner.
   function restore(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.words)) return null;
@@ -275,7 +287,7 @@ var Engine = (function () {
     return state;
   }
 
-  return { GOAL, DROP, PER_DAY, ACTIVE_MAX, REVIEWS, dayOf, empty, norm, normEn, find, add, fill, isDue, answer,
+  return { renew, GOAL, DROP, PER_DAY, ACTIVE_MAX, REVIEWS, dayOf, empty, norm, normEn, find, add, fill, isDue, answer,
     shuffle, session, cloze, kind, options, sameMeaning, distance, check, dayStreak, restore,
     usable, letters, sentence, scramble, exam, hardest, pairs, bare, LEVELS, cleanWord, cleanNote };
 })();

@@ -5,6 +5,7 @@
 - Bir dosya değişince `sw.js` içindeki `VERSION` artırılır, yoksa telefonlar yeni sürümü almaz.
 - `app.js` ekranlar, `engine.js` kelime adımları, `ders.js` ders kuralları, `dersler.js` ders içeriği (biçimi dosyanın başında), `sinav.js` ve `sorular.js` seviye sınavı, `sync.js` eşitleme, `api.js` Supabase.
 - Giriş yapmayan kişi önce `gate()` ekranını görür. Google düğmesi, Supabase'de Google açıksa kendiliğinden çıkar.
+- `words.js` içinde bir anlam ya da örnek cümle değişince eski hâli `OLD_WORDS` listesine eklenir, yoksa kelimeyi önceden ekleyenler düzeltmeyi görmez.
 - Yeni soru yalnızca dersin sonuna eklenir, çünkü kimliği sırasıdır. Derste geçen kelimeler `words.js` içinde olmalıdır.
 
 ## Kontrol

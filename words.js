@@ -1543,3 +1543,55 @@ A2|how have you been|ph|görüşmeyeli nasılsın|How have you been? I missed yo
   WORDS.push(...words);
   return { name, words };
 });
+
+// Düzeltilen satırların eski hâli: kelime|eski anlam|eski cümle, değişmeyen yer boş kalır.
+// Kelimeyi daha önce ekleyenlerde bu metin yenisiyle değişir, kişinin kendi yazdığına dokunulmaz.
+var OLD_WORDS = `
+German||My friend speaks German at home.
+aisle|koridor|
+all|hepsi, tek|All I want is some sleep.
+anomaly|aykırılık|
+as for|… gelince|
+boy|oğlan|
+brb||The door is ringing, brb!
+castigate|sertçe azarlamak|
+circumstance||I would not lie under any circumstance.
+diminish|azaltmak, eksilmek|
+drive|araba kullanmak|
+each|her biri|
+elicit|ortaya çıkarmak, sağlamak|
+ensure|garantiye almak|
+expand|genişletmek|
+expectation||The film was better than my expectation.
+food|yiyecek|
+get|almak, olmak, ikna etmek|
+hang on|beklemek|
+laconic|az ve öz konuşan|
+maths||Maths is my favourite lesson.
+neither|ne (… ne de)|
+not at all||Not at all, please come in.
+obsolete|modası geçmiş|
+obv|belli ki, tabii belli|
+offer|teklif etmek|
+only|yalnızca, tek|This is the only key.
+play|oynamak|
+president|başkan|
+pull someone's leg||He likes to pull someone's leg.
+put off||Stop trying to put off your homework until Sunday.
+put on|giymek|
+replace|yerine koymak|
+restart||Try to restart your computer.
+run out of|tükenmek, bitirmek|
+semblance|benzer görüntü|
+stranger|yabancı|
+take advantage of|yararlanmak, faydalanmak|
+than|-den daha|
+therefore||It was raining, therefore we stayed home.
+toe the line|kurala uymak zorunda kalmak|
+turn off|kapatmak|
+turn on|açmak, çalıştırmak|
+turn out|meğer … çıkmak|
+used to|eskiden yapardı|
+weather|hava durumu|
+wfh|evden çalışma|
+`.trim().split('\n').map(line => { const [en, tr, ex] = line.split('|'); return { en, tr, ex }; });

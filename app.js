@@ -7,6 +7,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const today = () => E.dayOf(new Date());
 const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const byId = id => state.words.find(w => w.id === id);
+// Görüntü alınmadan önce çağrılır: yenilenen metin "değişti" sayılıp başka cihazdaki ilerlemeyi ezmesin.
+const renew = s => E.renew(s, WORDS, OLD_WORDS);
 
 // Hesap açıkken veri o hesaba ait ayrı bir kutuda durur.
 const store = () => Api.user() ? 'yedi.u.' + Api.user().id : GUEST;
@@ -24,7 +26,7 @@ function load() {
   if (!raw) return E.empty();
   try {
     const d = JSON.parse(raw), s = E.restore(d);
-    if (s) { box = Sync.clean(d.sync); snap = Sync.snapshot(s); return s; }
+    if (s) { renew(s); box = Sync.clean(d.sync); snap = Sync.snapshot(s); return s; }
   } catch (e) {}
   // Okunamayan veri silinmez, kenara alınır.
   try { localStorage.setItem(store() + '.bozuk', raw); } catch (e) {}
@@ -831,7 +833,7 @@ async function importData(file) {
   let s = null; try { s = E.restore(JSON.parse(await file.text())); } catch (e) {}
   if (!s) return toast('Bu dosya bir Befu yedeği değil');
   dlg.innerHTML = `<h2>Yedek yüklensin mi?</h2><p>Yedekte ${s.words.length} kelime var. Bu cihazdaki ${state.words.length} kelimenin ve ilerlemenin yerine geçecek.</p><button class="btn" id="do-import">Yükle</button><button class="btn quiet" data-act="dlg-close">Vazgeç</button>`;
-  $('#do-import').onclick = () => { state = s; save(); dlg.close(); render(); toast('Yedek yüklendi'); };
+  $('#do-import').onclick = () => { state = renew(s); save(); dlg.close(); render(); toast('Yedek yüklendi'); };
   dlg.showModal();
 }
 
@@ -1390,7 +1392,7 @@ async function runSync() {
     if (!quiz && !openNote && !dlg.open) {
       const before = JSON.stringify(state);
       snap = Sync.track(box, snap, state, Date.now());
-      Sync.merge(box, state, rows, Date.now()); snap = Sync.snapshot(state);
+      Sync.merge(box, state, rows, Date.now()); snap = Sync.snapshot(renew(state));
       E.fill(state); snap = Sync.track(box, snap, state, Date.now()); write();
       if (JSON.stringify(state) !== before) refreshView();
     }
