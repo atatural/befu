@@ -10,12 +10,12 @@ var Exam = (function () {
 
   // Bilgi puanı: 0 = A1 sorularının yarısını bilen, 5 = C2 sorularının yarısını bilen kişi.
   const knows = (score, level) => 1 / (1 + Math.exp(-2 * (score - level)));
-  // Dört şıkta tahminle tutturma payı hesaba katılır.
+  // Dört şıkta tahminle tutturma payı hesaba katılır. Şıksız cevapta (free) bu pay çok küçüktür.
   function estimate(answers, center) {
     let sum = 0, top = 0;
     for (const s of GRID) {
       let p = Math.exp(-((s - center) ** 2) / (2 * 2.4 ** 2));
-      for (const a of answers) { const k = knows(s, a.level); p *= a.ok ? .25 + .75 * k : .75 * (1 - k); }
+      for (const a of answers) { const k = knows(s, a.level); const g = a.free ? .03 : .25; p *= a.ok ? g + (1 - g) * k : (1 - g) * (1 - k); }
       sum += p; top += p * s;
     }
     return top / sum;
@@ -69,9 +69,11 @@ var Exam = (function () {
     run.done = true; return null;
   }
 
-  function answer(run, choice) {
+  // Kelime ve dil bilgisinde bu süreden (saniye) uzun düşünülen doğru cevap bir seviye aşağıdan sayılır.
+  const SLOW = { v: 20, g: 40 };
+  function answer(run, choice, secs) {
     const q = run.pending.shift(), ok = choice === q.right;
-    run.answers.push({ skill: q.skill, level: q.level, id: q.id, ok, ...(ok ? {} : { q: q.q, text: q.text, right: q.right, word: q.word }) });
+    run.answers.push({ skill: q.skill, level: q.level - (ok && secs > SLOW[q.skill] ? 1 : 0), id: q.id, ok, ...(ok ? {} : { q: q.q, text: q.text, right: q.right, word: q.word }) });
     return ok;
   }
   // Dinleyemeyen kişi için bölüm ölçülmeden kapanır.
@@ -87,7 +89,7 @@ var Exam = (function () {
   function clean(r) {
     if (!r || typeof r.id !== 'string' || !/^[a-z0-9]+$/.test(r.id) || !Number.isInteger(r.day) || r.day < 0 || !r.scores) return null;
     const scores = {};
-    for (const [k] of SKILLS) if (Number.isFinite(r.scores[k])) scores[k] = Math.max(-1.5, Math.min(6.5, r.scores[k]));
+    for (const k of [...SKILLS.map(s => s[0]), 's']) if (Number.isFinite(r.scores[k])) scores[k] = Math.max(-1.5, Math.min(6.5, r.scores[k]));
     if (!Object.keys(scores).length) return null;
     return { id: r.id, day: r.day, scores, seen: (Array.isArray(r.seen) ? r.seen : []).filter(x => typeof x === 'string').slice(0, TOTAL) };
   }

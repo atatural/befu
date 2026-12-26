@@ -116,7 +116,7 @@ var Sync = (function () {
     for (const e of guest.exams) if (!state.exams.some(x => x.id === e.id)) state.exams.push(e);
     for (const l of guest.lessons) {
       const o = state.lessons.find(x => x.id === l.id);
-      if (!o) state.lessons.push(l); else if (l.stage > o.stage) Object.assign(o, l);
+      if (!o) state.lessons.push(l); else if (l.stage > o.stage || (l.id[0] === 'p' && l.done > o.done)) Object.assign(o, l);
     }
     for (const d in guest.history) state.history[d] = maxDay(state.history[d], guest.history[d]);
   }

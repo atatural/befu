@@ -84,31 +84,57 @@ function home() {
   const due = state.words.filter(w => E.isDue(w, today())).length, miss = missed().length;
   const at = Array.from({ length: E.GOAL + 1 }, (_, i) =>
     i === E.GOAL ? count('learned') : state.words.filter(w => w.status === 'active' && w.streak === i).length);
-  const none = !state.words.length, ask = none && !state.exams.length && !state.lessons.length && !readLesson() && !keep('befu.sinav-sonra'), half = readRun(),
-    going = none && !ask && (readLesson() || state.lessons.length > 0), step = going && !readLesson() && Lesson.next(state, grammarLevel());
-  const title = ask ? 'Önce seviyeni görelim' : going ? 'Derslere devam' : none ? 'Yedi adımda bir kelime' : due ? `Bugün ${due} kelime seni bekliyor` : 'Bugünlük tamam';
+  const none = !state.words.length, ask = none && !state.exams.length && !begun() && !readLesson() && !keep('befu.sinav-sonra'), half = readRun(),
+    going = none && !ask && (readLesson() || begun() || state.exams.length > 0), step = going && !readLesson() && Lesson.next(state, grammarLevel());
+  const title = ask ? 'İngilizceyi ne için öğreniyorsun?' : going ? readLesson() || begun() ? 'Derslere devam' : 'İlk dersin hazır' : none ? 'Yedi adımda bir kelime' : due ? `Bugün ${due} kelime seni bekliyor` : 'Bugünlük tamam';
   return `<header class="top home"><h1>${title}</h1>
-    <p>${ask ? 'Kısa bir sınavla kelime, dil bilgisi, okuma ve dinlemede nerede olduğunu bul. Sıfırdan başlıyorsan da olur.' : going ? 'Derslerin yanında kelime de ekleyebilirsin. Her kelime yedi adımda öğrenilir.' : none ? 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'
+    <p>${ask ? 'Amacına uygun testle başlayalım, seviyeni ona göre bulalım.' : going ? 'Derslerin yanında kelime de ekleyebilirsin. Her kelime yedi adımda öğrenilir.' : none ? 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'
       : due ? 'Doğru cevap bir adım çıkarır, yanlış cevap iki adım indirir.'
       : 'Kelimeler akılda kalsın diye adımlar günlere yayılıyor. Yarın devam.'}</p>
     <div class="stairs">${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div></header>
   <div class="body">${ask
-    ? `<button class="btn" data-act="level">${half ? 'Sınava devam et' : 'Seviye sınavına gir'}</button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
+    ? `<button class="btn goal" data-act="talk">Günlük hayat ve iş için<small>Konuşma testi, 3-5 dakika</small></button><button class="btn goal dark" data-act="level">${half ? 'Sınava devam et' : 'Sınava hazırlanıyorum'}<small>Şıklı seviye sınavı, 15-20 dakika</small></button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
     : none
-    ? `${going && readLesson() ? `<button class="btn" data-act="ders-resume">Devam et: ${esc(runName(readLesson()))}</button>` : step ? `<button class="btn" data-act="ders" data-id="${step.id}">Sıradaki ders: ${esc(step.title)}</button>` : ''}<button class="btn ${going && (readLesson() || step) ? 'quiet' : ''}" data-act="go-add" data-mode="scan">Hazır listeden seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button><button class="btn quiet" data-act="${state.exams.length ? 'growth' : 'level'}">${state.exams.length ? 'Gelişimim' : 'Seviye sınavına gir'}</button>${lessonsHome()}`
+    ? `${going && readLesson() ? `<button class="btn" data-act="ders-resume">Devam et: ${esc(runName(readLesson()))}</button>` : step ? `<button class="btn" data-act="ders" data-id="${step.id}">Sıradaki ders: ${esc(step.title)}</button>` : ''}<button class="btn ${going && (readLesson() || step) ? 'quiet' : ''}" data-act="go-add" data-mode="scan">Hazır listeden seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button><button class="btn quiet" data-act="${state.exams.length ? 'growth' : 'level'}">${state.exams.length ? 'Gelişimim' : 'Seviye sınavına gir'}</button>${state.exams.length ? '' : '<button class="btn quiet" data-act="talk">Konuşma testine gir</button>'}${scoreCard()}${lessonsHome()}`
     : `${due ? '<button class="btn" data-act="start">Teste başla</button>' : '<button class="btn" data-act="go-add" data-mode="scan">Yeni kelime ekle</button>'}
        ${miss ? `<button class="btn quiet" data-act="start-missed">Bugünkü yanlışlarım (${miss})</button>` : ''}
-       ${half || examDue() ? `<button class="btn quiet" data-act="level">${half ? 'Sınava devam et' : state.exams.length ? 'Yeni seviye sınavının zamanı geldi' : 'Seviye sınavına gir'}</button>` : ''}
+       ${half || examDue() ? `<button class="btn quiet" data-act="${!half && state.exams.length && isTalk(anyExams().pop()) ? 'talk' : 'level'}">${half ? 'Sınava devam et' : state.exams.length ? 'Yeni seviye testinin zamanı geldi' : 'Seviye sınavına gir'}</button>` : ''}
        <p class="soft small">${count('active')} kelime çalışılıyor${count('queue') ? `, ${count('queue')} kelime sırada bekliyor` : ''}.</p>
        <div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>
-       ${lessonsHome()}
+       ${scoreCard()}${lessonsHome()}
        <div id="panel">${panel()}</div>${lastNote()}
-       <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ...(state.exams.length ? [['growth', 'Gelişimim', `Genel seviyen ${Exam.levelOf(Exam.overall(lastExam().scores))}`]] : [])]
+       <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ['talk', 'Konuşma testi', 'Şık yok, cümleyi sen söylersin'], ...(state.exams.length ? [['growth', 'Gelişimim', `Genel seviyen ${myLevel()}`]] : [])]
          .map(([a, t, d]) => `<li><button data-act="${a}"><span><strong>${t}</strong>${d}</span></button></li>`).join('')}</ul>
        <p class="soft small">Testler alıştırma içindir, kelimelerin adımını değiştirmez.</p>`}
   </div>`;
 }
 
+// Puan kaydı ders sayılmaz.
+const begun = () => state.lessons.some(l => l.id[0] !== 'p');
+const points = x => String(x).replace('.', ',');
+// Çalışma bitince puanı bir kez işler ve sonucu yazar.
+function bump(id, result) {
+  if (quiz.bump === undefined) { const b = Form.add(state, id, result, today()); save(); quiz.bump = `<p class="small">${Form.SKILLS.find(s => s[0] === id)[1]} puanın: <b>${points(b.score)}</b>${b.old === null ? '' : b.score > b.old ? `, ${points(b.old)} iken yükseldi` : b.score < b.old ? `, ${points(b.old)} iken düştü` : ''}</p>`; }
+  return quiz.bump;
+}
+// Görev, en düşük puanı yükseltecek çalışmadır.
+function taskRow() {
+  for (const t of Form.tasks(state, today())) { const row = taskFor(t); if (row) return row; }
+  return '<li>Bugün bütün becerilerini çalıştın.</li>';
+}
+function taskFor(t) {
+  const row = (act, id, text) => `<li><button data-act="${act}" data-id="${id}"><span><strong>Görev: ${esc(text)}</strong>${Form.SKILLS.find(s => s[0] === t.id)[1]} ${t.score === null ? 'puanını başlatır' : `puanın ${points(t.score)}, yükselt`}</span></button></li>`;
+  if (t.id === 'pv') return state.words.some(w => E.isDue(w, today())) ? row('start', '', 'Bugünkü kelimelerini çöz') : state.words.length > 4 ? row('exam-open', '', 'Kendine bir kelime testi kur') : '';
+  if (t.id === 'pg') { const d = Lesson.due(state, today())[0], n = Lesson.next(state, grammarLevel()); return d ? row('ders-review', d.id, `${Lesson.get(d.id).title} tekrarı`) : n ? row('ders', n.id, n.title) : ''; }
+  const act = { pr: 'oku', pl: 'dinle', ps: 'konus' }[t.id], level = grammarLevel() || 'A1', list = UNITS.filter(u => u.level === level).map(u => extras(u).find(x => x.act === act));
+  const x = list.find(x => !Lesson.record(state, x.id)) || list[today() % list.length];
+  return row(x.act, x.id, x.name);
+}
+function scoreCard() {
+  if (!Form.SKILLS.some(([id]) => Lesson.record(state, id))) return '';
+  return `<h2>Puanların</h2><ul class="points">${Form.SKILLS.map(([id, name]) => { const s = Form.now(state, id, today()); return `<li><b>${s === null ? '–' : points(s)}</b>${name}</li>`; }).join('')}</ul>
+    <p class="soft small">10 üzerinden. Bir beceriyi iki günden uzun bırakırsan her gün yarım puan düşer.</p><ul class="rows">${taskRow()}</ul>`;
+}
 const answered = () => { const h = state.history[today()]; return h ? h.right + h.wrong : 0; };
 function lastNote() {
   const n = state.notes.slice().sort((a, b) => b.at - a.at)[0];
@@ -353,7 +379,7 @@ function statsBody() {
   const hard = state.words.filter(w => w.wrong > 0 && w.status !== 'learned').sort((a, b) => b.wrong - a.wrong).slice(0, 5);
   return { nums: `<div class="nums">
       <div><b>${count('learned')}</b>öğrenilen</div><div><b>${E.dayStreak(state, t)}</b>gün üst üste</div><div><b>${total[1] ? '%' + Math.round(100 * total[0] / total[1]) : '–'}</b>doğru cevap</div></div>`,
-    body: `<button class="btn quiet" data-act="${state.exams.length ? 'growth' : 'level'}" style="margin-top:22px">${state.exams.length ? 'Gelişimim: ' + Exam.levelOf(Exam.overall(lastExam().scores)) : 'Seviye sınavına gir'}</button><h2>Son 14 günde cevapladığın sorular</h2>
+    body: `<button class="btn quiet" data-act="${state.exams.length ? 'growth' : 'level'}" style="margin-top:22px">${state.exams.length ? 'Gelişimim: ' + myLevel() : 'Seviye sınavına gir'}</button><h2>Son 14 günde cevapladığın sorular</h2>
     <div class="days">${days.map(d => `<div>${n(d) || ''}<i style="height:${n(d) / max * 70}%"></i>${new Date(d * 864e5).getUTCDate()}</div>`).join('')}</div>
     ${hard.length ? `<h2>En çok zorlayanlar</h2><ul class="rows">${hard.map(w => `<li><button data-act="edit" data-id="${w.id}"><span><strong>${esc(w.en)}</strong>${esc(w.tr)}</span><small>${w.wrong} yanlış</small></button></li>`).join('')}</ul>` : ''}
     <h2>Yedek</h2><p class="soft small">${Api.user() ? 'Kelimelerin hesabında duruyor. İstersen ayrıca dosya olarak da saklayabilirsin.' : 'Kelimelerin yalnızca bu cihazda durur. Arada bir yedek almak iyi olur.'}</p>
@@ -439,17 +465,20 @@ const missedBlock = () => {
     ${extra ? `<button class="btn" data-act="add-missed">${extra} kelimeyi listeme ekle</button>` : ''}`;
 };
 function finishExam() {
-  frame(`${card('Test bitti', `${quiz.right} / ${quiz.right + quiz.wrong} doğru`, quiz.missed.length ? '' : '<p>Hepsini bildin.</p>')}${missedBlock()}
+  frame(`${card('Test bitti', `${quiz.right} / ${quiz.right + quiz.wrong} doğru`, quiz.missed.length ? '' : '<p>Hepsini bildin.</p>')}${quiz.right + quiz.wrong >= 5 ? bump('pv', 10 * quiz.right / (quiz.right + quiz.wrong)) : ''}${missedBlock()}
     <div class="end">${quiz.missed.length ? '<button class="btn quiet" data-act="exam-again">Yanlışlarımı yeniden çöz</button>' : ''}<button class="btn ${quiz.missed.length ? 'quiet' : ''}" data-act="close">Bitir</button></div>`);
 }
 
 /* Seviye sınavı */
 const runKey = () => store() + '.sinav';
-const exams = () => Exam.sorted(state.exams), lastExam = () => exams().pop();
+// Konuşma testinin kaydında yalnızca s puanı vardır, şıklı sınavla ayrı tutulur.
+const isTalk = e => 's' in e.scores, anyExams = () => Exam.sorted(state.exams);
+const exams = () => anyExams().filter(e => !isTalk(e)), lastExam = () => exams().pop(), talks = () => anyExams().filter(isTalk), lastTalk = () => talks().pop();
+const myLevel = () => Exam.levelOf(Exam.overall({ ...(lastExam() || {}).scores, ...(lastTalk() || {}).scores }));
 const readyWords = WORDS.filter(w => E.LEVELS.includes(w.level) && w.pos !== 'abbr'); // kısaltma seviye göstermez
 function readRun() { try { const r = JSON.parse(keep(runKey())); return r && Array.isArray(r.answers) && Array.isArray(r.pending) && !r.done && today() - r.day < 7 ? r : null; } catch (e) { return null; } }
 function dropRun() { try { localStorage.removeItem(runKey()); } catch (e) {} }
-const examDue = () => { const e = lastExam(); return !e || today() - e.day >= Exam.EVERY; };
+const examDue = () => { const e = anyExams().pop(); return !e || today() - e.day >= Exam.EVERY; };
 const longDay = d => new Date(d * 864e5).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const skillName = k => Exam.SKILLS.find(s => s[0] === k)[1];
 function openFull(mode, more) { quiz = { mode, items: Array(Exam.TOTAL), at: 0, missed: [], ...more }; full.hidden = false; document.body.style.overflow = 'hidden'; }
@@ -459,7 +488,7 @@ function levelIntro() {
   openFull('level');
   frame(`<h1 class="ask">${run ? 'Sınavın yarım kaldı' : 'Seviye sınavı'}</h1>
     <p>${run ? `${run.answers.length} soru çözmüştün. Kaldığın yerden devam edebilirsin.` : 'Yaklaşık 40 soru, 15-20 dakika. Kelime, dil bilgisi, okuma ve dinleme ayrı ayrı ölçülür.'}</p>
-    <ul class="plainlist"><li>Sorular cevaplarına göre zorlaşır ya da kolaylaşır. Bilmediğin soru çıkması normal.</li><li>Tahmin etme, bilmiyorsan "Bilmiyorum" de. Sonuç daha doğru çıkar.</li><li>Son bölüm dinleme. Sesi açık tut ya da kulaklık tak.</li><li>Yarıda bırakabilirsin, 7 gün içinde kaldığın yerden sürer.</li></ul>
+    <ul class="plainlist"><li>Sorular cevaplarına göre zorlaşır ya da kolaylaşır. Bilmediğin soru çıkması normal.</li><li>Tahmin etme, bilmiyorsan "Bilmiyorum" de. Sonuç daha doğru çıkar.</li><li>Çok uzun düşünülen doğru cevap daha az sayılır.</li><li>Son bölüm dinleme. Sesi açık tut ya da kulaklık tak.</li><li>Yarıda bırakabilirsin, 7 gün içinde kaldığın yerden sürer.</li></ul>
     <div class="end"><button class="btn" data-act="level-go">${run ? 'Devam et' : 'Sınava başla'}</button>${run ? '<button class="btn quiet" data-act="level-fresh">Baştan başla</button>' : ''}</div>`);
 }
 function levelStart(fresh) { if (fresh) dropRun(); quiz.run = readRun() || Exam.start(today(), !!voice); levelShow(); }
@@ -484,7 +513,7 @@ function levelPlay(b) {
 function levelPick(i) {
   // Ekran değişirken yanlışlıkla gelen ikinci dokunuş sayılmaz.
   if (Date.now() - quiz.q.shown < 250) return;
-  Exam.answer(quiz.run, quiz.q.opts[i]); levelShow();
+  Exam.answer(quiz.run, quiz.q.opts[i], (Date.now() - quiz.q.shown) / 1000); levelShow();
 }
 function levelEnd() {
   const run = quiz.run, before = lastExam(), e = Exam.result(run, Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
@@ -505,22 +534,25 @@ function levelEnd() {
 /* Gelişimim */
 // Çubuk C2'de dolar; ince çizgi önceki sınavın yeridir.
 const reach = s => Math.max(3, Math.min(100, 100 * (s + .65) / 6));
-function skillBars(e, before) {
-  return `<ul class="skills">${Exam.SKILLS.map(([k, name]) => { const s = e.scores[k], o = before && before.scores[k];
+function skillBars(e, before, skills = Exam.SKILLS) {
+  return `<ul class="skills">${skills.map(([k, name]) => { const s = e.scores[k], o = before && before.scores[k];
     return `<li><span>${name}</span><b>${s === undefined ? 'Ölçülmedi' : Exam.levelOf(s)}</b><div aria-hidden="true">${s === undefined ? '' : `<i style="width:${reach(s)}%"></i>`}${o === undefined || o === null || !before ? '' : `<em style="left:${reach(o)}%"></em>`}</div></li>`; }).join('')}</ul>`;
 }
 function growth() {
   const all = exams(), e = all[all.length - 1], before = all[all.length - 2];
   openFull('view'); quiz.at = quiz.items.length;
-  if (!e) return levelIntro();
+  const said = talks(), talk = said[said.length - 1], talkPart = talk ? `<h2>Konuşma testin, ${longDay(talk.day)}</h2>${skillBars(talk, said[said.length - 2], [['s', 'Konuşma']])}` : '';
+  if (!e && !talk) return levelIntro();
+  if (!e) return frame(`${card('Genel seviyen', myLevel(), '<p>Konuşma testine göre</p>')}${talkPart}
+    <div class="end"><button class="btn quiet" data-act="talk">Konuşma testini yinele</button><button class="btn quiet" data-act="level">Şıklı seviye sınavına gir</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
   const up = before ? Exam.change(e.scores, before.scores) : 0, cols = all.slice(-4), left = e.day + Exam.EVERY - today();
   const text = !before ? 'Bir sonraki sınavdan sonra değişimi burada göreceksin.' : up > .25 ? `${longDay(before.day)} sınavından beri ilerledin.` : up < -.25 ? `${longDay(before.day)} sınavına göre biraz geridesin. Tek sınavda böyle oynamalar olabilir.` : `${longDay(before.day)} sınavıyla aşağı yukarı aynı yerdesin.`;
-  frame(`${card('Genel seviyen', Exam.levelOf(Exam.overall(e.scores)), `<p>${text}</p>`)}
+  frame(`${card('Genel seviyen', myLevel(), `<p>${text}</p>`)}${talkPart}
     <h2>Son sınavın, ${longDay(e.day)}</h2>${skillBars(e, before)}${before ? '<p class="soft small">İnce çizgi bir önceki sınavda nerede olduğunu gösterir.</p>' : ''}
     ${before ? `<h2>Sınavların yan yana</h2><table><thead><tr><th scope="col"><span class="vh">Beceri</span></th>${cols.map(x => `<th scope="col">${new Date(x.day * 864e5).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</th>`).join('')}</tr></thead>
       <tbody>${[...Exam.SKILLS, ['all', 'Genel']].map(([k, name]) => `<tr><th scope="row">${name}</th>${cols.map(x => { const s = k === 'all' ? Exam.overall(x.scores) : x.scores[k]; return `<td>${s === undefined ? '–' : Exam.levelOf(s).replace('Başlangıç', 'Baş.')}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : ''}
     <p class="soft small">${left > 0 ? `Yeni sınav için önerilen gün: ${longDay(e.day + Exam.EVERY)}. Daha erken de girebilirsin ama fark küçük olacağı için sonuç yanıltabilir.` : 'Yeni sınavın zamanı geldi.'}</p>
-    <div class="end"><button class="btn ${left > 0 ? 'quiet' : ''}" data-act="level">${readRun() ? 'Sınava devam et' : 'Yeniden sınava gir'}</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
+    <div class="end"><button class="btn ${left > 0 ? 'quiet' : ''}" data-act="level">${readRun() ? 'Sınava devam et' : 'Yeniden sınava gir'}</button><button class="btn quiet" data-act="talk">${talk ? 'Konuşma testini yinele' : 'Konuşma testine gir'}</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
 }
 
 /* Eşleştirme */
@@ -563,7 +595,8 @@ const fmt = s => esc(s).replace(/\*([^*]+)\*/g, '<b lang="en">$1</b>');
 const lessonNo = l => LESSONS.indexOf(l) + 1, lessonsDone = () => LESSONS.filter(l => Lesson.record(state, l.id)).length;
 const runName = r => r.mode === 'unit' ? Lesson.unit(r.id).title + ' testi' : r.mode === 'review' ? Lesson.get(r.id).title + ' tekrarı' : Lesson.get(r.id).title;
 // Dil bilgisi A1 ve üstü çıkan kişi baştan başlamak zorunda kalmasın.
-const grammarLevel = () => { const e = lastExam(), g = e && e.scores.g; return g === undefined || !e || Exam.levelOf(g) === 'Başlangıç' ? '' : Exam.levelOf(g); };
+// Son test hangisiyse ondan alınır: konuşma testi de cümle kurmayı ölçer.
+const grammarLevel = () => { const e = anyExams().filter(x => isTalk(x) || x.scores.g !== undefined).pop(), l = e ? Exam.levelOf(isTalk(e) ? e.scores.s : e.scores.g) : ''; return l === 'Başlangıç' ? '' : l; };
 
 function lessonsHome() {
   const half = readLesson(), next = Lesson.next(state, grammarLevel()), due = Lesson.due(state, today()), done = lessonsDone(), extra = extraNext();
@@ -578,7 +611,7 @@ function lessons() {
   const about = l => { const r = Lesson.record(state, l.id); return r ? (Lesson.isDue(r, t) ? 'Tekrar zamanı' : 'Tamam') : l === next ? 'Sıradaki' : ''; };
   return `<header class="top"><h1>Dersler</h1><p>${lessonsDone()} / ${LESSONS.length} ders tamam</p></header><div class="body">
     ${half ? `<button class="btn" data-act="ders-resume">Devam et: ${esc(runName(half))}</button>` : ''}
-    ${level && !state.lessons.length ? `<p class="warn">Son sınavda dil bilgin ${level} çıktı. Sana ${lessonNo(next)}. dersten başlamanı öneriyorum. Bildiğin üniteleri testle geçebilirsin.</p>` : ''}
+    ${level && !begun() ? `<p class="warn">Son testinde seviyen ${level} çıktı. Sana ${lessonNo(next)}. dersten başlamanı öneriyorum. Bildiğin üniteleri testle geçebilirsin.</p>` : ''}
     ${UNITS.map((u, i) => {
       const all = u.lessons.map(Lesson.get), open = all.some(l => !Lesson.record(state, l.id)), won = Lesson.record(state, u.id);
       return `<h2>${i + 1}. ünite: ${esc(u.title)} <small>${u.level}</small></h2><ol class="rows ders">${all.map(l => { const s = about(l), d = s === 'Tamam';
@@ -696,7 +729,7 @@ function lessonEnd() {
     : run.mode === 'review' ? (ok ? again.due ? `Aklında kalmış. Bir sonraki tekrar: ${longDay(again.due)}.` : 'Bu ders artık oturdu, tekrar sorulmayacak.' : `Biraz unutulmuş. ${longDay(again.due)} günü yine soracağım.`)
     : !ok ? `Geçmek için ${need} doğru gerekiyor. Zorlandığın bölümden 6 soru daha çözersen ders tamam olur.` : first ? 'Ders tamam. Yarın beş soruyla tekrar gelecek.' : 'Bir kez daha tamamladın.';
   const hard = [...new Set(run.wrong.map(id => id.split('-')[0]))].map(Lesson.get), notes = [...new Set(run.wrong.map(id => Lesson.get(id.split('-')[0]).notes[Lesson.ask(id).note]))];
-  frame(`${card(ok ? 'Bitti' : 'Az kaldı', score, `<p>${say1}</p>`)}
+  frame(`${card(ok ? 'Bitti' : 'Az kaldı', score, `<p>${say1}</p>`)}${bump('pg', 10 * run.right / n)}
     ${notes.length ? `<h2>Aklında kalsın</h2><ul class="plainlist">${notes.slice(0, 5).map(x => `<li>${fmt(x)}</li>`).join('')}</ul>` : ''}
     ${run.mode === 'unit' && !ok ? `<h2>Zorlandığın dersler</h2><ul class="rows">${hard.map(l => `<li><button data-act="ders" data-id="${l.id}"><span><strong>${esc(l.title)}</strong>${esc(l.goal)}</span></button></li>`).join('')}</ul>` : ''}
     <div class="end">${!ok && (run.mode === 'lesson' || run.mode === 'weak') ? `<button class="btn" data-act="ders-weak" data-id="${run.id}" data-weak="${Lesson.weakParts(run)}">Zorlandığım yeri çalış</button>` : run.mode === 'unit' && !ok ? '' : goNext}
@@ -753,11 +786,11 @@ function readEnd() {
   const r = quiz.r, n = r.asks.length;
   extraDone(r.id);
   quiz.at = quiz.items.length;
-  if (quiz.mode === 'dinleme') return frame(`${card('Bitti', `${quiz.right} / ${n} doğru`, `<p>${quiz.right === n ? 'Konuşmanın tamamını anlamışsın.' : 'Kaçırdığın yeri bulmak için metne bakarak yeniden dinle.'}</p>`)}
+  if (quiz.mode === 'dinleme') return frame(`${card('Bitti', `${quiz.right} / ${n} doğru`, `<p>${quiz.right === n ? 'Konuşmanın tamamını anlamışsın.' : 'Kaçırdığın yeri bulmak için metne bakarak yeniden dinle.'}</p>`)}${bump('pl', 10 * quiz.right / n)}
     <h2>Konuşmanın metni</h2><p class="soft small">Türkçesini görmek${voice ? ' ve dinlemek' : ''} için cümleye dokun.</p>${voice ? listenButtons : ''}${readText(r)}
     <div class="end"><button class="btn" data-act="konus" data-id="k${r.id.slice(1)}">Şimdi sen konuş</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
   const next = Lesson.next(state, grammarLevel()), ws = r.words.map(w => READY.get(E.normEn(w)));
-  frame(`${card('Bitti', `${quiz.right} / ${n} doğru`, `<p>${quiz.right === n ? 'Metnin tamamını anlamışsın.' : 'Kaçırdığın yeri görmek için metne bir daha bakabilirsin.'}</p>`)}
+  frame(`${card('Bitti', `${quiz.right} / ${n} doğru`, `<p>${quiz.right === n ? 'Metnin tamamını anlamışsın.' : 'Kaçırdığın yeri görmek için metne bir daha bakabilirsin.'}</p>`)}${bump('pr', 10 * quiz.right / n)}
     <h2>Metindeki kelimeler</h2><p class="soft small">Bilmediklerini listene ekle, günlük testlerde karşına çıksınlar.</p>
     <ul class="rows words">${ws.map(w => `<li class="pal"><button class="mini" data-act="say" data-text="${esc(w.en)}" aria-label="${esc(w.en)} dinle">${icon('ses')}</button><span><strong lang="en">${esc(w.en)}</strong>${esc(w.tr)}</span>${E.find(state, w.en) ? '<small>Listende</small>' : `<button class="mini" data-act="oku-kelime" data-en="${esc(w.en)}">Ekle</button>`}</li>`).join('')}</ul>
     <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">Sıradaki ders: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="oku" data-id="${r.id}">Metni yeniden oku</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
@@ -768,6 +801,7 @@ const listenButtons = `<div class="pair"><button class="btn quiet" data-act="oku
 const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 let rec = null, take = null; // rec: süren kayıt, take: son kaydın adresi ve çaları
 function dropTake() {
+  stopEar();
   if (rec) { const r = rec; rec = null; clearTimeout(r.timer); r.dead = true; if (r.m && r.m.state !== 'inactive') r.m.stop(); if (r.stream) r.stream.getTracks().forEach(t => t.stop()); }
   if (take) { take.player.pause(); URL.revokeObjectURL(take.url); take = null; }
 }
@@ -776,24 +810,26 @@ function speakOpen(id) {
   const r = LISTENINGS.find(x => x.id === 'd' + id.slice(1)), all = r.paras.flat(), me = all[1].who, turns = [];
   let before = [];
   for (const l of all) if (l.who === me) { turns.push({ before, line: l }); before = []; } else before.push(l);
-  quiz = { mode: 'konusma', id, r, me, turns, items: Array(turns.length + 1), at: 0, missed: [] };
+  quiz = { mode: 'konusma', id, r, me, turns, marks: {}, items: Array(turns.length + 1), at: 0, missed: [] };
   full.hidden = false; document.body.style.overflow = 'hidden';
   frame(`<p class="soft small part">Konuşma</p><h1 class="ask">${esc(r.title)}</h1><p>Bu konuşmada <b>${esc(me)}</b> sensin. ${voice ? 'Karşındakini dinle' : 'Karşındakinin cümlesini oku'}, sonra kendi cümleni yüksek sesle söyle.</p>
-    <p class="soft small">${canRecord() ? 'İstersen sesini kaydedip örnekle karşılaştırabilirsin. Telefonun mikrofon izni ister. Kaydın hiçbir yere gönderilmez, sıradaki cümleye geçince silinir.' : 'Bu tarayıcı ses kaydı yapamıyor. Cümleleri yüksek sesle söyleyerek çalışabilirsin.'}</p>
+    <p class="soft small">${canRecord() ? 'İstersen sesini kaydedip örnekle karşılaştırabilirsin. Telefonun mikrofon izni ister. Kaydın hiçbir yere gönderilmez, sıradaki cümleye geçince silinir.' + (canTalk ? ' "Söylediğimi kontrol et" ise sesini yazıya çevirmesi için tarayıcının üreticisine (Google ya da Apple gibi) gönderebilir.' : '') : 'Bu tarayıcı ses kaydı yapamıyor. Cümleleri yüksek sesle söyleyerek çalışabilirsin.'}</p>
     <div class="end"><button class="btn" data-act="konus-sonra">Başla</button></div>`);
 }
 function speakNext() {
   dropTake(); if (synth) synth.cancel();
   const n = quiz.at++, t = quiz.turns[n];
   if (!t) {
+    const m = Object.values(quiz.marks);
     extraDone(quiz.id); quiz.at = quiz.items.length;
-    return frame(`${card('Bitti', 'Konuşmayı tamamladın', '<p>Bir daha denersen cümlelere bakmadan söylemeye çalış.</p>')}
+    return frame(`${card('Bitti', 'Konuşmayı tamamladın', '<p>Bir daha denersen cümlelere bakmadan söylemeye çalış.</p>')}${m.length === quiz.turns.length ? bump('ps', 10 * m.reduce((a, b) => a + b, 0) / m.length) : canTalk ? '<p class="soft small">Bütün cümlelerinde "Söylediğimi kontrol et" dersen konuşma puanın da işlenir.</p>' : ''}
       <div class="end"><button class="btn quiet" data-act="konus" data-id="${quiz.id}">Yeniden konuş</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
   }
   const line = l => `<p class="oku"><b>${esc(l.who)}:</b> <span lang="en">${esc(l.en)}</span> <em>${esc(l.tr)}</em></p>`;
   frame(`<p class="soft small part">Cümle ${n + 1} / ${quiz.turns.length}</p>${t.before.map(line).join('')}
     <div class="card"><p>Sıra sende</p><div class="word long" lang="en">${esc(t.line.en)}</div><p>${esc(t.line.tr)}</p></div>
     ${voice ? `<button class="btn quiet" data-act="konus-ornek">${icon('ses')} Örneği dinle</button>` : ''}
+    ${canTalk ? `<button class="btn quiet" data-act="konus-kontrol">${icon('mikrofon')} <span>Söylediğimi kontrol et</span></button><div id="heard" role="status"></div>` : ''}
     ${canRecord() ? `<button class="btn quiet" data-act="konus-kayit">${icon('mikrofon')} <span>Sesimi kaydet</span></button><div id="out" role="status"></div>` : ''}
     <div class="end"><button class="btn" data-act="konus-sonra">Söyledim, devam</button></div>`);
   if (t.before.length) sayAll(t.before);
@@ -826,7 +862,99 @@ async function speakRecord(b) {
     out.innerHTML = `<p class="warn">${e.name === 'NotAllowedError' ? 'Mikrofon izni verilmedi. Kaydetmeden de cümleyi yüksek sesle söyleyip devam edebilirsin.' : 'Mikrofon açılamadı. Kaydetmeden de devam edebilirsin.'}</p>`;
   }
 }
+function speakCheck(b) {
+  const label = b.querySelector('span'), out = $('#heard'), n = quiz.at - 1, line = quiz.turns[n].line;
+  if (ear) return ear.stop();
+  dropTake(); if (synth) synth.cancel(); label.textContent = 'Dinliyorum, söyle';
+  listenMe({
+    done(texts) {
+      label.textContent = 'Bir daha söyle';
+      const best = texts.map(t => ({ t, ...Talk.match(line.en, t) })).sort((x, y) => y.part - x.part)[0];
+      quiz.marks[n] = Math.max(quiz.marks[n] || 0, best.part);
+      out.innerHTML = `<div class="result ${best.part >= .8 ? 'ok' : ''}"><strong>${points(Math.round(best.part * 100) / 10)} / 10</strong><p>Duyduğum: <span lang="en">${esc(best.t)}</span></p>${best.miss.length ? `<p class="small">Duyamadıklarım: <span lang="en">${esc(best.miss.join(', '))}</span></p>` : ''}</div>`;
+    },
+    fail(text) { label.textContent = 'Söylediğimi kontrol et'; out.innerHTML = `<p class="warn">${text}</p>`; }
+  });
+}
+
+/* Ses tanıma: tarayıcının kendi özelliği, her cihazda yoktur. */
+const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, canTalk = !!Ear;
+let ear = null;
+function stopEar() { if (ear) { const e = ear; ear = null; e.abort(); } }
+function listenMe({ begin, done, fail }) {
+  stopEar();
+  const e = ear = new Ear(); let texts = null, error = '';
+  e.lang = 'en-US'; e.maxAlternatives = 5; e.interimResults = false; e.continuous = false;
+  e.onspeechstart = () => { if (ear === e && begin) begin(); };
+  e.onresult = x => { texts = [...x.results[0]].map(a => a.transcript.trim()).filter(Boolean); };
+  e.onerror = x => { error = x.error; };
+  e.onend = () => {
+    if (ear !== e) return; ear = null;
+    if (texts && texts.length) return done(texts);
+    const off = error && !['no-speech', 'aborted'].includes(error);
+    fail(error === 'not-allowed' ? 'Mikrofon izni verilmedi.' : error === 'network' ? 'Ses tanıma için internet gerekiyor.' : off ? 'Bu cihazda ses tanıma çalışmadı.' : 'Seni duyamadım, bir daha dene.', off);
+  };
+  try { e.start(); } catch (x) { ear = null; fail('Bu cihazda ses tanıma çalışmadı.', true); }
+}
+
+/* Konuşma testi */
+function talkIntro() {
+  openFull('talk', { items: Array(Talk.TOTAL) });
+  frame(`<h1 class="ask">Konuşma testi</h1><p>Türkçe bir cümle göreceksin, İngilizcesini ${canTalk ? 'sesli söyleyeceksin' : 'yazacaksın'}. En fazla ${Talk.TOTAL} cümle, 3-5 dakika.</p>
+    <ul class="plainlist"><li>Şık yok, cümleyi sen kurarsın. Kelimesi kelimesine aynı olması gerekmez.</li><li>Ne kadar çabuk başladığın da sayılır. Düşünmeden söyleyebildiğin seviyeyi arıyoruz.</li><li>Cümleler cevaplarına göre zorlaşır ya da kolaylaşır. Bilmediğini geç.</li></ul>
+    ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : '<p class="warn">Bu tarayıcıda ses tanıma yok, cevaplarını yazarak vereceksin.</p>'}
+    <div class="end"><button class="btn" data-act="talk-go">${canTalk ? 'Konuşarak başla' : 'Başla'}</button>${canTalk ? '<button class="btn quiet" data-act="talk-type">Konuşamıyorum, yazarak gireyim</button>' : ''}</div>`);
+}
+function talkGo(typed) { quiz.run = Talk.start(today()); quiz.run.typed = typed; talkShow(); }
+function talkShow(note) {
+  const run = quiz.run, q = Talk.next(run, talks(), Math.random);
+  stopEar(); clearInterval(quiz.clock); if (!q) return talkEnd();
+  if (!quiz.q || quiz.q.id !== q.id) quiz.q = { ...q, shown: Date.now(), secs: null, again: false };
+  quiz.at = run.answers.length;
+  frame(`<p class="soft small part">Cümle ${run.answers.length + 1}</p>${card('İngilizcesini söyle', q.tr, q.lead ? `<p>Şöyle başla: <b lang="en">${esc(q.lead)}…</b></p>` : '')}
+    ${note ? `<p class="warn">${note}</p>` : ''}<p id="clock" class="soft small"></p>
+    ${run.typed ? `<form id="talk-form"><input id="answer" aria-label="Cevabın" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done"><button class="btn">Tamam</button></form>`
+      : `<div id="out" role="status"></div><button class="btn" data-act="talk-mic">${icon('mikrofon')} <span>Konuş</span></button>`}
+    <div class="end"><button class="btn quiet" data-act="talk-skip">Bilmiyorum</button>${run.typed ? '' : '<button class="link" data-act="talk-switch">Konuşamıyorum, yazarak devam edeyim</button>'}</div>`);
+  if (run.typed) $('#answer').focus();
+  const limit = Talk.LIMIT * (run.typed ? 2 : 1), me = quiz, tick = () => {
+    if (quiz !== me || full.hidden) return clearInterval(me.clock);
+    const left = Math.ceil(limit - (Date.now() - quiz.q.shown) / 1000), el = $('#clock');
+    if (el) el.textContent = left > 0 ? `${left} saniye` : '';
+    if (left <= 0 && !ear) { clearInterval(me.clock); talkAnswer([]); }
+  };
+  tick(); quiz.clock = setInterval(tick, 500);
+}
+const talkSecs = () => { if (quiz.q.secs === null) quiz.q.secs = (Date.now() - quiz.q.shown) / 1000; };
+function talkMic(b) {
+  if (ear) return ear.stop();
+  const label = b.querySelector('span'), me = quiz.q; label.textContent = 'Dinliyorum, söyle';
+  listenMe({
+    begin: talkSecs,
+    done(texts) {
+      if (!quiz || quiz.q !== me) return;
+      talkSecs(); clearInterval(quiz.clock); me.texts = texts; $('#clock').textContent = '';
+      $('#out').innerHTML = `<div class="result ok"><p>Duyduğum</p><strong lang="en">${esc(texts[0])}</strong></div>`;
+      b.outerHTML = `<button class="btn" data-act="talk-next">Devam</button>${me.again ? '' : '<button class="btn quiet" data-act="talk-again">Yanlış duydun, bir daha söyleyeyim</button>'}`;
+    },
+    fail(text, off) { if (!quiz || quiz.q !== me) return; if (off) { quiz.run.typed = true; me.shown = Date.now(); me.secs = null; return talkShow(text + ' Yazarak devam edebilirsin.'); } label.textContent = 'Konuş'; me.secs = null; $('#out').innerHTML = `<p class="warn">${text}</p>`; }
+  });
+}
+function talkAnswer(texts) { clearInterval(quiz.clock); talkSecs(); Talk.answer(quiz.run, texts, quiz.q.secs); talkShow(); }
+function talkEnd() {
+  const run = quiz.run, before = lastTalk(), e = Talk.result(run, Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  state.exams.push(e); save(); quiz.at = quiz.items.length;
+  const l = Exam.levelOf(e.scores.s), bad = run.answers.filter(a => !a.ok), slow = run.answers.filter(a => a.slow).length, next = Lesson.next(state, grammarLevel());
+  setLevel(E.LEVELS.includes(l) ? l : 'A1');
+  frame(`${card(run.typed ? 'Cümle kurma seviyen' : 'Konuşma seviyen', l, `<p>${run.answers.length - bad.length} / ${run.answers.length} cümle${before ? `. Önceki testte ${Exam.levelOf(before.scores.s)}` : ''}</p>`)}
+    ${slow ? `<p>${slow} cümleyi doğru kurdun ama uzun düşündün, onlar bir seviye aşağıdan sayıldı.</p>` : ''}
+    <p class="soft small">Bu, Befu'nun tahminidir. ${run.typed ? 'Yazarak cevapladığın için telaffuzun ve konuşma hızın ölçülmedi.' : 'Cümle kurmanı ve hızını ölçer, telaffuza puan vermez.'}</p>
+    ${bad.length ? `<h2>Bunlara bak</h2><ul class="rows plain">${bad.map(a => { const q = Talk.find(a.id); return `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.en)}</strong>${a.said ? `Sen: ${esc(a.said)}` : 'Boş geçtin'}</li>`; }).join('')}</ul>` : ''}
+    <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">${begun() ? 'Sıradaki ders' : 'Sana uygun ilk ders'}: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="close">Bitir</button></div>`);
+}
 const readActs = {
+  talk: talkIntro, 'talk-go': () => talkGo(!canTalk), 'talk-type': () => talkGo(true), 'talk-mic': talkMic, 'talk-skip': () => { stopEar(); talkAnswer([]); }, 'talk-next': () => talkAnswer(quiz.q.texts),
+  'talk-again': () => { quiz.q.again = true; talkShow(); }, 'talk-switch': () => { quiz.run.typed = true; talkShow(); }, 'konus-kontrol': speakCheck,
   dinle: b => listenOpen(b.dataset.id),
   konus: b => speakOpen(b.dataset.id),
   'konus-sonra': () => speakNext(),
@@ -922,7 +1050,7 @@ function finish() {
   const n = quiz.right + quiz.wrong, more = state.words.some(w => E.isDue(w, today()));
   frame(`${card(n ? 'Test bitti' : 'Tekrar bitti', n ? `${quiz.right} / ${n} doğru` : 'Eline sağlık')}
     ${quiz.learned.length ? `<h2>Öğrendiklerin</h2><p>${quiz.learned.map(esc).join(', ')}</p>` : ''}
-    <p>${more ? 'Bugün bu kelimeler için bir tur daha hakkın var. Biraz ara verip dönersen daha kalıcı olur.' : 'Bugünkü adımlar tamamlandı.'}</p>
+    ${n >= 5 ? bump('pv', 10 * quiz.right / n) : ''}<p>${more ? 'Bugün bu kelimeler için bir tur daha hakkın var. Biraz ara verip dönersen daha kalıcı olur.' : 'Bugünkü adımlar tamamlandı.'}</p>
     <div class="end"><button class="btn" data-act="close">Bitir</button></div>`);
 }
 
@@ -1722,6 +1850,7 @@ document.addEventListener('submit', e => {
   if (friendForms[f.id]) return busy(f, () => friendForms[f.id](d, f));
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
+  if (f.id === 'talk-form') { const v = $('#answer').value.trim(); return v ? talkAnswer([v]) : undefined; }
   if (f.id === 'ders-typed') return lessonTyped();
   if (f.id === 'exam') return startExam(d);
   if (f.id === 'own') return busy(f, () => addOwn(d, f));

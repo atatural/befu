@@ -1,0 +1,119 @@
+// Konuşma testi ve 0-10 puanlar. Ekrandan bağımsızdır; testler: tests/konusma.test.js
+// Satır: Türkçesi|örnek cevap|aranan yapı|cümlenin başı (isteğe bağlı)
+// Aranan yapı: " & " hepsi geçmeli, " / " herhangi biri yeter. Kısaltmalar açık yazılır: did not go.
+// Sorunun kimliği seviyesi ve sırasıdır: yeni soru yalnızca seviyenin sonuna eklenir.
+var SPEAKS = {
+  A1: `
+Ben öğrenciyim.|I am a student.|i am & student
+Kahveyi severim.|I like coffee.|i like & coffee / i love & coffee
+O doktor değil. (kadın)|She is not a doctor.|she is not & doctor
+Nerelisin?|Where are you from?|where are you from
+İki kedim var.|I have two cats.|i have & cats / i have got & cats / i have & cat
+Yüzebilir misin?|Can you swim?|can you swim`,
+  A2: `
+Dün işe gitmedim.|I didn't go to work yesterday.|did not go
+Yarın annemi arayacağım.|I will call my mother tomorrow.|will call / am going to call / will phone / will ring
+Bu ev bizimkinden daha büyük.|This house is bigger than ours.|bigger than / larger than
+Hiç Londra'ya gittin mi?|Have you ever been to London?|have you ever been / have you been / have you ever gone / did you ever go
+Erken kalkmak zorunda değilsin.|You don't have to get up early.|do not have to / do not need to
+Yemek yaparken müzik dinlerim.|I listen to music while I am cooking.|listen to & cooking / listen to & cook`,
+  B1: `
+Üç yıldır burada yaşıyorum.|I have lived here for three years.|have lived & for / have been living & for
+Yağmur yağarsa evde kalacağız.|If it rains, we will stay at home.|if it rains & will stay / if it rains & are going to stay
+Bana yorgun olduğunu söyledi. (erkek)|He told me that he was tired.|told me & was tired / said & was tired
+Bu köprü geçen yıl yapıldı.|This bridge was built last year.|was built / was made / was constructed
+Eskiden sigara içerdim.|I used to smoke.|used to smoke
+Yan evde yaşayan kadın öğretmen.|The woman who lives next door is a teacher.|who lives & teacher / that lives & teacher / living & teacher`,
+  B2: `
+Daha çok param olsaydı bu arabayı alırdım.|If I had more money, I would buy this car.|if i had & would buy
+Toplantıyı unutmuş olabilir. (kadın)|She may have forgotten the meeting.|may have forgotten / might have forgotten / could have forgotten
+Keşke ona söylemeseydim.|I wish I hadn't told him.|wish i had not told / wish i had not said|I wish
+Arabamı dün tamir ettirdim.|I had my car repaired yesterday.|had my car repaired / had my car fixed / got my car repaired / got my car fixed|I had
+Erken kalkmaya alışkın değilim.|I am not used to getting up early.|not used to getting up / not used to waking up|I am not
+Ne kadar erken başlarsak o kadar iyi.|The earlier we start, the better.|the earlier & the better / the sooner & the better|The`,
+  C1: `
+Beni uyarsaydın bu hatayı yapmazdım.|If you had warned me, I wouldn't have made this mistake.|had warned & would not have made / had warned & would not have done
+Bu kadar yemek yapmana gerek yoktu.|You needn't have cooked so much food.|need not have / did not need to / did not have to
+Ne yaparsan yap, kapıyı açma.|Whatever you do, don't open the door.|whatever you do & not open / no matter what you do & not open
+Dün gece neredeyse hiç uyumadım.|I hardly slept last night.|hardly slept / barely slept / hardly got any sleep / hardly sleep / barely sleep|I hardly
+Geç kalması beni şaşırtmadı. (erkek)|The fact that he was late didn't surprise me.|the fact that & not surprise|The fact
+Şikâyet etmenin anlamı yok.|There is no point in complaining.|no point in complaining / no point complaining / no use complaining|There is`,
+  C2: `
+Ne kadar yorgun olsa da çalışmaya devam etti. (erkek)|Tired as he was, he kept working.|tired as he was & kept / tired as he was & continued / tired as he was & carried on / tired as he was & went on|Tired
+Böyle bir şeyi hiç görmedim.|Never have I seen such a thing.|never have i seen|Never
+Bırak koşmayı, yürüyemiyorum bile.|I can't even walk, let alone run.|let alone|I can't even
+Bu kitap okunmaya değer.|This book is worth reading.|worth reading|This book is
+Onunla tanışmış olmayı çok isterdim. (erkek)|I would love to have met him.|love to have met / like to have met / loved to have met / liked to have met|I would
+Bunun olacağını hiç bilmiyordum.|Little did I know that this would happen.|little did i know|Little`
+};
+for (const l in SPEAKS) SPEAKS[l] = SPEAKS[l].trim().split('\n').map((line, i) => {
+  const [tr, en, keys, lead] = line.split('|');
+  return { id: 's' + l.toLowerCase() + i, tr, en, keys: keys.split(' / ').map(k => k.split(' & ')), lead: lead || '' };
+});
+
+var Talk = (function () {
+  const TOTAL = 10, EARLY_STOP = 4, LEVEL_MAX = 3;
+  const LIMIT = 40;                      // saniye: bundan sonra soru kapanır
+  // Bu süreden (saniye) sonra başlanan doğru cevap bir seviye aşağıdan sayılır. Yazarken süre daha uzundur.
+  const slowAfter = (level, typed) => (typed ? 25 : 8) + level * 2;
+
+  function start(day) { return { day, answers: [], at: null, typed: false }; }
+  const score = run => (run.answers.length ? Exam.estimate(run.answers, 1.5) : 1);
+  function next(run, past, rnd) {
+    if (run.at) return find(run.at);
+    const a = run.answers; if (a.length >= TOTAL || (a.length >= EARLY_STOP && a.every(x => !x.ok))) return null;
+    const last = {}; past.forEach((e, i) => e.seen.forEach(id => { last[id] = i + 1; }));
+    const s = score(run), used = new Set(a.map(x => x.id));
+    for (const [, level] of Exam.LEVELS.map((l, i) => [Math.abs(i - s), i]).sort((x, y) => x[0] - y[0])) {
+      if (a.filter(x => x.asked === level).length >= LEVEL_MAX) continue;
+      const q = Engine.shuffle(SPEAKS[Exam.LEVELS[level]].filter(x => !used.has(x.id)), rnd).sort((x, y) => (last[x.id] || 0) - (last[y.id] || 0))[0];
+      if (q) { run.at = q.id; return find(q.id); }
+    }
+    return null;
+  }
+  function find(id) { for (const l of Exam.LEVELS) { const q = SPEAKS[l].find(x => x.id === id); if (q) return { ...q, level: Exam.LEVELS.indexOf(l) }; } return null; }
+
+  const bag = s => Lesson.plain(s).split(' ').filter(Boolean);
+  // Örnek cümledeki kelimelerin ne kadarı söylendi (0-1); söylenmeyenler ayrıca döner.
+  function match(goal, said) {
+    const left = bag(said), miss = [], want = bag(goal);
+    for (const w of want) { const i = left.indexOf(w); if (i < 0) miss.push(w); else left.splice(i, 1); }
+    return { part: want.length ? (want.length - miss.length) / want.length : 0, miss };
+  }
+  // heard: ses tanımanın verdiği olası yazımlar. Aranan yapı geçmeli, cümlenin yarısı da tutmalı.
+  function judge(q, heard) {
+    return heard.some(h => { const t = ` ${Lesson.plain(h)} `; return q.keys.some(k => k.every(x => t.includes(` ${x} `))) && match(q.en, h).part >= .5; });
+  }
+  function answer(run, heard, secs) {
+    const q = find(run.at), ok = judge(q, heard), slow = ok && secs > slowAfter(q.level, run.typed);
+    run.answers.push({ id: q.id, asked: q.level, level: q.level - (slow ? 1 : 0), ok, free: true, slow, said: heard[0] || '' }); run.at = null;
+    return ok;
+  }
+  function result(run, id) { return { id, day: run.day, scores: { s: Math.round(Exam.estimate(run.answers, 1.5) * 100) / 100 }, seen: run.answers.map(a => a.id) }; }
+  return { TOTAL, LIMIT, slowAfter, start, next, find, match, judge, answer, result };
+})();
+
+// 0-10 puanlar: her beceri ders kayıtlarının yanında pX kimliğiyle durur ({ id, done: son gün, score }).
+var Form = (function () {
+  const SKILLS = [['pv', 'Kelime'], ['pg', 'Dil bilgisi'], ['pr', 'Okuma'], ['pl', 'Dinleme'], ['ps', 'Konuşma']];
+  const REST = 2, DROP = .5;             // iki gün ara serbest, sonra her gün yarım puan düşer
+  const round = x => Math.round(x * 10) / 10;
+  const record = (state, id) => state.lessons.find(x => x.id === id);
+  function now(state, id, today) {
+    const r = record(state, id); if (!r) return null;
+    return round(Math.max(0, r.score - Math.max(0, today - r.done - REST) * DROP));
+  }
+  // result 0-10. Yeni sonuç, bugünkü puanla ağırlıklı ortalanır.
+  function add(state, id, result, today) {
+    const old = now(state, id, today), v = Math.max(0, Math.min(10, result)), score = old === null ? round(v) : round(old * .6 + v * .4), r = record(state, id);
+    if (r) { r.score = score; r.done = today; } else state.lessons.push({ id, done: today, stage: 4, due: 0, score });
+    return { old, score };
+  }
+  // Görev sırası: önce düşmüş ya da düşük puan, hiç ölçülmemiş beceri 5 sayılır. Bugün çalışılan beceri atlanır.
+  function tasks(state, today) {
+    const open = SKILLS.map(([id]) => ({ id, score: now(state, id, today), done: (record(state, id) || {}).done })).filter(x => x.done !== today);
+    if (!SKILLS.some(([id]) => record(state, id))) return [];
+    return open.sort((a, b) => (a.score === null ? 5 : a.score) - (b.score === null ? 5 : b.score));
+  }
+  return { SKILLS, now, add, tasks };
+})();

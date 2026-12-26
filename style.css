@@ -159,3 +159,6 @@ details{margin:14px 0}summary{font-weight:700;min-height:44px;padding:10px 0;cur
 .trap{background:var(--badbg);border-radius:18px;padding:12px 18px}.trap p{margin:4px 0}.trap+.trap{margin-top:10px}
 .words .pal>button:first-child{display:flex;align-items:center;justify-content:center;width:46px;padding:6px 0}
 #full [data-act^=konus-]+.btn,#full [data-act=konus-kayit]+#out>*{margin-top:10px}
+.goal small{display:block;font-weight:500;font-size:15px;opacity:.9}
+.points{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.points li{grid-column:span 2;background:var(--field);border-radius:14px;padding:10px 6px;text-align:center;font-size:14px}.points li:nth-child(n+4){grid-column:span 3}.points b{display:block;font-size:26px;line-height:1.2}
+#heard>*,#talk-form .btn{margin-top:10px}#heard:not(:empty)+.btn{margin-top:10px}
