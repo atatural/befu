@@ -580,7 +580,7 @@ X She is working now.|Şu an çalışıyor.
 X They aren't listening.|Dinlemiyorlar.
 X What are you reading?|Ne okuyorsun?
 T I reading now.|I am reading now.|"-ing" tek başına yetmez, önünde "am / is / are" olmalı.
-W now, wait, listen, write, run, sit, play, rain
+W now, wait, listen, write, run, sit, play, rain, for
 N b|Şu an olan şey: *am / is / are* + *-ing*. İkisi birden gerekir.
 N h|Her zaman yapılan şeyde *-ing* olmaz: She drinks coffee every day.
 N n|"-miyor" → *am not / isn't / aren't* + *-ing*. *Don't* kullanılmaz.
@@ -626,7 +626,7 @@ X How much is this shirt?|Bu gömlek ne kadar?
 X We need some eggs.|Birkaç yumurtaya ihtiyacımız var.
 X There isn't any sugar.|Hiç şeker yok.
 T How much eggs?|How many eggs?|Yumurta sayılır, sayılan şeylerde "many" kullanılır.
-W tomato, rice, sugar, shirt, shoe, euro, need, cheap, expensive
+W tomato, rice, sugar, shirt, shoe, euro, need, cheap, expensive, these
 N p|Fiyat: tek şey için *how much is*, birden fazlası için *how much are*.
 N m|Sayılan şeyle *how many*, sayılmayanla *how much*.
 N s|"Biraz, birkaç" → *some*. Süt, ekmek, su gibi şeyler *a* ve *-s* almaz.
@@ -668,7 +668,7 @@ X The film was good.|Film iyiydi.
 X We weren't busy.|Meşgul değildik.
 X Was she at school?|Okulda mıydı?
 T I were tired.|I was tired.|"I" ile her zaman "was" gelir. "Were" ise "you, we, they" içindir.
-W yesterday, party, film, great, sick, busy, weather
+W yesterday, party, film, great, sick, busy, weather, children
 N w|*I, he, she, it* ve tek bir şey için *was*.
 N r|*You, we, they* ve birden fazlası için *were*.
 N n|"Değildi" → *wasn't / weren't*. *Didn't* burada kullanılmaz.
@@ -753,7 +753,7 @@ X He bought a new phone.|Yeni bir telefon aldı.
 X We had breakfast at nine.|Dokuzda kahvaltı ettik.
 X I made dinner yesterday.|Dün akşam yemeğini ben yaptım.
 T I goed to school.|I went to school.|"Go" kurala uymaz, "-ed" almaz. Geçmişi başka bir kelimedir: "went".
-W see, come, take, make, buy, bus, sea
+W see, come, take, make, buy, bus, sea, eight
 N i|Bu fiiller *-ed* almaz, geçmiş hâlleri ezberlenir.
 N g|*go → went*, *come → came*, *see → saw*
 N e|*eat → ate*, *drink → drank*, *have → had*
@@ -819,7 +819,7 @@ b Kahve içmediler.|They didn't drink coffee.|drank|y
 c Gitmedim.|I didn't go.|n
 c Filmi beğendin mi?|Did you like the film? / Did you like the movie?|d
 l Did you call her?|Do you call her?|Did you call him?|d
-l We didn't see him.|We don't see him.|We didn't see her.|n
+l We didn't see Tom.|We don't see Tom.|We didn't see Emma.|n
 l Where did he go?|Where does he go?|Where did she go?|q
 e I didn't eat lunch.|Öğle yemeği yemedim.|n`,
 
@@ -861,7 +861,7 @@ b Et yemeyeceğim.|I am not going to eat meat.|don't|n
 b Yarın ne yapacaksın?|What are you going to do tomorrow?|did|q
 c Kitap okuyacağım.|I am going to read a book. / I am going to read. / I will read a book.|a
 c Yarın gelecek. (Elif)|She is going to come tomorrow. / Tomorrow she is going to come. / She will come tomorrow. / She is coming tomorrow.|a
-l I'm going to call him.|I'm going to call her.|He's going to call him.|f
+l I'm going to call Tom.|I'm going to call Emma.|He's going to call Tom.|f
 l They are going to play.|They are playing.|We are going to play.|a
 l Is she going to cook?|She is going to cook.|Is he going to cook?|q
 e We are going to buy a house.|Bir ev alacağız.|a`,
@@ -969,7 +969,7 @@ X This car is faster.|Bu araba daha hızlı.
 X Istanbul is bigger than Ankara.|İstanbul Ankara'dan daha büyük.
 X My phone is more expensive.|Benim telefonum daha pahalı.
 T This is more cheap.|This is cheaper.|Kısa kelimede "more" kullanılmaz, "-er" eklenir. İkisi bir arada da olmaz.
-W than, more, tall, fast, easy, difficult, beautiful, bad
+W than, more, tall, fast, easy, difficult, beautiful, bad, question
 N e|Kısa kelime *-er* alır: cheaper, older, colder.
 N m|Uzun kelimenin önüne *more* gelir: more expensive.
 N t|"-den daha" derken *than* gelir: older than Ali.
@@ -1056,7 +1056,7 @@ X Wait here, please.|Burada bekle lütfen.
 X Don't open the window.|Pencereyi açma.
 X The hotel is on the right.|Otel sağda.
 T No run!|Don't run!|Birine "yapma" derken "no" ya da "not" değil "don't" kullanılır.
-W turn left, go straight, right, far, minute, corner, cross, street, map
+W turn left, go straight, right, far, minute, corner, cross, street, map, forget
 N e|"Yap" derken yalın fiille başlanır. Fiil yoksa *be* gelir: Be quiet.
 N d|"Yapma" → *don't* + yalın fiil. Fiil yoksa *don't be*.
 N y|*Turn left* sola, *turn right* sağa dön, *go straight* düz git. "Solda" *on the left*.
@@ -1098,7 +1098,7 @@ X They were waiting for the bus.|Otobüs bekliyorlardı.
 X It was raining when I left.|Çıktığımda yağmur yağıyordu.
 X What was he doing?|Ne yapıyordu?
 T I was sleep when you called.|I was sleeping when you called.|"-iyordu" iki parçadan oluşur: "was" ve "-ing". Biri eksik kalamaz.
-W when, while, other, arrive, call
+W when, while, other, arrive, call, ten
 N b|Süren iş: *was / were* + *-ing*. İkisi birden gerekir.
 N k|Araya giren kısa iş düz geçmiş zamanla söylenir: when you called.
 N w|*When* "-dığında", *while* "-ken".
@@ -1271,7 +1271,7 @@ X This is the oldest house in the street.|Bu, sokaktaki en eski ev.
 X She is my best friend.|O benim en iyi arkadaşım.
 X It was the most difficult exam.|En zor sınavdı.
 T He is most tall in the class.|He is the tallest in the class.|Kısa kelimede "most" değil "-est" kullanılır, başına da "the" gelir.
-W best, worst, most, country, class, world, thing, crowded
+W best, worst, most, country, class, world, thing, crowded, life
 N t|"En" derken başa *the* gelir. *My, your* varsa *the* gerekmez.
 N e|Kısa kelime *-est* alır. İki şey karşılaştırılıyorsa *-er* ve *than*.
 N m|Uzun kelimenin önüne *the most* gelir.
@@ -1399,7 +1399,7 @@ X If you are tired, go to bed.|Yorgunsan yat.
 X I'll call you if I have time.|Vaktim olursa seni ararım.
 X What will you do if she doesn't come?|Gelmezse ne yapacaksın?
 T If it will rain, we'll stay at home.|If it rains, we'll stay at home.|"If" bölümüne "will" girmez.
-W if, bring, miss, weather, late, stay, forget
+W if, bring, miss, weather, late, stay, forget, without, sit down
 N p|*If* bölümünde *will* kullanılmaz, geniş zaman gelir.
 N w|Sonuç bölümünde *will* ve yalın fiil gelir.
 N s|*If* bölümünde *he, she, it* ile fiil *-s* alır.
@@ -1442,7 +1442,7 @@ X This bag is too heavy.|Bu çanta fazla ağır.
 X He isn't old enough to drive.|Araba kullanacak yaşta değil.
 X There are too many cars.|Çok fazla araba var.
 T This box isn't enough big.|This box isn't big enough.|"Enough" sıfattan sonra gelir, Türkçedeki "yeterince büyük" sırasının tersi.
-W enough, too, heavy, people, hot, expensive, sugar
+W enough, too, heavy, people, hot, expensive, sugar, taxi
 N t|*Too* + sıfat: gereğinden fazla, sorun var. *Very* yalnızca "çok".
 N e|*Enough* sıfattan sonra gelir: big enough.
 N i|*Enough* isimden önce gelir: enough money.
@@ -1482,11 +1482,12 @@ K Şunlardan sonra *to* gelir: *want, need, hope, decide, learn, would like*. *I
 K Şunlardan sonra *-ing* gelir: *enjoy, finish, stop, keep*. *I enjoy cooking*.
 K *Like, love, start* ikisini de alır: *I like swimming* ya da *I like to swim*.
 K *Can, must, should* ardından ne *to* ne *-ing* gelir: *I can swim*.
+K *Keep* geçmişte *kept* olur: *He kept working*.
 X We decided to stay.|Kalmaya karar verdik.
 X She finished working at six.|Altıda çalışmayı bitirdi.
 X He loves playing with the dog.|Köpekle oynamaya bayılır.
 T I enjoy to cook.|I enjoy cooking.|"Enjoy" ardından her zaman "-ing" gelir.
-W enjoy, hope, decide, keep, stop, learn, together
+W enjoy, hope, decide, keep, stop, learn, together, talk
 N t|*Want, need, hope, decide, learn, would like* ardından *to* + yalın fiil.
 N g|*Enjoy, finish, stop, keep* ardından *-ing*.
 N b|*Like, love, start* ikisini de alır.

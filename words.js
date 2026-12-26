@@ -195,6 +195,33 @@ leave|v|ayrılmak, çıkmak|I leave home at eight every morning.
 right|adj|sağ, doğru|The bank is on the right side of the street.
 far|adj|uzak|The school is not far from my house.
 minute|n|dakika|Wait a minute, please.
+because|adv|çünkü|I'm happy because it's Friday.
+cake|n|kek, pasta|My mother made a chocolate cake.
+cinema|n|sinema|We go to the cinema on Fridays.
+coat|n|palto|Take your coat, it's cold outside.
+hate|v|nefret etmek|I hate getting up early.
+juice|n|meyve suyu|I drink orange juice at breakfast.
+left|adj|sol|Raise your left hand, please.
+lesson|n|ders|Our English lesson is at ten.
+museum|n|müze|The museum is closed on Mondays.
+parents|n|anne ve baba|My parents live in Bursa.
+sandwich|n|sandviç|I'd like a cheese sandwich, please.
+sorry|adj|üzgün, özür dileyen|I'm sorry, I'm late.
+station|n|istasyon|The train leaves the station at nine.
+supermarket|n|süpermarket|We buy our food at the supermarket.
+there|adv|orada, oraya|Put your bag over there.
+turn|v|dönmek|At the bank, turn left.
+wear|v|giymek|I wear a suit to work.
+well|adv|iyi, iyi şekilde|She speaks English very well.
+which|adv|hangi|I don't know which bag is mine.
+these|adj|bunlar, bu (çoğul)|These apples are very good.
+children|n|çocuklar|The children are playing in the garden.
+eight|adj|sekiz|I get up at eight every day.
+ten|adj|on (10)|There are ten people in the room.
+question|n|soru|Can I ask a question?
+sit down|v|yerine oturmak|Please sit down and wait here.
+taxi|n|taksi|We need a taxi to the station.
+talk|v|konuşmak, sohbet etmek|They talk on the phone every night.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?
@@ -351,6 +378,8 @@ too|adv|fazla, de|This coffee is too hot.
 people|n|insanlar|There are many people in the park.
 keep|v|sürdürmek, tutmak|Keep walking, we are almost there.
 stop|v|durmak, bırakmak|The bus doesn't stop here.
+life|n|hayat, yaşam|Life in a big city is expensive.
+without|prep|-sız, olmadan|I can't read without my glasses.
 `,
 B1: `
 achieve|v|başarmak, elde etmek|You can achieve your goals with practice.
