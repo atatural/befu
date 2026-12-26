@@ -598,6 +598,19 @@ message|n|mesaj|I got a message from my sister.
 sky|n|gökyüzü|The sky is very blue today.
 dark|adj|karanlık|It is dark outside.
 snow|v|kar yağmak|It might snow tomorrow.
+used to|v|eskiden yapardı|I used to live in a small town.
+catch|v|yakalamak, yetişmek|Run, or we won't catch the bus!
+before|prep|önce|Wash your hands before dinner.
+although|adv|-e rağmen, -se de|Although it was cold, we went out.
+however|adv|ancak, yine de|It was late. However, we didn't stop.
+despite|prep|-e rağmen|We went out despite the rain.
+in spite of|prep|-e rağmen|They came in spite of the snow.
+picnic|n|piknik|We had a picnic by the lake.
+such|adj|öyle, böylesine|It was such a nice day.
+understand|v|anlamak|I don't understand this question.
+lovely|adj|çok hoş, sevimli|What a lovely garden!
+alone|adv|yalnız|He lives alone in a big house.
+everybody|n|herkes|Everybody was at the party.
 `,
 B2: `
 acknowledge|v|kabul etmek, onaylamak|He refused to acknowledge his mistake.

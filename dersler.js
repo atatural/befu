@@ -14,7 +14,8 @@ var UNITS = [
   { id: 'u6', level: 'A2', title: 'Deneyimler ve öğütler', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] },
   { id: 'u7', level: 'A2', title: 'Eskiden, şimdi, belki', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] },
   { id: 'u8', level: 'A2', title: 'Cümleleri zenginleştir', lessons: ['a36', 'a37', 'a38', 'a39', 'a40'] },
-  { id: 'u9', level: 'B1', title: 'Haberler ve hayaller', lessons: ['a41', 'a42', 'a43', 'a44', 'a45'] }
+  { id: 'u9', level: 'B1', title: 'Haberler ve hayaller', lessons: ['a41', 'a42', 'a43', 'a44', 'a45'] },
+  { id: 'u10', level: 'B1', title: 'Hikâyeni anlat', lessons: ['a46', 'a47', 'a48', 'a49', 'a50'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -1953,7 +1954,227 @@ c Bana geleceğini söyledi. (Elif)|She told me that she would come. / She told 
 l He said he was tired.|He said he was hired.|She said she was tired.|p
 l She told me to wait.|She told them to wait.|She told me the way.|t
 l They asked if I was ready.|They asked if he was ready.|They asked if I was reading.|q
-e She said that she was busy.|Meşgul olduğunu söyledi.|p`
+e She said that she was busy.|Meşgul olduğunu söyledi.|p`,
+
+'a46|Artık alıştım|Alışkın olmak ve alışmak': `
+D Emma|You moved to London last year. Do you like it?|Geçen yıl Londra'ya taşındın. Seviyor musun?
+D Can|Yes, but I'm not used to the weather yet.|Evet ama havaya henüz alışkın değilim.
+D Emma|Are you used to driving on the left?|Soldan araba kullanmaya alışkın mısın?
+D Can|I'm getting used to it. It was very strange at first.|Alışıyorum. Başta çok garipti.
+D Emma|And the food?|Ya yemekler?
+D Can|I used to hate it. Now I like it!|Eskiden nefret ederdim. Şimdi seviyorum!
+K *Be used to* "alışkın olmak" demektir: *I am used to the noise* (gürültüye alışkınım).
+K Ardından isim ya da *-ing* gelir: *I am used to getting up early*.
+K *Get used to* "alışmak" demektir, bir değişimi anlatır: *You will get used to it* (alışırsın).
+K *Used to* tek başınaysa "eskiden yapardım" demektir ve yalın fiil alır: *I used to live here*.
+X She is used to working at night.|Gece çalışmaya alışkın.
+X I can't get used to this phone.|Bu telefona alışamıyorum.
+X We used to live in a village.|Eskiden bir köyde yaşardık.
+T I am used to get up early.|I am used to getting up early.|"Alışkın olmak" derken "to" ardından "-ing" gelir.
+W used to, noise, strange, weather, move, hate, village
+N b|"Alışkın olmak" → *be used to*.
+N g|"Alışmak" → *get used to*, bir değişimi anlatır.
+N i|*Be / get used to* ardından isim ya da *-ing* gelir.
+N p|"Eskiden yapardım" → *used to* ve yalın fiil, *be* yok.
+N n|Olumsuzda *not*, *be* fiilinden sonra gelir: I'm not used to it.
+t I am used to ___ early.|getting up|get up|got up|i
+t She ___ used to the noise. She sleeps well.|is|does|has|b
+t I used to ___ in a village when I was a child.|live|living|lived|p
+t Don't worry, you will ___ used to it.|get|be get|getting|g
+t Soğuk havaya alışkınım.|I am used to cold weather.|I used to cold weather.|I use to cold weather.|b
+t Eskiden süt içerdim.|I used to drink milk.|I am used to drink milk.|I am used to drinking milk.|p
+t He isn't used to ___ alone.|living|live|lives|i
+t We ___ used to this city yet.|aren't|don't|didn't|n
+g She is used to ___ at night. (work)|working|Gece çalışmaya alışkın.|i
+g It was hard, but I am ___ used to it now.|getting|Zordu ama artık alışıyorum.|g
+g My father used to ___ a red car. (have)|have|Babamın eskiden kırmızı bir arabası vardı.|p
+b Gürültüye alışkınım.|I am used to the noise.|use|b
+b Yeni işine alışıyor. (Elif)|She is getting used to her new job.|get|g
+b Erken kalkmaya alışkın değiliz.|We are not used to getting up early.|get|n
+b Eskiden burada yaşardım.|I used to live here.|am|p
+c Buna alışacaksın.|You will get used to it. / You'll get used to this. / You are going to get used to it.|g
+c Yalnız yaşamaya alışkınım.|I am used to living alone. / I am used to living on my own.|i
+l I'm used to it.|I used it.|I'm using it.|b
+l We're getting used to the noise.|We aren't used to the noise.|We're getting used to the nurse.|g
+l He used to drive to work.|He's used to driving to work.|He has to drive to work.|p
+e She is used to cold weather.|Soğuk havaya alışkın.|b`,
+
+'a47|Biz varınca tren gitmişti|Geçmişten önceki geçmiş': `
+D Tom|Did you catch the train yesterday?|Dün trene yetiştin mi?
+D Mary|No. When I got to the station, it had already left.|Hayır. İstasyona vardığımda çoktan kalkmıştı.
+D Tom|Oh no! Why were you late?|Olamaz! Neden geç kaldın?
+D Mary|I had forgotten my ticket, so I went back home.|Biletimi unutmuştum, bu yüzden eve geri döndüm.
+D Tom|Had you ever missed a train before?|Daha önce hiç tren kaçırmış mıydın?
+D Mary|Never! I had never been late before.|Hiç! Daha önce hiç geç kalmamıştım.
+K Geçmişte iki olay varsa, daha önce olanı *had* ve fiilin üçüncü hâliyle söyleriz: *The train had left* (tren gitmişti).
+K Sonra olan geçmiş zamanda kalır: *When I arrived, the train had left*.
+K *Had* herkesle aynıdır: *I had, she had, they had*. Olumsuzu *hadn't*.
+K *Already, never, before* ile çok kullanılır: *I had never seen snow before*.
+K Üçüncü hâller: *forget → forgotten, see → seen, eat → eaten, leave → left, meet → met, go → gone*.
+X She was sad because she had lost her cat.|Üzgündü çünkü kedisini kaybetmişti.
+X We hadn't met before the party.|Partiden önce tanışmamıştık.
+X When he called, I had already eaten.|O aradığında ben çoktan yemiştim.
+T When I arrived, the film has started.|When I arrived, the film had started.|İki olay da geçmişte. Önce olan için "has" değil "had" gerekir.
+W catch, miss, forget, arrive, before, station, ticket
+N h|Daha önce olan olay *had* alır.
+N v|*Had* ardından fiilin üçüncü hâli gelir.
+N s|Sonra olan olay düz geçmiş zamanda kalır.
+N n|Olumsuzu *hadn't* ya da *had never*.
+N o|*Already* ve *never*, *had* ile fiilin arasına girer.
+t When we arrived, the film ___ already started.|had|has|was|h
+t I was hungry because I hadn't ___ lunch.|eaten|ate|eat|v
+t When she ___ home, everyone had gone.|got|had get|gets|s
+t They ___ met before the party.|hadn't|haven't|don't|n
+t He had ___ his keys, so he couldn't open the door.|lost|lose|losing|v
+t O aradığında çoktan yemiştim. (Tom)|When he called, I had already eaten.|When he had called, I already eat.|When he calls, I have already eaten.|h
+t Daha önce hiç kar görmemiştim.|I had never seen snow before.|I had seen never snow before.|I have never saw snow before.|o
+t The shop was closed. Everybody had ___ home.|gone|went|go|v
+g The bus ___ left when I got to the station.|had|İstasyona vardığımda otobüs gitmişti.|h
+g She was late because she had ___ her ticket. (forget)|forgotten|Geç kaldı çünkü biletini unutmuştu.|v
+g When he ___, we had already eaten. (arrive)|arrived|O vardığında biz çoktan yemiştik.|s
+b Tren çoktan gitmişti.|The train had already left.|has|h
+b Daha önce tanışmamıştık.|We had not met before.|have|n
+b Telefonumu evde bırakmıştım.|I had left my phone at home.|leave|v
+b Film başlamıştı.|The film had started.|has|h
+c Onu daha önce görmemiştim. (Tom)|I had not seen him before. / I had never seen him before. / I'd never seen him before. / I'd not seen him before.|n
+c Anahtarlarını kaybetmişti. (Elif)|She had lost her keys. / She'd lost her keys.|h
+l She had left.|She has left.|She had slept.|h
+l We hadn't eaten.|We haven't eaten.|We had eaten.|n
+l They had never met.|They have never met.|They had never left.|h
+e I had already finished.|Çoktan bitirmiştim.|h`,
+
+'a48|Yağmur yağsa da|Rağmen, ama yine de': `
+D Anna|Did you enjoy the picnic?|Piknik hoşuna gitti mi?
+D Ali|Yes, although it rained all day.|Evet, bütün gün yağmur yağmasına rağmen.
+D Anna|Did you stay there in spite of the rain?|Yağmura rağmen orada mı kaldınız?
+D Ali|We did! It was cold. However, everyone was happy.|Kaldık! Hava soğuktu. Ama yine de herkes mutluydu.
+D Anna|Although I love picnics, I hate rain.|Pikniği sevsem de yağmurdan nefret ederim.
+D Ali|Then come with us in summer!|O zaman yazın bizimle gel!
+K *Although* "-e rağmen, -se de" demektir. Ardından tam cümle gelir: *Although it was cold, we went out*.
+K *In spite of* ve *despite* aynı anlamdadır ama ardından isim gelir: *in spite of the rain, despite the rain*.
+K *Despite* tek başına kullanılır, yanına *of* gelmez.
+K *However* "ama, yine de" demektir. Yeni bir cümle başlatır ve ardından virgül gelir: *It was late. However, we didn't stop*.
+K Türkçedeki gibi "rağmen" ile "ama"yı birlikte kullanma: *Although* varsa *but* yok.
+X Although he is rich, he isn't happy.|Zengin olmasına rağmen mutlu değil.
+X We played football in spite of the snow.|Kara rağmen futbol oynadık.
+X The hotel was old. However, it was clean.|Otel eskiydi. Yine de temizdi.
+T Although it was late, but we stayed.|Although it was late, we stayed.|"Although" varken "but" kullanılmaz, biri yeter.
+W although, however, despite, in spite of, enjoy, picnic, rain
+N a|*Although* ardından tam cümle gelir: özne ve fiil.
+N s|*In spite of* ve *despite* ardından isim gelir.
+N h|*However* yeni cümle başlatır, ardından virgül gelir.
+N b|*Although* varsa *but* kullanılmaz.
+N d|*Despite* yanına *of* almaz.
+t ___ it was raining, we went out.|Although|Despite|In spite of|a
+t We went out ___ the rain.|in spite of|although|however|s
+t The film was long. ___, I liked it.|However|Although|Despite|h
+t Although she was tired, ___ to work.|she went|but she went|however she went|b
+t He passed the exam ___ his bad English.|despite|despite of|although|d
+t Geç olmasına rağmen uyumadık.|Although it was late, we didn't sleep.|Although it was late, but we didn't sleep.|Despite it was late, we didn't sleep.|a
+t Soğuğa rağmen yüzdük.|We swam in spite of the cold.|We swam although the cold.|We swam in spite the cold.|s
+t ___ he has a car, he walks to work.|Although|However|In spite of|a
+g ___ I was hungry, I didn't eat.|although / though|Aç olmama rağmen yemedim.|a
+g We played football in ___ of the snow.|spite|Kara rağmen futbol oynadık.|s
+g The hotel was small. ___, it was very clean.|however|Otel küçüktü. Yine de çok temizdi.|h
+b Zengin olmasına rağmen mutlu değil. (Ali)|Although he is rich, he isn't happy. / He isn't happy although he is rich.|but|b
+b Yağmura rağmen yürüdük.|We walked despite the rain. / Despite the rain we walked.|of|d
+b Yorgun olmama rağmen çalıştım.|Although I was tired, I worked. / I worked although I was tired.|but|a
+b Kara rağmen geldiler.|They came in spite of the snow. / In spite of the snow they came.|although|s
+c Yağmura rağmen dışarı çıktık.|We went out in spite of the rain. / We went out despite the rain. / In spite of the rain, we went out. / Despite the rain, we went out.|s
+c Geç olmasına rağmen kaldım.|Although it was late, I stayed. / I stayed although it was late. / Though it was late, I stayed. / Even though it was late, I stayed.|a
+l Although it was cold, we swam.|Although it was old, we swam.|Because it was cold, we swam.|a
+l We went out despite the rain.|We went out before the rain.|We went out after the rain.|s
+l However, she was happy.|However, he was happy.|However, she was hungry.|h
+e Although he was tired, he came.|Yorgun olmasına rağmen geldi.|a`,
+
+'a49|O kadar güzeldi ki|Öyle ki: so ve such': `
+D Mary|How was your holiday?|Tatilin nasıldı?
+D Ali|It was so good that I didn't want to come back!|O kadar güzeldi ki geri dönmek istemedim!
+D Mary|Did you like the hotel?|Oteli beğendin mi?
+D Ali|Yes, it was such a beautiful hotel.|Evet, öyle güzel bir oteldi ki.
+D Mary|Was it expensive?|Pahalı mıydı?
+D Ali|No! It was so cheap that we stayed for two weeks.|Hayır! O kadar ucuzdu ki iki hafta kaldık.
+K *So* ardından yalnızca sıfat ya da zarf gelir: *so good, so fast* (o kadar iyi, o kadar hızlı).
+K *Such* ardından sıfatla birlikte isim gelir: *such a good film* (öyle iyi bir film).
+K Tekil isimde *such a / an*, çoğul ya da sayılamayan isimde yalnızca *such*: *such nice people, such bad weather*.
+K Sonucu *that* bağlar: *It was so cold that we stayed at home* (o kadar soğuktu ki evde kaldık).
+K *Many* ve *much* ile *so* kullanılır: *so many people, so much money*.
+X She speaks so fast that I can't understand her.|O kadar hızlı konuşuyor ki onu anlayamıyorum.
+X They are such nice people.|Öyle iyi insanlar ki.
+X There were so many people at the concert.|Konserde o kadar çok insan vardı ki.
+T It was a so good film.|It was such a good film.|İsim varsa "so" değil "such" kullanılır ve "a" sonra gelir.
+W so, such, holiday, cheap, expensive, weather, understand
+N s|Yalnızca sıfat ya da zarf varsa *so*.
+N u|Sıfatın ardında isim varsa *such*.
+N a|Tekil isimde *such a / an*: such a nice day.
+N p|Çoğul ya da sayılamayan isimde *a* yok: such nice people.
+N t|Sonucu *that* bağlar.
+N m|*Many* ve *much* ile *so* gelir.
+t The film was ___ good that I watched it twice.|so|such|such a|s
+t It was ___ good film.|such a|so|so a|a
+t They are ___ nice people.|such|so|such a|p
+t It was so cold ___ we stayed at home.|that|than|what|t
+t There were ___ many people in the shop.|so|such|such a|m
+t Öyle güzel bir gün ki.|It is such a beautiful day.|It is so a beautiful day.|It is such beautiful day.|a
+t O kadar yorgundum ki erken uyudum.|I was so tired that I slept early.|I was such tired that I slept early.|I was so tired than I slept early.|s
+t We had ___ bad weather last week.|such|so|such a|p
+g He runs ___ fast that nobody can catch him.|so|O kadar hızlı koşuyor ki kimse onu yakalayamıyor.|s
+g She has ___ a big house.|such|Öyle büyük bir evi var ki.|u
+g It was so hot ___ we couldn't sleep.|that|O kadar sıcaktı ki uyuyamadık.|t
+b Çok iyi bir öğretmen, öyle iyi ki. (Elif)|She is such a good teacher.|so|a
+b O kadar pahalıydı ki almadım.|It was so expensive that I didn't buy it.|such|s
+b O kadar çok insan vardı ki.|There were so many people.|such|m
+b Öyle iyi arkadaşlar ki.|They are such good friends.|a|p
+c Öyle güzel bir evdi ki.|It was such a beautiful house. / It was such a nice house. / It was such a lovely house. / It was such a good house.|a
+c O kadar soğuktu ki evde kaldık.|It was so cold that we stayed at home. / It was so cold we stayed at home. / It was so cold that we stayed home.|t
+l It was such a long day.|It was such a long way.|It wasn't a long day.|a
+l She was so tired.|She was too tired.|She wasn't tired.|s
+l There were so many people.|There weren't many people.|There were so many apples.|m
+e It was so easy that everyone finished.|O kadar kolaydı ki herkes bitirdi.|t`,
+
+'a50|Güzel, değil mi?|Cümle sonuna soru eklemek': `
+D Tom|It's a lovely day, isn't it?|Güzel bir gün, değil mi?
+D Emma|Yes, it is! You're Can's friend, aren't you?|Evet, öyle! Sen Can'ın arkadaşısın, değil mi?
+D Tom|I am. We met last summer, didn't we?|Evet. Geçen yaz tanışmıştık, değil mi?
+D Emma|That's right! You don't live here, do you?|Doğru! Burada yaşamıyorsun, değil mi?
+D Tom|No, I don't. But I can visit, can't I?|Hayır. Ama ziyaret edebilirim, değil mi?
+D Emma|Of course you can!|Tabii ki!
+K Türkçede her cümleye "değil mi?" ekleriz. İngilizcede ek, cümlenin yardımcı fiiline göre değişir.
+K Cümle olumluysa ek olumsuz olur: *It is cold, isn't it?*
+K Cümle olumsuzsa ek olumlu olur: *It isn't cold, is it?*
+K Yardımcı fiil yoksa *do / does / did* gelir: *You like tea, don't you? She left, didn't she?*
+K Ekte isim değil zamir kullanılır: *Ali can swim, can't he?*
+X She is a doctor, isn't she?|O bir doktor, değil mi?
+X They don't eat meat, do they?|Et yemiyorlar, değil mi?
+X You have finished, haven't you?|Bitirdin, değil mi?
+T You like coffee, isn't it?|You like coffee, don't you?|Ek cümleye uymalı. Cümlede "like" var, bu yüzden "don't you" gelir.
+W lovely, visit, meet, right, meat, friend, swim
+N p|Cümle olumluysa ek olumsuz olur.
+N m|Cümle olumsuzsa ek olumlu olur.
+N d|Yardımcı fiil yoksa *do / does / did* gelir.
+N s|Ekte cümledeki yardımcı fiil yinelenir: is → isn't, can → can't, have → haven't.
+N z|Ekte isim yerine zamir gelir: Ali → he.
+t It's cold today, ___?|isn't it|is it|doesn't it|p
+t You like tea, ___?|don't you|aren't you|isn't it|d
+t She can't drive, ___?|can she|can't she|does she|m
+t They left early, ___?|didn't they|don't they|weren't they|d
+t Ali is a teacher, ___?|isn't he|isn't Ali|doesn't he|z
+t You have seen this film, ___?|haven't you|don't you|didn't you|s
+t You aren't angry, ___?|are you|aren't you|do you|m
+t Burada çalışıyor, değil mi? (Elif)|She works here, doesn't she?|She works here, isn't she?|She works here, does she?|d
+g You are from Turkey, ___ you?|aren't / are not|Türkiye'densin, değil mi?|p
+g He doesn't eat meat, ___ he?|does|Et yemiyor, değil mi?|m
+g We can stay here, ___ we?|can't / cannot|Burada kalabiliriz, değil mi?|s
+b Güzel bir gün, değil mi?|It's a lovely day, isn't it?|doesn't|p
+b Beni hatırlıyorsun, değil mi?|You remember me, don't you?|aren't|d
+b Meşgul değilsin, değil mi?|You aren't busy, are you?|do|m
+b Dün geldiler, değil mi?|They came yesterday, didn't they?|weren't|d
+c O senin kardeşin, değil mi? (erkek)|He is your brother, isn't he?|p
+c Kahve seviyorsun, değil mi?|You like coffee, don't you? / You love coffee, don't you?|d
+l You're a student, aren't you?|You were a student, weren't you?|You aren't a student, are you?|p
+l She likes music, doesn't she?|She doesn't like music, does she?|He likes music, doesn't he?|d
+l It isn't far, is it?|It is far, isn't it?|It wasn't far, was it?|m
+e You can swim, can't you?|Yüzebiliyorsun, değil mi?|s`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
