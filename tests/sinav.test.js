@@ -27,7 +27,7 @@ function take(theta, past, hear) {
 }
 // Benzetim: gerçek düzeyi bilinen kişiler sınava girer.
 const names = ['Başlangıç', ...Exam.LEVELS];
-[-1, .85, 1.85, 2.85, 3.85, 5].forEach((theta, i) => {
+[-1, .85, 1.85, 2.85, 3.85, 4.85, 6].forEach((theta, i) => {
   let same = 0, near = 0, skillNear = 0, skills = 0; const N = 150;
   for (let t = 0; t < N; t++) {
     const s = Exam.result(take(theta), 'a').scores, d = Math.abs(names.indexOf(Exam.levelOf(Exam.overall(s))) - i);
@@ -42,7 +42,7 @@ const names = ['Başlangıç', ...Exam.LEVELS];
 const full = take(2);
 ok('kırk soru', full.answers.length === Exam.TOTAL, full.answers.length);
 ok('hiç bilmeyen erken biter', (() => { const r = Exam.start(1, true); let q; while ((q = Exam.next(r, [], READY, rnd))) Exam.answer(r, null); return r.answers.length <= 24 && Exam.levelOf(Exam.overall(Exam.result(r, 'a').scores)) === 'Başlangıç'; })());
-ok('hepsini bilen C1', (() => { const r = Exam.start(1, true); let q; while ((q = Exam.next(r, [], READY, rnd))) Exam.answer(r, q.right); return Object.values(Exam.result(r, 'a').scores).every(s => Exam.levelOf(s) === 'C1'); })());
+ok('hepsini bilen C2', (() => { const r = Exam.start(1, true); let q; while ((q = Exam.next(r, [], READY, rnd))) Exam.answer(r, q.right); return Object.values(Exam.result(r, 'a').scores).every(s => Exam.levelOf(s) === 'C2'); })());
 ok('sessizde dinleme yok', !('l' in Exam.result(take(2, [], false), 'a').scores));
 const first = Exam.result(full, 'a1'), second = Exam.result(take(2, [first]), 'a2');
 ok('ikinci sınavda aynı soru yok', !second.seen.some(id => first.seen.includes(id)), second.seen.filter(id => first.seen.includes(id)));

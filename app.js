@@ -475,7 +475,7 @@ function levelShow() {
 }
 function levelPlay(b) {
   if (quiz.plays >= 2) return;
-  quiz.plays++; say(quiz.q.text, [.75, .8, .9, .95, 1][quiz.q.level]);
+  quiz.plays++; say(quiz.q.text, [.75, .8, .9, .95, 1, 1][quiz.q.level]);
   $('#plays').textContent = quiz.plays === 2 ? 'Son dinleyişin' : 'Bir kez daha dinleyebilirsin'; if (quiz.plays === 2) b.disabled = true;
 }
 function levelPick(i) {
@@ -500,8 +500,8 @@ function levelEnd() {
 }
 
 /* Gelişimim */
-// Çubuk C1'de dolar; ince çizgi önceki sınavın yeridir.
-const reach = s => Math.max(3, Math.min(100, 100 * (s + .65) / 5));
+// Çubuk C2'de dolar; ince çizgi önceki sınavın yeridir.
+const reach = s => Math.max(3, Math.min(100, 100 * (s + .65) / 6));
 function skillBars(e, before) {
   return `<ul class="skills">${Exam.SKILLS.map(([k, name]) => { const s = e.scores[k], o = before && before.scores[k];
     return `<li><span>${name}</span><b>${s === undefined ? 'Ölçülmedi' : Exam.levelOf(s)}</b><div aria-hidden="true">${s === undefined ? '' : `<i style="width:${reach(s)}%"></i>`}${o === undefined || o === null || !before ? '' : `<em style="left:${reach(o)}%"></em>`}</div></li>`; }).join('')}</ul>`;

@@ -66,7 +66,20 @@ ___ by the news, she sat down in silence.|Shocked|Shocking|Having shocked|To sho
 The report, ___ were published last week, is worrying.|the findings of which|which findings|of which findings|that the findings
 He can't have seen us. Otherwise he ___ hello.|would have said|will have said|had said|says
 Under no circumstances ___ this door.|should you open|you should open|you open|should open you
-I'd sooner you ___ this to anyone.|didn't mention|not mention|haven't mentioned|to mention`;
+I'd sooner you ___ this to anyone.|didn't mention|not mention|haven't mentioned|to mention
+C2
+Not until the guests had left ___ how late it was.|did we realise|we realised|we did realise|had realised we
+So ___ was the damage that the house had to be pulled down.|extensive|extensively|much extensive|extension
+She would rather ___ consulted before the decision was made.|have been|had been|be having|being
+___ it not for her savings, she would have to sell the house.|Were|If|Had|Should
+Such ___ his anger that nobody dared to speak.|was|did|had|it was
+On the wall ___ a portrait of her grandfather.|hung|it hung|did hang|was hang
+Try as ___, he couldn't persuade them.|he might|might he|he may be|did he
+The suspect is believed ___ the country last week.|to have left|to leave|having left|that he left
+He can barely swim, ___ dive.|let alone|leave alone|much more|as well as
+Be that as it ___, we still have to pay.|may|is|will|does
+Much ___ I admire her, I can't support this plan.|as|though that|like|so
+The house, ___ in 1820, has never been restored.|built|building|was built|having built`;
 
   // Satır: okunacak metin|soru|doğru|yanlış|yanlış|yanlış
   const listening = `
@@ -114,7 +127,16 @@ He's what you might call a selective listener. Raise the subject of holidays and
 Far from settling the argument, the new evidence has merely given both sides something fresh to disagree about.|What effect did the evidence have?|It kept the dispute going|It ended the dispute|It proved one side right|It was ignored by everyone
 I'd be the last person to defend the old system, but at least you knew whom to blame when it went wrong.|What does the speaker say about the old system?|It was flawed but had clear responsibility|It should be brought back in full|It never went wrong|It was better in every respect
 The company has weathered worse storms than this, though rarely with so little in reserve.|What worries the speaker?|The company has few resources left|The weather has damaged the offices|The company has never had problems|The company is growing too fast
-They billed it as a consultation, but by the time we were asked, the only thing left to choose was the colour of the doors.|What is the speaker complaining about?|Being asked when it was too late to matter|Having too many choices|Paying too much for the doors|Not liking the colours`;
+They billed it as a consultation, but by the time we were asked, the only thing left to choose was the colour of the doors.|What is the speaker complaining about?|Being asked when it was too late to matter|Having too many choices|Paying too much for the doors|Not liking the colours
+C2
+I won't say the lecture dragged, but at one point I caught myself counting the ceiling tiles. Twice.|What did the speaker think of the lecture?|It was dull|It was too noisy|It was surprisingly good|It ended too early
+He has never missed a chance to remind us that he doesn't care for praise.|What is the speaker hinting at?|He does want to be admired|He is truly modest|He rarely speaks to them|He dislikes the speaker
+Had the bridge been inspected when the first cracks were reported, we'd be discussing paint today, not funerals.|What does the speaker believe?|The disaster could have been avoided|The bridge needs new paint|The cracks were never reported|The inspection caused the accident
+The critics were unanimous, which in my experience is less a sign of quality than of critics having lunch together.|What does the speaker think of the critics?|They influence one another|They are always right|They never agree|They did not see the work
+I'd take his apology more seriously if it hadn't been drafted by three lawyers and read out by a fourth.|Why does the speaker doubt the apology?|It did not seem sincere|It came too late|It was hard to hear|It was sent to the wrong person
+It would be churlish to complain about a free meal, so let me just say that the bread was excellent.|What does the speaker suggest?|Most of the meal was poor|The meal cost too much|Everything tasted wonderful|There was no bread
+She was given a completely free hand, provided, of course, that she did exactly what they had in mind.|How much freedom did she really have?|Hardly any|As much as she wanted|More than she expected|A little more each day
+We've reached the stage where the plan to save time is taking up most of ours.|What is the problem with the plan?|It wastes the time it was meant to save|It has not started yet|Nobody has heard of it|It saves too little money`;
 
   // "# " ile başlayan satır metindir, altındaki iki satır onun soruları.
   const reading = `
@@ -182,9 +204,22 @@ What does the writer imply about the critics?|They were not honest about their o
 Why is the detail about the drawer included?|To hint that she saw how inconsistent they were|To show that she was untidy|To prove that the reviews were lost|To suggest she never read them
 # Proponents of the four-day week point to trials in which output held steady. Sceptics note that the firms taking part had volunteered, and that a company confident enough to volunteer is hardly typical. Both are right, which is awkward for anyone hoping to settle the matter with data. The trials tell us that it can work; they are silent on whether it would.
 What is the sceptics' objection?|The firms in the trials were not representative|Output fell during the trials|Workers did not want the change|The trials were too expensive
-What is the writer's conclusion?|The evidence shows possibility, not general success|The four-day week should be adopted now|The trials were dishonest|The data has settled the debate`;
+What is the writer's conclusion?|The evidence shows possibility, not general success|The four-day week should be adopted now|The trials were dishonest|The data has settled the debate
+C2
+# It is tempting to regard the diaries as a window on the age, and publishers have marketed them as such. Yet their author wrote with one eye firmly on posterity. Quarrels are smoothed over, debts go unmentioned, and rivals are praised with suspicious warmth. What the diaries offer is less a window than a portrait, commissioned and approved by the sitter.
+What is the writer's main point about the diaries?|They show the author as he wished to be seen|They were written by someone else|They give an exact picture of the period|They should never have been published
+Why is the praise of rivals called "suspicious"?|It was probably not honest|It was added by the publisher|The rivals did not exist|It is too short to be useful
+# Economists are fond of saying that there is no such thing as a free lunch. The phrase has done sterling service, chiefly in the mouths of those who have already eaten. When a subsidy goes to a shipyard it is called investment. When it goes to a family it becomes, by some alchemy, dependence.
+Who is the writer criticising?|People who judge help by who receives it|Families who depend on others|Workers in the shipyards|Restaurants that give food away
+What does "by some alchemy" suggest here?|The change of name has no good reason|The process is scientific|The money turns into gold|The writer admires economists
+# My grandmother held that a letter should be left overnight before it was posted. Half of hers, she claimed, never survived until morning. I think of this whenever I watch a message leave my phone in anger, two blue ticks appearing beside it like a pair of raised eyebrows. We have gained a great deal by abolishing the night between writing and sending. I am only no longer sure that it was wasted.
+Why did half of the grandmother's letters not "survive until morning"?|She decided not to send them|They were lost in the post|Someone else destroyed them|She could not finish them
+What does the writer feel about sending messages instantly?|Something useful may have been lost|It is better in every way|It should be forbidden|It is slower than people think
+# The restoration has been called controversial, a word that lets everybody off the hook. To its defenders, the bright colours are what the painter intended, freed from centuries of candle smoke. To its detractors, the cleaners removed not only the dirt but the final layer of shading. Since neither camp can consult the painter, both have taken to quoting him instead.
+What do the opponents of the restoration claim?|Part of the original work was lost|The colours are still too dark|The smoke damaged the painter's health|The work took too many centuries
+What is the writer's attitude to the two sides?|Slightly mocking towards both|Fully behind the defenders|Fully behind the opponents|Angry with the painter`;
 
-  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'], out = { g: {}, l: {}, r: {} };
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], out = { g: {}, l: {}, r: {} };
   const ask = ([q, ...opts]) => ({ q, opts });
   for (const [skill, text] of [['g', grammar], ['l', listening], ['r', reading]]) {
     let level = '';

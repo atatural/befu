@@ -1,14 +1,14 @@
 // Seviye sınavının kuralları. Ekrandan bağımsızdır; testler: tests/sinav.test.js
 var Exam = (function () {
   const SKILLS = [['v', 'Kelime'], ['g', 'Dil bilgisi'], ['r', 'Okuma'], ['l', 'Dinleme']];
-  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const PER_SKILL = 10, TOTAL = PER_SKILL * SKILLS.length;
   const LEVEL_MAX = 4;     // bir bölümde aynı seviyeden en fazla soru
   const EVERY = 28;        // sınavlar arasında önerilen gün
   const EARLY_STOP = 5;    // baştan bu kadarı yanlışsa bölüm uzatılmaz
-  const GRID = Array.from({ length: 71 }, (_, i) => -1.5 + i / 10);
+  const GRID = Array.from({ length: 81 }, (_, i) => -1.5 + i / 10);
 
-  // Bilgi puanı: 0 = A1 sorularının yarısını bilen, 4 = C1 sorularının yarısını bilen kişi.
+  // Bilgi puanı: 0 = A1 sorularının yarısını bilen, 5 = C2 sorularının yarısını bilen kişi.
   const knows = (score, level) => 1 / (1 + Math.exp(-2 * (score - level)));
   // Dört şıkta tahminle tutturma payı hesaba katılır.
   function estimate(answers, center) {
@@ -87,7 +87,7 @@ var Exam = (function () {
   function clean(r) {
     if (!r || typeof r.id !== 'string' || !/^[a-z0-9]+$/.test(r.id) || !Number.isInteger(r.day) || r.day < 0 || !r.scores) return null;
     const scores = {};
-    for (const [k] of SKILLS) if (Number.isFinite(r.scores[k])) scores[k] = Math.max(-1.5, Math.min(5.5, r.scores[k]));
+    for (const [k] of SKILLS) if (Number.isFinite(r.scores[k])) scores[k] = Math.max(-1.5, Math.min(6.5, r.scores[k]));
     if (!Object.keys(scores).length) return null;
     return { id: r.id, day: r.day, scores, seen: (Array.isArray(r.seen) ? r.seen : []).filter(x => typeof x === 'string').slice(0, TOTAL) };
   }
