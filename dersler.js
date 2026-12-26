@@ -1,4 +1,4 @@
-// A1 dersleri (a1-a25), A2 dersleri (a26-a40), B1 dersleri (a41-a55) ve B2 dersleri (a56 ve sonrası). Her satır bir harfle başlar:
+// A1 dersleri (a1-a25), A2 dersleri (a26-a40), B1 dersleri (a41-a55), B2 dersleri (a56-a75) ve C1 dersleri (a76 ve sonrası). Her satır bir harfle başlar:
 // D konuşan|İngilizce|Türkçe      K kural      X örnek|Türkçe      T yanlış|doğru|neden
 // W kelimeler (words.js'te olmalı)   N harf|açıklama (soruların son sütunu bu harfi gösterir)
 // Sorular: t soru|doğru|yanlış|yanlış|N (tanı)   g boşluklu cümle|cevap|Türkçe|N (yaz)
@@ -20,7 +20,9 @@ var UNITS = [
   { id: 'u12', level: 'B2', title: 'Ne olmuş olabilir?', lessons: ['a56', 'a57', 'a58', 'a59', 'a60'] },
   { id: 'u13', level: 'B2', title: 'Sözün gücü', lessons: ['a61', 'a62', 'a63', 'a64', 'a65'] },
   { id: 'u14', level: 'B2', title: 'Akıcı konuş', lessons: ['a66', 'a67', 'a68', 'a69', 'a70'] },
-  { id: 'u15', level: 'B2', title: 'Düşünceni savun', lessons: ['a71', 'a72', 'a73', 'a74', 'a75'] }
+  { id: 'u15', level: 'B2', title: 'Düşünceni savun', lessons: ['a71', 'a72', 'a73', 'a74', 'a75'] },
+  { id: 'u16', level: 'C1', title: 'İnce ayar', lessons: ['a76', 'a77', 'a78', 'a79', 'a80'] },
+  { id: 'u17', level: 'C1', title: 'Ustaca anlat', lessons: ['a81', 'a82', 'a83', 'a84', 'a85'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -3269,7 +3271,445 @@ c Beni tanıyor gibi görünüyor. (Tom)|He seems to know me. / He looks as if h
 l You sound like your brother.|You sound like another.|You found your brother.|l
 l It looks as if they left.|It looks as if they laughed.|It looks like the left.|a
 l She seems to like it.|She seems to need it.|She seemed to like him.|e
-e He acts as if he were a king.|Kralmış gibi davranıyor.|g`
+e He acts as if he were a king.|Kralmış gibi davranıyor.|g`,
+
+'a76|Genelde böyle olur|Kesin konuşmadan anlatmak': `
+D Emma|Do you think the train will be late?|Sence tren geç kalır mı?
+D Ali|It tends to be late in winter.|Kışın genelde geç kalır.
+D Emma|So we are likely to miss the meeting.|O zaman toplantıyı büyük ihtimalle kaçırırız.
+D Ali|Not necessarily. Meetings are bound to start late too!|Şart değil. Toplantılar da mutlaka geç başlar!
+D Emma|To some extent you are right, but I'd rather call them.|Bir ölçüde haklısın ama onları arasam daha iyi.
+D Ali|Good idea. They are unlikely to be angry.|İyi fikir. Kızmaları pek olası değil.
+K "Genelde öyle olur" → *tend to* + yalın fiil: *It tends to rain in April* (nisanda genelde yağmur yağar).
+K "Büyük ihtimalle" → *be likely to*, "pek olası değil" → *be unlikely to*: *He is likely to win*.
+K "Mutlaka olur, kaçınılmaz" → *be bound to*: *They are bound to find out* (mutlaka öğrenirler).
+K "Bir ölçüde" → *to some extent*. "Şart değil" → *not necessarily*. İkisi de keskin konuşmayı önler.
+X Children tend to learn quickly.|Çocuklar genelde çabuk öğrenir.
+X She is unlikely to agree.|Kabul etmesi pek olası değil.
+X With so little sleep, you are bound to feel tired.|Bu kadar az uykuyla mutlaka yorgun hissedersin.
+T He is likely that he will come.|He is likely to come.|Kişiyle başlarsan "to" gelir. "That" ancak "It is likely that he will come" cümlesinde olur.
+W tend to, likely, unlikely, bound to, necessarily, extent, win, quickly
+N t|"Genelde -er" → *tend to* + yalın fiil.
+N l|"Büyük ihtimalle" → *be likely to*, *be* atlanmaz.
+N u|"Pek olası değil" → *be unlikely to*, fiile *not* eklenmez.
+N b|"Mutlaka, kaçınılmaz" → *be bound to*.
+N e|"Bir ölçüde" → *to some extent*, "şart değil" → *not necessarily*.
+t Old cars ___ break down more often.|tend to|tend|are tend to|t
+t He is likely ___ the race.|to win|that he wins|winning|l
+t If you drive so fast, you are ___ to have an accident.|bound|sure that|probably|b
+t She is ___ to come. She is ill.|unlikely|not likely that|dislike|u
+t You are right to some ___.|extent|side|amount of|e
+t Çocuklar genelde çabuk öğrenir.|Children tend to learn quickly.|Children are tend learning quickly.|Children tend learning quickly.|t
+t Yarın büyük ihtimalle yağmur yağacak.|It is likely to rain tomorrow.|It likely to rain tomorrow.|It is likely raining that tomorrow.|l
+t Cheap food is not ___ bad.|necessarily|necessary|unlikely|e
+g Prices are ___ to rise again. Everyone expects it. (like)|likely|Fiyatlar büyük ihtimalle yine artacak. Herkes bunu bekliyor.|l
+g He ___ to be late on Mondays. (tend)|tends|Pazartesileri genelde geç kalır.|t
+g You are ___ to pass. You have studied so hard!|bound|Mutlaka geçersin. O kadar çok çalıştın ki!|b
+b Kabul etmesi pek olası değil. (Elif)|She is unlikely to agree.|not|u
+b Kışın genelde erken yatarım.|I tend to go to bed early in winter.|am|t
+b Bir ölçüde sana katılıyorum.|I agree with you to some extent.|side|e
+b Mutlaka öğrenecekler.|They are bound to find out.|will|b
+c Büyük ihtimalle geç kalacak. (Tom)|He is likely to be late. / It is likely that he will be late. / He will probably be late.|l
+c Gelmeleri pek olası değil.|They are unlikely to come. / They are not likely to come. / It is unlikely that they will come.|u
+l He is likely to call.|He is unlikely to call.|He'd like to call.|l
+l They tend to agree.|They intend to agree.|They tend to argue.|t
+l Not necessarily.|It's necessary.|Not recently.|e
+e You are bound to like it.|Mutlaka beğenirsin.|b`,
+
+'a77|Orada olması şart|Resmî istek ve öneri': `
+D Mary|What did the doctor say?|Doktor ne dedi?
+D Tom|She insisted that my father stay in bed.|Babamın yatakta kalmasında ısrar etti.
+D Mary|And the medicine?|Ya ilaç?
+D Tom|It is essential that he take it every day.|Her gün alması şart.
+D Mary|I suggest that he not drive for a week.|Bir hafta araba kullanmamasını öneririm.
+D Tom|The doctor recommended that he be careful, too.|Doktor da dikkatli olmasını tavsiye etti.
+K *Suggest, recommend, insist, demand* ardından *that* + kişi + yalın fiil gelebilir: *I suggest that he go*. *-s* eklenmez.
+K *It is essential / important / vital that* ardından da böyledir: *It is essential that she be there*.
+K *Be* fiili hiç değişmez: *that he be*, *that they be*.
+K Olumsuzda *not* yalın fiilin önüne gelir: *that he not drive*. *Don't* ya da *doesn't* kullanılmaz.
+K Resmî yazıda sıktır. Günlük dilde *that he should go* da denir.
+X They demanded that the shop close early.|Dükkânın erken kapanmasını talep ettiler.
+X It is important that everyone be on time.|Herkesin zamanında gelmesi önemli.
+X I recommend that she see a doctor.|Doktora görünmesini tavsiye ederim.
+T I suggest that he goes home.|I suggest that he go home.|Bu kalıpta fiil yalın kalır, "he" olsa bile "-s" gelmez.
+W insist, demand, essential, recommend, suggest, vital, careful, on time
+N y|*Suggest, insist, recommend that* + kişi + yalın fiil.
+N b|*Be* değişmez: *that he be*.
+N n|Olumsuzda yalın fiilin önüne *not* gelir.
+N i|*It is essential / important / vital that* + kişi + yalın fiil.
+N g|Asıl fiil geçmişte olsa da *that* bölümünde fiil yalın kalır.
+t I suggest that he ___ a doctor.|see|sees|to see|y
+t It is essential that she ___ there.|be|is|being|b
+t They insisted that he ___ alone.|not go|doesn't go|not goes|n
+t The boss demanded that Tom ___ the report again.|write|wrote|writes|g
+t It is ___ that everyone arrive on time.|vital|suggest|insist|i
+t Eve gitmesini öneririm. (Ali)|I suggest that he go home.|I suggest that he goes home.|I suggest him to go home.|y
+t Dikkatli olması önemli. (Elif)|It is important that she be careful.|It is important that she is be careful.|It is important that she being careful.|b
+t We recommend that she ___ alone at night.|not walk|doesn't walk|not walks|n
+g The teacher recommended that he ___ more. (read)|read|Öğretmen onun daha çok okumasını tavsiye etti.|g
+g It is vital that the door ___ closed. (be)|be|Kapının kapalı olması çok önemli.|b
+g I suggest that she ___ a taxi. (take)|take|Taksiye binmesini öneririm.|y
+b Her gün alması şart. (Ali)|It is essential that he take it every day.|takes|i
+b Kalmamda ısrar ettiler.|They insisted that I stay.|stayed|g
+b Beklememesini öneririm. (Elif)|I suggest that she not wait.|doesn't|n
+b Doktora görünmesini tavsiye ederim. (Tom)|I recommend that he see a doctor.|sees|y
+c Burada olması şart. (Ali)|It is essential that he be here. / It is vital that he be here. / It is essential for him to be here.|b
+c Özür dilemesini talep etti. (Elif, Tom için)|She demanded that he apologise. / She demanded that he should apologise. / She demanded that Tom apologise.|g
+l I suggest that he go.|I suggested to go.|I suggest that she go.|y
+l It is vital that you be there.|It is final that you be there.|It is vital that you eat there.|i
+l They insisted that I not pay.|They insisted that I pay.|They insisted on not paying.|n
+e It is important that he be on time.|Zamanında gelmesi önemli.|b`,
+
+'a78|Gelmene gerek yoktu|Geçmişe sitem ve pişmanlık': `
+D Can|You needn't have cooked. I've brought pizza!|Yemek yapmana gerek yoktu. Pizza getirdim!
+D Anna|You could have told me earlier!|Bana daha önce söyleyebilirdin!
+D Can|I'm sorry. I should have called.|Özür dilerim. Aramalıydım.
+D Anna|You might at least have sent a message.|En azından bir mesaj atabilirdin.
+D Can|You're right. I shouldn't have forgotten.|Haklısın. Unutmamalıydım.
+D Anna|Well, we needn't worry. We can eat both!|Neyse, dert etmeye gerek yok. İkisini de yeriz!
+K Yapıldı ama gereksizdi → *needn't have* + üçüncü hâl: *You needn't have cooked* (yaptın ama gerek yoktu).
+K Gerek yoktu, belki de yapılmadı → *didn't need to* + yalın fiil: *I didn't need to work, so I stayed at home*.
+K Olabilirdi ama olmadı → *could have* + üçüncü hâl. Çoğu zaman sitem taşır: *You could have told me!*
+K *Might have* da sitem olur: *You might have called* (bari arasaydın).
+K Yanlış oldu, yapılmamalıydı → *shouldn't have* + üçüncü hâl.
+X You needn't have waited for me.|Beni beklemene gerek yoktu.
+X We could have died!|Ölebilirdik!
+X He shouldn't have said that.|Onu söylememeliydi.
+T You didn't need to buy bread. Now we have too much!|You needn't have bought bread. Now we have too much!|Ekmek alınmış, yani iş yapılmış. Boşa yapılan işi "needn't have" anlatır.
+W needn't, could, message, forget, at least, worry, cook, wait
+N g|Yapıldı ama gereksizdi → *needn't have* + üçüncü hâl.
+N d|Gerek yoktu ve yapılmadı → *didn't need to* + yalın fiil.
+N c|Olabilirdi ama olmadı → *could have* + üçüncü hâl.
+N s|Yanlıştı → *shouldn't have* + üçüncü hâl.
+N v|*Have* ardından üçüncü hâl gelir, *of* yazılmaz.
+t You ___ have cooked. We've already eaten.|needn't|mustn't|can't|g
+t I didn't need ___, so I stayed in bed.|to get up|have got up|getting up|d
+t You ___ me! I waited for two hours.|could have called|can call|could call have|c
+t He shouldn't ___ that. It was very rude.|have said|have say|of said|v
+t You shouldn't have ___ my letter!|opened|open|opening|v
+t Beni beklemene gerek yoktu. (ama bekledin)|You needn't have waited for me.|You mustn't have waited for me.|You needn't wait for me.|g
+t Bana söyleyebilirdin!|You could have told me!|You can have told me!|You could told me!|c
+t Unutmamalıydım.|I shouldn't have forgotten.|I shouldn't forgot.|I mustn't have forgotten.|s
+g You ___ have bought flowers, but thank you!|needn't|Çiçek almana gerek yoktu ama teşekkürler!|g
+g We could have ___ the bus. Why did we walk? (take)|taken|Otobüse binebilirdik. Neden yürüdük?|v
+g It was Sunday, so I didn't ___ to work.|need / have|Pazardı, o yüzden çalışmam gerekmedi.|d
+b Onu söylememeliydin.|You shouldn't have said that.|say|s
+b Yardım edebilirdin!|You could have helped!|can|c
+b Taksiye binmemize gerek yoktu. (ama bindik)|We needn't have taken a taxi.|didn't|g
+b Beklemem gerekmedi.|I didn't need to wait.|needn't|d
+c Bana daha önce söyleyebilirdin!|You could have told me earlier! / You could have told me before! / You might have told me earlier!|c
+c Seni aramamalıydım.|I shouldn't have called you. / I should not have called you.|s
+l You needn't have come.|You needed to come.|You need to have some.|g
+l She could have come.|She couldn't have come.|She could have gone.|c
+l I shouldn't have eaten it.|I should have eaten it.|I shouldn't be eating it.|s
+e You could have asked me.|Bana sorabilirdin.|c`,
+
+'a79|Bilseydim eğer|"If" kullanmadan koşul': `
+D Emma|I'm sorry about yesterday.|Dün için özür dilerim.
+D Can|Had you told me, I would have waited.|Bana söyleseydin beklerdim.
+D Emma|I know. Were I in your place, I would be angry too.|Biliyorum. Yerinde olsam ben de kızardım.
+D Can|It's all right. Should you need help next time, just call me.|Önemli değil. Bir dahaki sefere yardıma ihtiyacın olursa beni araman yeter.
+D Emma|Thank you. But for you, I would have lost this job.|Teşekkür ederim. Sen olmasaydın bu işi kaybederdim.
+D Can|Don't mention it.|Lafı bile olmaz.
+K Resmî dilde *if* atılıp yardımcı fiil başa alınabilir: *If I had known* → *Had I known*.
+K *If you should need* → *Should you need*: "olur da ihtiyacın olursa". İş yazılarında çok geçer.
+K *If I were* → *Were I*: *Were I rich, I would travel*.
+K "… olmasaydı" → *But for* + isim: *But for your help, I would have failed* (yardımın olmasaydı kalırdım).
+K Olumsuzda *not* kısaltılmaz: *Had I not seen it*.
+X Had we left earlier, we would have caught the train.|Daha erken çıksaydık treni yakalardık.
+X Should you have any questions, please write to us.|Sorunuz olursa lütfen bize yazın.
+X But for the rain, it would have been a perfect day.|Yağmur olmasaydı mükemmel bir gün olurdu.
+T If had I known, I would have come.|Had I known, I would have come.|Ya "If I had known" ya "Had I known" denir. İkisi birlikte kullanılmaz.
+W question, fail, catch, travel, perfect, help, but for, place
+N h|*If I had* → *Had I* + üçüncü hâl.
+N s|*If you should* → *Should you* + yalın fiil.
+N w|*If I were* → *Were I*.
+N f|"… olmasaydı" → *But for* + isim.
+N n|Olumsuzda *not* kişiden sonra, ayrı yazılır.
+t ___ I known, I would have come.|Had|If|Have|h
+t ___ you need anything, call me.|Should|Would|Had|s
+t ___ I rich, I would travel the world.|Were|Was|If|w
+t ___ your help, I would have failed.|But for|Unless|Without for|f
+t Had I ___ it, I wouldn't have believed it.|not seen|didn't see|not see|n
+t Daha erken çıksaydık treni yakalardık.|Had we left earlier, we would have caught the train.|Had we leave earlier, we would have caught the train.|If had we left earlier, we would have caught the train.|h
+t Sorunuz olursa lütfen bize yazın.|Should you have any questions, please write to us.|Should you had any questions, please write to us.|Would you have any questions, please write to us.|s
+t Sen olmasaydın kaybederdik.|But for you, we would have lost.|But you, we would have lost.|For but you, we would have lost.|f
+g ___ I you, I would accept the offer.|were|Yerinde olsam teklifi kabul ederdim.|w
+g Had she ___ me, I would have helped. (ask)|asked|Bana sorsaydı yardım ederdim.|h
+g ___ you change your mind, let me know.|should|Olur da fikrini değiştirirsen bana haber ver.|s
+b Bilseydim gelirdim.|Had I known, I would have come.|if|h
+b Yağmur olmasaydı dışarı çıkardık.|But for the rain, we would have gone out.|unless|f
+b Bir şeye ihtiyacın olursa beni ara.|Should you need anything, call me.|if|s
+b Onu görmeseydim inanmazdım.|Had I not seen it, I wouldn't have believed it.|didn't|n
+c Bilseydim beklerdim. (Had ile başla)|Had I known, I would have waited.|h
+c Zengin olsam bu evi alırdım. (Were ile başla)|Were I rich, I would buy this house.|w
+l Had he called, I would have known.|He had called. I should have known.|Had he called, I wouldn't have known.|h
+l Should you see her, tell her.|You should see her and tell her.|Should he see her, tell her.|s
+l But for Tom, we would be late.|But Tom would be late.|For Tom, we would be late.|f
+e Had I not called, he would have left.|Aramasaydım gitmiş olurdu.|n`,
+
+'a80|Geç kalması beni kızdırdı|Bir olayı isim gibi kullanmak': `
+D Anna|Why are you so angry with Tom?|Tom'a neden bu kadar kızgınsın?
+D Ali|His being late doesn't surprise me any more.|Geç kalması artık beni şaşırtmıyor.
+D Anna|Then what is it?|O zaman sorun ne?
+D Ali|The fact that he didn't apologise really hurt me.|Özür dilememesi beni gerçekten incitti.
+D Anna|Whether he knows that is another question.|Bunu bilip bilmediği ayrı bir soru.
+D Ali|You're right. What matters is talking to him.|Haklısın. Önemli olan onunla konuşmak.
+K Türkçede "geç kalması" gibi bir olayı isim yaparız. İngilizcede bunun birkaç yolu vardır.
+K *The fact that* + tam cümle: *The fact that he lied hurt me* (yalan söylemesi beni incitti).
+K *His / my / their* + *-ing*, daha resmî: *His being late doesn't surprise me*.
+K "-ip -mediği" cümle başındaysa *Whether* gelir, *If* gelmez: *Whether he knows is not clear*.
+K "Önemli olan" → *What matters is*. Bu özneler tekildir, fiil *-s* alır.
+X The fact that you came means a lot to me.|Gelmen benim için çok şey ifade ediyor.
+X Do you mind my smoking here?|Burada sigara içmemin sakıncası var mı?
+X Whether we win doesn't matter.|Kazanıp kazanmamamız önemli değil.
+T That he is late it makes me angry.|The fact that he is late makes me angry.|Özne zaten "the fact that he is late". Ardından bir de "it" konmaz.
+W fact, matter, surprise, hurt, whether, mind, lie, clear
+N f|"-ması" → *The fact that* + tam cümle.
+N p|*His, my, their* + *-ing* aynı işi görür.
+N w|Cümle başında "-ip -mediği" → *Whether*, *If* değil.
+N m|"Önemli olan" → *What matters is*.
+N t|Böyle bir özne tekildir ve ardından *it* konmaz.
+t ___ that he lied hurt me.|The fact|The thing is|It fact|f
+t Do you mind ___ the window?|my opening|I open to|me to open|p
+t ___ he will come is not clear.|Whether|If|What|w
+t What ___ is your health.|matters|matter|is matter|m
+t The fact that they left ___ me.|surprises|it surprises|surprise|t
+t Özür dilememesi beni incitti. (Tom)|The fact that he didn't apologise hurt me.|The fact he not apologise hurt me.|That he didn't apologise it hurt me.|f
+t Kazanıp kazanmamamız önemli değil.|Whether we win doesn't matter.|If we win or not it doesn't matter.|Whether we win don't matter.|w
+t I'm tired of ___ late every day.|his being|he being|him is|p
+g The ___ that you came means a lot to me.|fact|Gelmen benim için çok şey ifade ediyor.|f
+g ___ matters is that you are safe.|what|Önemli olan güvende olman.|m
+g ___ smoking here is a problem for me. (he)|his|Onun burada sigara içmesi benim için bir sorun.|p
+b Yalan söylemesi beni kızdırdı. (Elif)|The fact that she lied made me angry.|it|t
+b Önemli olan sonuç.|What matters is the result.|that|m
+b Bunu bilip bilmediği açık değil. (Ali)|Whether he knows this is not clear.|if|w
+b Burada oturmamın sakıncası var mı?|Do you mind my sitting here?|I|p
+c Geç kalman beni şaşırtmıyor.|The fact that you are late doesn't surprise me. / Your being late doesn't surprise me.|t
+c Önemli olan sağlığın.|What matters is your health.|m
+l The fact that he left hurt me.|The fact is that he hurt me.|The fact that he laughed hurt me.|f
+l Whether it's true is not clear.|Whether it's two is not clear.|The weather isn't clear.|w
+l What matters is time.|What matter is it this time?|What matters is Tim.|m
+e The fact that you called made me happy.|Araman beni mutlu etti.|f`,
+
+'a81|Ne yaparsan yap|Her ne, her kim, ne kadar… olursa olsun': `
+D Ali|Whatever I cook, my son says no.|Ne pişirirsem pişireyim oğlum hayır diyor.
+D Mary|Whenever my daughter does that, I let her cook.|Kızım bunu ne zaman yapsa yemeği ona yaptırıyorum.
+D Ali|However hard I try, he only eats bread.|Ne kadar uğraşırsam uğraşayım yalnızca ekmek yiyor.
+D Mary|No matter what you do, don't get angry.|Ne yaparsan yap, kızma.
+D Ali|Whoever says children are easy is wrong!|Çocuklar kolaydır diyen her kimse yanılıyor!
+D Mary|Bring him to us. He can choose whichever meal he likes.|Onu bize getir. Hangi yemeği beğenirse onu seçsin.
+K "Ne yaparsan yap" → *whatever you do*. Aynı şekilde *whoever* (her kim), *wherever* (her nerede), *whenever* (ne zaman -se).
+K "Ne kadar … olursa olsun" → *however* + sıfat ya da zarf: *however hard you try*.
+K *No matter what / who / how* aynı anlama gelir ve konuşmada daha sıktır.
+K Az sayıda seçenek varsa *whichever* kullanılır.
+K Bu bölümde *will* kullanılmaz: *whatever you do*, *whatever you will do* değil.
+X Wherever you go, I will find you.|Nereye gidersen git seni bulurum.
+X However late it is, call me.|Ne kadar geç olursa olsun beni ara.
+X No matter how much I eat, I'm always hungry.|Ne kadar yersem yiyeyim hep açım.
+T However I try hard, I can't do it.|However hard I try, I can't do it.|"However" ardından önce "hard" gelir, sonra kişi ve fiil.
+W whatever, whoever, wherever, whenever, whichever, no matter, hard, try
+N w|"Ne … -se" → *whatever*, "nereye … -se" → *wherever*.
+N p|"Her kim" → *whoever*.
+N h|"Ne kadar … olursa olsun" → *however* + sıfat, sonra kişi ve fiil.
+N n|*No matter* ardından soru kelimesi gelir.
+N g|Bu bölümde *will* kullanılmaz.
+t ___ you do, don't open that door.|Whatever|However|Whoever|w
+t ___ hard I study, I can't remember it.|However|Whatever|No matter|h
+t ___ broke this must pay for it.|Whoever|Whatever|Whenever|p
+t No matter ___ you say, I won't change my mind.|what|that|whatever|n
+t Wherever you ___, I will come with you.|go|will go|going to|g
+t Ne kadar geç olursa olsun beni ara.|However late it is, call me.|However it is late, call me.|How late is it, call me.|h
+t Kim ararsa arasın evde değilim.|Whoever calls, I'm not at home.|Who calls, I'm not at home.|Whatever calls, I'm not at home.|p
+t Ne zaman onu görsem gülümser. (Elif)|Whenever I see her, she smiles.|Whenever I will see her, she smiles.|Whatever I see her, she smiles.|g
+g ___ you go, take your phone with you.|wherever|Nereye gidersen git telefonunu yanına al.|w
+g No ___ how tired I am, I read before bed.|matter|Ne kadar yorgun olursam olayım yatmadan önce okurum.|n
+g ___ much it costs, I want it.|however|Ne kadara mal olursa olsun onu istiyorum.|h
+b Ne yaparsan yap, geç kalma.|Whatever you do, don't be late.|will|w
+b Ne kadar uğraşırsam uğraşayım açamıyorum.|However hard I try, I can't open it.|matter|h
+b Kim gelirse gelsin kapıyı açma.|No matter who comes, don't open the door.|will|n
+b Bunu kim yazdıysa çok zeki.|Whoever wrote this is very clever.|what|p
+c Ne yersem yiyeyim kilo almıyorum. (kilo almak: gain weight)|Whatever I eat, I don't gain weight. / No matter what I eat, I don't gain weight. / I don't gain weight whatever I eat. / I don't gain weight no matter what I eat.|g
+c Nereye gidersen git beni ara.|Wherever you go, call me. / No matter where you go, call me. / Call me wherever you go.|w
+l Whoever it is, let them in.|However it is, let them in.|Whoever it is, let him win.|p
+l However long it takes, I'll wait.|How long does it take? I'll wait.|However long it takes, I won't.|h
+l No matter what, call me.|The matter is, call me.|No matter when, call me.|n
+e Whenever I call, he is busy.|Ne zaman arasam meşgul.|g`,
+
+'a82|Umarım öyledir|Aynı sözü yinelememek': `
+D Tom|I love this city.|Bu şehri seviyorum.
+D Elif|So do I. But I don't like the traffic.|Ben de. Ama trafiği sevmiyorum.
+D Tom|Neither do I. Is it going to rain?|Ben de sevmiyorum. Yağmur yağacak mı?
+D Elif|I hope not. I left my umbrella at home.|Umarım yağmaz. Şemsiyemi evde bıraktım.
+D Tom|Will the shops be open?|Dükkânlar açık olur mu?
+D Elif|I think so. If not, we can come back tomorrow.|Sanırım öyle. Değilse yarın yine geliriz.
+K "Ben de" (olumlu) → *So* + yardımcı fiil + kişi: *I love it. So do I.* Yardımcı fiil önceki cümleden gelir: *I am tired. So am I.*
+K "Ben de" (olumsuz) → *Neither* + yardımcı fiil + kişi: *I can't swim. Neither can I.*
+K "Umarım öyledir" → *I hope so*. "Umarım öyle değildir" → *I hope not*.
+K "Sanırım öyle" → *I think so*. "Sanmıyorum" → *I don't think so*.
+K *If so* "öyleyse", *if not* "değilse" demektir.
+X She has finished, and so have I.|O bitirdi, ben de bitirdim.
+X We didn't enjoy it, and neither did they.|Biz beğenmedik, onlar da beğenmedi.
+X Are you free? If so, call me.|Boş musun? Öyleyse beni ara.
+T I hope it.|I hope so.|"Umarım öyledir" derken "it" değil "so" kullanılır.
+W hope, neither, so, traffic, free, umbrella, think, enjoy
+N s|Olumlu cümleye "ben de" → *So* + yardımcı fiil + kişi.
+N n|Olumsuz cümleye "ben de" → *Neither* + yardımcı fiil + kişi.
+N y|Yardımcı fiil önceki cümleninkidir: am, do, did, have, can.
+N h|"Umarım öyledir" → *I hope so*, tersi → *I hope not*.
+N t|"Sanmıyorum" → *I don't think so*.
+t I love coffee. ___|So do I.|So I do love.|Neither do I.|s
+t I can't drive. ___|Neither can I.|So can't I.|Neither I can.|n
+t I am tired. So ___ I.|am|do|have|y
+t Will it rain? I hope ___. I want to go out.|not|no|don't|h
+t Is he at home? I don't ___.|think so|think it|so think|t
+t Ali geldi, Tom da geldi.|Ali came, and so did Tom.|Ali came, and so came did Tom.|Ali came, and so Tom did come.|y
+t Umarım öyledir.|I hope so.|I hope it.|I hope that.|h
+t She hasn't eaten, and ___.|neither have I|neither I have|so haven't I|n
+g I went home early, and so ___ my sister.|did|Ben eve erken gittim, kız kardeşim de.|y
+g I don't like fish. ___ does my husband.|neither / nor|Ben balık sevmem. Kocam da sevmez.|n
+g Are you hungry? If ___, let's eat.|so|Aç mısın? Öyleyse yemek yiyelim.|t
+b Ben de öğretmenim. (Biri "I'm a teacher" dedi)|So am I.|do|s
+b Ben de yüzemem. (Biri "I can't swim" dedi)|Neither can I.|so|n
+b Umarım öyle değildir.|I hope not.|so|h
+b Sanmıyorum. Evde değil. (Elif)|I don't think so. She is not at home.|it|t
+c Sanmıyorum.|I don't think so.|t
+c Ben de severim. (Biri "I like tea" dedi)|So do I. / I do too. / Me too. / I like it too. / I like tea too.|s
+l So did she.|So does she.|So did he.|y
+l Neither do we.|Neither did we.|Either we do.|n
+l I hope not.|I hope so.|I'm hot.|h
+e He is tired, and so am I.|O yorgun, ben de.|s`,
+
+'a83|Bu nedenle|Düşünceleri resmî bağlamak': `
+D Anna|How is your report going?|Raporun nasıl gidiyor?
+D Can|Slowly. Listen: "Due to the bad weather, many flights were late."|Yavaş. Dinle: "Kötü hava nedeniyle birçok uçuş gecikti."
+D Anna|Good. And then?|Güzel. Sonra?
+D Can|"As a result, the airport was crowded."|"Sonuç olarak havaalanı kalabalıktı."
+D Anna|Add this: "Nevertheless, most people were calm."|Şunu da ekle: "Buna rağmen çoğu insan sakindi."
+D Can|Great. Therefore, the report is finished!|Harika. Bu nedenle rapor bitti!
+K "Nedeniyle" → *due to* ya da *because of* + isim: *due to the rain*. Ardından tam cümle gelmez.
+K "Bu nedenle, sonuç olarak" → *Therefore*, *As a result*. Yeni cümle başlatır, ardından virgül gelir.
+K "Buna rağmen" → *Nevertheless*. *However* kelimesinden daha resmîdir.
+K "Ayrıca, üstelik" → *Furthermore* ya da *In addition*. Yazıda *also* yerine geçer.
+X The match was cancelled due to snow.|Maç kar nedeniyle iptal edildi.
+X He was ill. Nevertheless, he went to work.|Hastaydı. Buna rağmen işe gitti.
+X The flat is small. Furthermore, it is far from the centre.|Daire küçük. Üstelik merkeze uzak.
+T Due to it was raining, we stayed home.|Because it was raining, we stayed home.|"Due to" ardından isim gelir: "due to the rain". Tam cümle için "because" kullanılır.
+W due to, as a result, therefore, nevertheless, furthermore, weather, cancel, calm
+N d|*Due to* ve *because of* ardından isim gelir.
+N b|Tam cümle için *because* gerekir.
+N r|"Bu nedenle, sonuç olarak" → *Therefore, As a result*.
+N n|"Buna rağmen" → *Nevertheless*.
+N f|"Üstelik, ayrıca" → *Furthermore*.
+t The train was late ___ the snow.|due to|because|therefore|d
+t We stayed home ___ it was raining.|because|due to|because of|b
+t He didn't study. ___, he failed.|As a result|Nevertheless|Furthermore|r
+t She was tired. ___, she kept working.|Nevertheless|Therefore|As a result|n
+t The hotel was dirty. ___, it was very expensive.|Furthermore|Due to|Because|f
+t Maç kar nedeniyle iptal edildi.|The match was cancelled due to snow.|The match was cancelled because snow.|The match was cancelled due to it snowed.|d
+t Hastaydı. Bu nedenle gelmedi. (Elif)|She was ill. Therefore, she didn't come.|She was ill. Nevertheless, she didn't come.|She was ill. Due to, she didn't come.|r
+t The road was closed ___ an accident.|because of|because|as a result|d
+g The flight was cancelled due ___ bad weather.|to|Uçuş kötü hava nedeniyle iptal edildi.|d
+g He forgot his passport. As a ___, he missed the flight.|result|Pasaportunu unuttu. Sonuç olarak uçağı kaçırdı.|r
+g We couldn't sleep ___ our neighbours were noisy.|because / as / since|Uyuyamadık, çünkü komşularımız gürültülüydü.|b
+b Yağmur nedeniyle evde kaldık.|We stayed at home due to the rain.|because|d
+b Yorgundu. Buna rağmen yardım etti. (Ali)|He was tired. Nevertheless, he helped.|therefore|n
+b Oda küçük. Üstelik çok karanlık.|The room is small. Furthermore, it is very dark.|due|f
+b Çok çalıştı. Sonuç olarak sınavı geçti. (Elif)|She studied hard. As a result, she passed the exam.|because|r
+c Hava kötüydü. Buna rağmen dışarı çıktık.|The weather was bad. Nevertheless, we went out. / The weather was bad. However, we went out.|n
+c Kar nedeniyle geç kaldım.|I was late due to the snow. / I was late because of the snow. / Due to the snow, I was late. / Because of the snow, I was late. / I was late due to snow. / I was late because of snow.|d
+l Therefore, we left.|Before that, we left.|Therefore, we laughed.|r
+l It was closed due to snow.|It was closed, so no.|It was close to the snow.|d
+l Nevertheless, she smiled.|Never again, she smiled.|Nevertheless, she smoked.|n
+e He was late because of the traffic.|Trafik yüzünden geç kaldı.|b`,
+
+'a84|Neredeyse hiç uyumadım|Azlığı ve hemen ardından olanı anlatmak': `
+D Mary|You look terrible!|Berbat görünüyorsun!
+D Tom|I hardly slept last night.|Dün gece neredeyse hiç uyumadım.
+D Mary|Why? Were your neighbours noisy again?|Neden? Komşuların yine gürültü mü yaptı?
+D Tom|Yes. Hardly had I closed my eyes when the music started.|Evet. Tam gözlerimi kapatmıştım ki müzik başladı.
+D Mary|There is hardly any coffee left, but take it.|Neredeyse hiç kahve kalmamış ama sen al.
+D Tom|Thanks. I can barely keep my eyes open.|Sağ ol. Gözlerimi zar zor açık tutuyorum.
+K *Hardly* "neredeyse hiç" demektir ve zaten olumsuzdur: *I hardly slept*. Yanına *not* konmaz.
+K *Hard* ile karıştırma: *He works hard* (çok çalışır), *He hardly works* (neredeyse hiç çalışmaz).
+K "Neredeyse hiç …" (miktar) → *hardly any*, "neredeyse hiçbir zaman" → *hardly ever*.
+K "Zar zor" → *barely*: *I could barely hear him*.
+K "Tam … -mişti ki" → *Hardly had I … when …*. Başa gelince soru sırası olur.
+X We hardly ever eat out.|Neredeyse hiç dışarıda yemeyiz.
+X There was hardly any food.|Neredeyse hiç yemek yoktu.
+X Hardly had we arrived when it began to rain.|Tam varmıştık ki yağmur başladı.
+T I couldn't hardly hear you.|I could hardly hear you.|"Hardly" olumsuzluğu tek başına taşır, "not" ile birlikte kullanılmaz.
+W hardly, barely, terrible, eye, noisy, food, hear, any
+N h|*Hardly* zaten olumsuzdur, *not* eklenmez.
+N d|*Hard* "çok", *hardly* "neredeyse hiç" demektir.
+N a|Miktarda *hardly any*, sıklıkta *hardly ever*.
+N b|"Zar zor" → *barely*.
+N w|"Tam … -mişti ki" → *Hardly had* + kişi + üçüncü hâl, *when*.
+t I can ___ hear you. Speak louder!|hardly|hard|not hardly|h
+t He works very ___. He never rests.|hard|hardly|barely|d
+t There is hardly ___ milk in the fridge.|any|ever|no|a
+t We hardly ___ go to the cinema.|ever|any|never|a
+t Hardly ___ the door when you called.|had I opened|I had opened|did I opened|w
+t Neredeyse hiç uyumadım.|I hardly slept.|I didn't hardly sleep.|I slept hard.|h
+t Seni zar zor duyabildim.|I could barely hear you.|I couldn't barely hear you.|I could bare hear you.|b
+t Hardly had we left the house ___ it started to rain.|when|than|that|w
+g She hardly ___ smiles.|ever|Neredeyse hiç gülümsemez.|a
+g He studied ___ and passed the exam. (hard)|hard|Çok çalıştı ve sınavı geçti.|d
+g Hardly ___ he left when she called.|had|Tam çıkmıştı ki o aradı.|w
+b Neredeyse hiç param yok.|I have hardly any money.|don't|a
+b Neredeyse hiç dışarıda yemeyiz.|We hardly ever eat out.|never|a
+b Zar zor yürüyebiliyor. (Elif)|She can barely walk.|can't|b
+b Tam varmıştık ki yağmur başladı.|Hardly had we arrived when the rain started.|than|w
+c Seni neredeyse hiç tanımıyorum.|I hardly know you. / I barely know you.|h
+c Neredeyse hiç yemek yoktu.|There was hardly any food. / There was almost no food.|a
+l He hardly works.|He works hard.|He hardly walks.|d
+l I could barely see.|I could clearly see.|I couldn't really see.|b
+l There is hardly any time.|There is hardly any tea.|There isn't any time.|a
+e I can hardly believe it.|Buna inanmakta zorlanıyorum.|h`,
+
+'a85|İki saatlik yolculuk|Birleşik sıfatlar': `
+D Emma|How was your trip?|Yolculuğun nasıldı?
+D Can|Long! It was a ten-hour journey.|Uzun! On saatlik bir yolculuktu.
+D Emma|Did you travel with your son?|Oğlunla mı gittin?
+D Can|Yes. Travelling with a five-year-old boy is not easy!|Evet. Beş yaşında bir oğlanla yolculuk kolay değil!
+D Emma|Was the hotel good?|Otel iyi miydi?
+D Can|Yes, a small, family-run place with home-made food.|Evet, ev yapımı yemekleri olan, bir ailenin işlettiği küçük bir yer.
+K "İki saatlik" → sayı + tekil isim, arada çizgi: *a two-hour film*. Çoğul *-s* gelmez.
+K "Beş yaşında" isimden önceyse *a five-year-old boy*. Fiilden sonraysa *He is five years old*.
+K İsim ya da zarf + üçüncü hâl: *home-made* (ev yapımı), *well-known* (tanınmış).
+K Sıfat ya da isim + *-ing*: *good-looking* (yakışıklı, güzel), *English-speaking* (İngilizce konuşan).
+K *-looking, -made, -known* gibi parçalar tek sıfat olur ve isimden önce gelir.
+X We had a three-week holiday.|Üç haftalık bir tatil yaptık.
+X She is a well-known writer.|O tanınmış bir yazar.
+X I'm looking for an English-speaking doctor.|İngilizce konuşan bir doktor arıyorum.
+T It was a two-hours film.|It was a two-hour film.|Birleşik sıfatta isim tekil kalır, çoğul "-s" düşer.
+W trip, journey, well-known, home-made, good-looking, holiday, hour, week
+N s|Sayı + isim birleşince isim tekil kalır.
+N y|İsimden önce *five-year-old*, fiilden sonra *five years old*.
+N p|"Yapılmış, bilinen" → üçüncü hâl: *home-made, well-known*.
+N g|"-en, -an" → *-ing*: *English-speaking, good-looking*.
+N o|Birleşik sıfat isimden önce gelir.
+t It was a ___ film.|two-hour|two-hours|two hour's|s
+t She has a ___ daughter.|six-year-old|six-years-old|six year|y
+t His daughter is six ___ old.|years|year|year's|y
+t This is ___ bread.|home-made|home-making|made-home|p
+t We need an ___ guide.|English-speaking|English-spoken|speaking-English|g
+t On dakikalık bir ara verelim. (ara: break)|Let's have a ten-minute break.|Let's have a ten-minutes break.|Let's have a break ten-minute.|s
+t Tanınmış bir yazar. (Elif)|She is a well-known writer.|She is a well-knowing writer.|She is a writer well-known.|o
+t He is a ___ man.|good-looking|good-looked|well-look|g
+g It's a five-___ hotel. (star)|star|Beş yıldızlı bir otel.|s
+g I have a three-___-old car. (year)|year|Üç yaşında bir arabam var.|y
+g He is a well-___ actor. (know)|known|O tanınmış bir oyuncu.|p
+b Üç günlük bir tatil yaptık.|We had a three-day holiday.|days|s
+b Beş yaşında bir oğlum var.|I have a five-year-old son.|years|y
+b Ev yapımı çorba sever. (Ali)|He likes home-made soup.|making|p
+b İngilizce konuşan bir hemşire arıyoruz.|We are looking for an English-speaking nurse.|spoken|g
+c İki saatlik bir yolculuktu.|It was a two-hour journey. / It was a two-hour trip.|s
+c Yakışıklı bir doktor. (Tom)|He is a good-looking doctor. / Tom is a good-looking doctor. / He is a handsome doctor.|o
+l It's a ten-minute walk.|It's a two-minute walk.|It's ten minutes to work.|s
+l He is a well-known singer.|He is an unknown singer.|I know him well. He's a singer.|p
+l She has a two-year-old son.|She has two old sons.|She has a new son.|y
+e It was a three-hour flight.|Üç saatlik bir uçuştu.|s`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };

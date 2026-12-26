@@ -1001,6 +1001,53 @@ arguably|adv|tartışılsa da denebilir ki|She is arguably the best player today
 conversely|adv|tersine|Some gain weight; conversely, others lose it.
 ostensibly|adv|görünüşte|He came ostensibly to help us.
 strikingly|adv|çarpıcı biçimde|The twins are strikingly similar.
+tend to|v|genelde -mek, eğiliminde olmak|I tend to wake up early.
+likely|adj|olası, muhtemel|It is likely to snow tonight.
+unlikely|adj|pek olası olmayan|She is unlikely to come.
+bound to|ph|mutlaka -ecek|He is bound to win.
+necessarily|adv|zorunlu olarak|Expensive does not necessarily mean good.
+extent|n|ölçü, derece|I agree with you to some extent.
+insist|v|ısrar etmek|They insist on paying for dinner.
+vital|adj|hayati, çok önemli|Sleep is vital for your health.
+on time|ph|zamanında|The train arrived on time.
+needn't|v|-mesine gerek yok|You needn't wait for me.
+could|v|-ebilirdi, -ebilir|You could take a taxi.
+fail|v|başarısız olmak|I don't want to fail the exam.
+but for|ph|olmasaydı|But for the rain, we would have gone out.
+fact|n|gerçek, olgu|This is a well-known fact.
+matter|v|önemli olmak|It doesn't matter to me.
+surprise|v|şaşırtmak|The news will surprise everyone.
+hurt|v|incitmek, acımak|My feet hurt after the walk.
+mind|v|sakıncası olmak|Do you mind if I sit here?
+lie|v|yalan söylemek|Don't lie to me.
+clear|adj|açık, net|Your answer was very clear.
+whatever|adv|her ne, ne -se|You can eat whatever you want.
+whoever|adv|her kim|Whoever wants to come can come.
+wherever|adv|her nereye|Sit wherever you like.
+whenever|adv|her ne zaman|Call me whenever you want.
+whichever|adv|hangisi -se|Take whichever book you like.
+no matter|ph|ne … olursa olsun|I will help you no matter what happens.
+due to|prep|nedeniyle|The game was stopped due to rain.
+as a result|ph|sonuç olarak|He was ill. As a result, he stayed home.
+cancel|v|iptal etmek|We had to cancel the picnic.
+terrible|adj|berbat, korkunç|The food was terrible.
+eye|n|göz|She has something in her eye.
+any|adv|hiç|We don't have any milk.
+trip|n|gezi, yolculuk|We had a great trip to Italy.
+well-known|adj|tanınmış|He is a well-known actor.
+home-made|adj|ev yapımı|I love home-made bread.
+good-looking|adj|yakışıklı, güzel|Her brother is very good-looking.
+match|n|maç|The match starts at eight.
+flat|n|daire|They live in a small flat.
+fridge|n|buzdolabı|The milk is in the fridge.
+star|n|yıldız|I can see a star in the sky.
+guide|n|rehber|Our guide was very kind.
+accept|v|kabul etmek|I accept your offer.
+weight|n|kilo, ağırlık|He wants to lose weight.
+gain|v|kazanmak, almak|I don't want to gain weight.
+race|n|yarış|Who won the race?
+boy|n|oğlan|The boy is playing in the garden.
+foot|n|ayak|I hurt my foot yesterday.
 `
 }).flatMap(([level, text]) => text.trim().split('\n').map(line => {
   const [en, pos, tr, ex] = line.split('|');
