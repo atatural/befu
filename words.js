@@ -1487,6 +1487,54 @@ B2|ooo|abbr|ofis dışında, izinde|I will be ooo until Monday.|out of office
 B2|eod|abbr|gün sonu, mesai bitimi|Please send me the report by eod.|end of day
 B2|i.e.|abbr|yani, başka bir deyişle|We meet at the weekend, i.e. on Saturday.|that is (Latince: id est)|I E
 `,
+'Kalıplar': `
+B2|break the ice|ph|havayı yumuşatmak|He told a joke to break the ice.
+B1|by accident|ph|kazara, yanlışlıkla|I deleted the photo by accident.
+B1|run into|v|rastlamak|I often run into old friends here.
+B1|take it easy|ph|sakin ol, kendini yorma|Take it easy, we have time.
+B2|call it a day|ph|bugünlük bitirmek|I'm tired. Let's call it a day.
+B2|give in|v|pes etmek, boyun eğmek|Don't give in too quickly.
+B2|look up to|v|örnek almak, saygı duymak|I look up to my older sister.
+B2|look down on|v|küçümsemek|Never look down on other people.
+A2|make sure|ph|emin olmak, kontrol etmek|Make sure the door is locked.
+B1|get in touch|ph|iletişime geçmek|You can get in touch by email.
+B1|get used to|v|alışmak|You will get used to the noise.
+B1|take place|ph|gerçekleşmek, yapılmak|The meeting will take place on Monday.
+B1|take part in|v|katılmak|Everyone can take part in the game.
+B2|take advantage of|v|yararlanmak, faydalanmak|Take advantage of the good weather.
+B1|take turns|ph|sırayla yapmak|We take turns to cook.
+A2|pay attention|ph|dikkat etmek|Please pay attention in class.
+A2|at the same time|ph|aynı anda|Don't talk at the same time.
+A2|at first|ph|ilk başta|At first I didn't like him.
+A2|at last|ph|sonunda, nihayet|At last we found the hotel.
+B1|so far|ph|şimdiye kadar|So far everything is fine.
+B1|from now on|ph|bundan sonra|From now on I will get up early.
+B1|sooner or later|ph|er ya da geç|Sooner or later he will find out.
+B1|more or less|ph|aşağı yukarı|The work is more or less finished.
+A2|little by little|ph|azar azar|Little by little, my English got better.
+B1|all of a sudden|ph|birdenbire|All of a sudden the lights went out.
+B2|no wonder|ph|şaşmamalı|You didn't sleep? No wonder you are tired.
+B1|it's up to you|ph|sana kalmış|Tea or coffee? It's up to you.
+A2|what's the matter|ph|sorun ne|You look sad. What's the matter?
+A2|I have no idea|ph|hiçbir fikrim yok|I have no idea where he is.
+A2|good for you|ph|aferin, ne güzel|You passed? Good for you!
+B1|it's worth it|ph|buna değer|The ticket is expensive, but it's worth it.
+B1|mind your own business|ph|kendi işine bak|Please mind your own business.
+B1|keep an eye on|v|göz kulak olmak|Can you keep an eye on my bag?
+B2|lose your temper|ph|öfkesine yenilmek|Try not to lose your temper.
+B2|get on my nerves|ph|sinirime dokunmak|These noises get on my nerves.
+B2|pull someone's leg|ph|birine takılmak, şaka yapmak|He likes to pull someone's leg.
+B2|in the long run|ph|uzun vadede|It is cheaper in the long run.
+B1|at the last minute|ph|son dakikada|She always packs at the last minute.
+B2|come across|v|rastlamak, karşısına çıkmak|You may come across this word again.
+A2|go on|v|devam etmek|Please go on, I'm listening.
+B1|hang on|v|beklemek|Hang on, I'm coming.
+B1|drop by|v|uğramak|Drop by for a coffee this evening.
+B1|sort out|v|halletmek, çözmek|We need to sort out this problem.
+B1|hold on|v|beklemek, sıkı tutunmak|Hold on, please. I'll check.
+A1|see you tomorrow|ph|yarın görüşürüz|Good night, see you tomorrow!
+A2|how have you been|ph|görüşmeyeli nasılsın|How have you been? I missed you.
+`,
 }).map(([name, text]) => {
   const words = text.trim().split('\n').map(line => {
     const [level, en, pos, tr, ex, full, voice] = line.split('|');

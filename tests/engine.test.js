@@ -93,7 +93,7 @@ for (const w of WORDS) {
   if (!Engine.cloze(w)) eq('cümlede yok: ' + w.en, false, true);
   for (const f of ['en', 'tr']) { const o = Engine.options(w, WORDS, f, rnd);
     if (o.length !== 4 || new Set(o).size !== 4 || !o.includes(w[f])) eq('şıklar ' + w.en, o, '4 farklı'); } }
-eq('paketler', [PACKS.length, PACKS.every(p => p.words.length >= 30 && p.words.every(w => Engine.LEVELS.includes(w.level)))], [4, true]);
+eq('paketler', [PACKS.length, PACKS.every(p => p.words.length >= 30 && p.words.every(w => Engine.LEVELS.includes(w.level)))], [5, true]);
 { const btw = WORDS.find(w => w.en === 'btw');
   eq('kısaltma dinletilmez', ['listen', 'dictate'].map(t => Engine.usable(btw, t, true)), ['en-tr', 'write']);
   eq('kısaltma okunuşu', ['btw', 'lol', 'pls'].map(e => WORDS.find(w => w.en === e).say), ['B T W', 'lol', 'please']); }

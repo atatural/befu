@@ -239,6 +239,7 @@ function paintLook() {
   if (!list.length) return lookBox(tips
     ? `<p class="warn"><strong>“${esc(look.q)}” yanlış yazılmış olabilir.</strong> Bunu mu demek istedin?</p>${tips}`
     : r.english || r.turkish ? '<p class="soft small">Kelimeyi buldum ama karşılığı sözlükte yok. Anlamını sen yaz.</p>'
+    : /\s/.test(look.q) ? '<p class="soft small">Sözlük kalıpları ve cümleleri her zaman bulamaz. Anlamını sen yazarsan ekleyebilirsin.</p>'
     : `<p class="warn"><strong>“${esc(look.q)}” sözlükte yok.</strong> Yazımını bir daha kontrol et.</p>`);
   const toEn = look.side === 'en', now = parts().map(E.norm), target = toEn ? look.picked : r.en, on = x => toEn ? x.text === look.picked : now.includes(E.norm(x.text));
   btn.textContent = `“${target}” kelimesini ekle`;
@@ -260,7 +261,7 @@ async function addOwn(d, f) {
   const q = d.en.trim();
   if (!sameWord(q, want) || lookStop) { if (lookStop) lookStop.abort(); await lookNow(q); if (!f.isConnected || !look) return; }
   const r = look.r, tr = $('#tr').value.trim(), unsure = r && !options().length && !r.english && !r.turkish;
-  if (unsure && !look.sure) { look.sure = true; $('#look').scrollIntoView({ block: 'center' }); return toast(tr ? 'Yazımından eminsen tekrar dokun' : 'Bu kelimeyi bulamadım, yazımını kontrol et'); }
+  if (unsure && !look.sure && !(tr && /\s/.test(q))) { look.sure = true; $('#look').scrollIntoView({ block: 'center' }); return toast(tr ? 'Yazımından eminsen tekrar dokun' : 'Bu kelimeyi bulamadım, yazımını kontrol et'); }
   if (!tr) { $('#tr').focus(); return toast('Anlamını bulamadım, sen yazar mısın?'); }
   const en = !r ? q : look.side === 'en' ? look.picked || q : r.toTr.length ? r.en : q, base = READY.get(E.normEn(en)) || {};
   const a = E.add(state, { en, tr, ex: $('#ex').value, pos: base.pos, level: base.level }, new Date());
