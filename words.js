@@ -797,6 +797,19 @@ person|n|kişi|He is a very kind person.
 broken|adj|kırık, bozuk|This chair is broken.
 pity|n|yazık, üzücü şey|It is a pity that you can't come.
 midnight|n|gece yarısı|We came home at midnight.
+until|prep|-e kadar|We waited until midnight.
+report|n|rapor|I need to finish this report today.
+perfect|adj|mükemmel|The weather is perfect today.
+owner|n|sahip|The owner of the shop is very kind.
+rise|v|artmak, yükselmek|Prices rise every year.
+price|n|fiyat|The price is too high.
+offer|v|teklif etmek|They offer free coffee here.
+apologise|v|özür dilemek|You should apologise to her.
+advise|v|öğüt vermek, önermek|I advise you to see a doctor.
+maths|n|matematik|Maths is my favourite lesson.
+afraid|adj|korkan|I am afraid of dogs.
+basketball|n|basketbol|He plays basketball at school.
+earlier|adv|daha erken|You should come earlier tomorrow.
 `,
 C1: `
 alleviate|v|hafifletmek|This medicine should alleviate the pain.

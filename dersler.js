@@ -17,7 +17,8 @@ var UNITS = [
   { id: 'u9', level: 'B1', title: 'Haberler ve hayaller', lessons: ['a41', 'a42', 'a43', 'a44', 'a45'] },
   { id: 'u10', level: 'B1', title: 'Hikâyeni anlat', lessons: ['a46', 'a47', 'a48', 'a49', 'a50'] },
   { id: 'u11', level: 'B1', title: 'Keşke ve belki', lessons: ['a51', 'a52', 'a53', 'a54', 'a55'] },
-  { id: 'u12', level: 'B2', title: 'Ne olmuş olabilir?', lessons: ['a56', 'a57', 'a58', 'a59', 'a60'] }
+  { id: 'u12', level: 'B2', title: 'Ne olmuş olabilir?', lessons: ['a56', 'a57', 'a58', 'a59', 'a60'] },
+  { id: 'u13', level: 'B2', title: 'Sözün gücü', lessons: ['a61', 'a62', 'a63', 'a64', 'a65'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -2618,7 +2619,224 @@ c Yaşadığım ev eski.|The house I live in is old. / The house that I live in 
 l That's the man whose son I know.|That's the man who I know.|That's the man whose sister I know.|w
 l The book I bought was cheap.|The book I brought was cheap.|The books I bought were cheap.|o
 l He came, which was great news.|He came with great news.|He came, but it wasn't great news.|h
-e The hotel we stayed in was lovely.|Kaldığımız otel çok hoştu.|p`
+e The hotel we stayed in was lovely.|Kaldığımız otel çok hoştu.|p`,
+
+'a61|Yarın bu saatte uçuyor olacağım|Gelecekte sürecek ve bitmiş olacak işler': `
+D Tom|Can I call you tomorrow at nine?|Yarın dokuzda seni arayabilir miyim?
+D Mary|No, I will be driving to work then.|Hayır, o sırada işe gidiyor olacağım.
+D Tom|What about ten?|Ya onda?
+D Mary|I'll be having a meeting. But I will have finished by eleven.|Toplantıda olacağım. Ama on bire kadar bitirmiş olurum.
+D Tom|Great. By then I will have read your report.|Harika. O zamana kadar raporunu okumuş olurum.
+D Mary|Perfect. Talk to you at eleven!|Mükemmel. On birde konuşuruz!
+K Gelecekte belli bir anda sürüyor olacak iş: *will be* + *-ing*: *At nine I will be driving* (dokuzda araba kullanıyor olacağım).
+K Gelecekte belli bir ana kadar bitmiş olacak iş: *will have* + üçüncü hâl: *I will have finished by eleven* (on bire kadar bitirmiş olacağım).
+K *By* "-e kadar, en geç" demektir: *by Friday, by 2030*. Sürenin sonuna kadar süren işte *until* kullanılır.
+K *By the time* ardından geniş zaman gelir: *By the time you arrive, we will have eaten*.
+X This time tomorrow we'll be flying to London.|Yarın bu saatte Londra'ya uçuyor olacağız.
+X They will have built the bridge by 2030.|2030'a kadar köprüyü yapmış olacaklar.
+X Don't call at eight. We'll be having dinner.|Sekizde arama. Yemek yiyor olacağız.
+T By Friday I will finish it already.|By Friday I will have finished it.|"Cumaya kadar bitirmiş olacağım" bitmiş işi anlatır, "will have" ve üçüncü hâl gerekir.
+W by, until, meeting, report, finish, arrive, perfect, fly
+N s|O anda sürüyor olacaksa *will be* + *-ing*.
+N f|O ana kadar bitmiş olacaksa *will have* + üçüncü hâl.
+N b|"En geç, -e kadar" → *by*. Süren işte *until*.
+N t|*By the time* ardından geniş zaman gelir, *will* gelmez.
+N v|*Will have* ardından üçüncü hâl gelir.
+t This time tomorrow I will ___ to London.|be flying|have flown|flying|s
+t I will have ___ the book by Sunday.|finished|finish|finishing|v
+t Please send me the report ___ Friday.|by|until|in|b
+t By the time you ___, we will have eaten.|arrive|will arrive|arriving|t
+t Don't call at eight. We will be ___ dinner.|having|have|had|s
+t On bire kadar bitirmiş olurum.|I will have finished by eleven.|I will be finishing until eleven.|I will finished by eleven.|f
+t Yarın bu saatte uyuyor olacağım.|This time tomorrow I will be sleeping.|This time tomorrow I will have slept.|This time tomorrow I am sleep.|s
+t We stayed at the party ___ midnight.|until|by|by the time|b
+g At nine o'clock I will be ___ to work. (drive)|driving|Saat dokuzda işe gidiyor olacağım.|s
+g They will ___ left before we arrive.|have|Biz varmadan çıkmış olacaklar.|f
+g I will be home ___ ten at the latest.|by|En geç onda evde olurum.|b
+b Cumaya kadar bitirmiş olacağım.|I will have finished by Friday.|until|f
+b Yarın bu saatte çalışıyor olacağız.|This time tomorrow we will be working.|have|s
+b Sen geldiğinde yemeği yapmış olacağım.|By the time you come, I will have made dinner.|until|t
+b Raporu yazmış olacak. (Elif)|She will have written the report.|wrote|v
+c Seni bekliyor olacağım.|I will be waiting for you.|s
+c Yediye kadar bitirmiş olacaklar.|They will have finished by seven. / By seven they will have finished.|f
+l I will be working.|I will have worked.|I won't be working.|s
+l She will have left by then.|She will be leaving then.|She won't have left by then.|f
+l Finish it by Monday.|Finish it on Monday.|Finish it before Monday.|b
+e We will have eaten by eight.|Sekize kadar yemiş olacağız.|f`,
+
+'a62|Söylenenlere göre|Kaynağı söylemeden aktarmak': `
+D Emma|Is this restaurant really good?|Bu restoran gerçekten iyi mi?
+D Ali|It is said to be the best in the city.|Şehrin en iyisi olduğu söyleniyor.
+D Emma|And the owner?|Ya sahibi?
+D Ali|He is believed to be very rich.|Çok zengin olduğuna inanılıyor.
+D Emma|It is said that he used to be a teacher.|Eskiden öğretmen olduğu söyleniyor.
+D Ali|Yes, and he is said to have written a book too!|Evet, bir kitap yazdığı da söyleniyor!
+K Kimin söylediği belli değilse ya da önemsizse *It is said that…* deriz: *It is said that he is rich* (zengin olduğu söyleniyor).
+K Aynı anlam kişiyle de başlar: *He is said to be rich*. Bu kez *to* ve yalın fiil gelir.
+K Geçmişte olduysa *to have* ve üçüncü hâl gelir: *He is said to have written a book*.
+K *Believe, think, know, expect* de böyle kullanılır: *She is known to be honest. Prices are expected to rise.*
+K Günlük konuşmada *People say that…* ve *Apparently…* daha yaygındır.
+X It is believed that the house is very old.|Evin çok eski olduğuna inanılıyor.
+X She is known to be a good writer.|İyi bir yazar olarak bilinir.
+X He is thought to have left the country.|Ülkeden ayrıldığı düşünülüyor.
+T He is said that he is rich.|He is said to be rich.|Kişiyle başlarsan "that" değil "to" gelir. "That" için cümle "It is said" diye başlar.
+W believe, expect, owner, honest, rise, price, country
+N i|*It is said* ardından *that* ve tam cümle gelir.
+N p|Kişiyle başlayınca *to* ve yalın fiil gelir: He is said to be.
+N h|Geçmişte olduysa *to have* ve üçüncü hâl gelir.
+N v|*Said, believed, known, expected*: üçüncü hâl gerekir.
+N b|Cümlede *be* şarttır: is said, are expected.
+t It is said ___ the house is very old.|that|to|what|i
+t He is said ___ very rich.|to be|that is|being|p
+t She is known to ___ a good doctor.|be|is|being|p
+t He is said to ___ written ten books.|have|has|had|h
+t Prices are ___ to rise.|expected|expect|expecting|v
+t Çok dürüst olduğu söyleniyor. (Elif)|She is said to be very honest.|She is said that very honest.|She says to be very honest.|p
+t Ülkeden ayrıldığı düşünülüyor. (Tom)|He is thought to have left the country.|He is thought to left the country.|He thinks to have left the country.|h
+t It ___ believed that he lives alone.|is|does|has|b
+g It is ___ that he was a teacher. (say)|said|Öğretmen olduğu söyleniyor.|v
+g The film is expected ___ be very good.|to|Filmin çok iyi olması bekleniyor.|p
+g They are believed to ___ found the car.|have|Arabayı buldukları sanılıyor.|h
+b Şehrin en iyisi olduğu söyleniyor.|It is said to be the best in the city.|that|p
+b Çok zengin olduğuna inanılıyor. (Ali)|He is believed to be very rich.|that|p
+b Evin çok eski olduğu söyleniyor.|It is said that the house is very old.|to|i
+b Fiyatların artması bekleniyor.|Prices are expected to rise.|expect|b
+c Zengin olduğu söyleniyor. (Ali)|He is said to be rich. / It is said that he is rich. / People say that he is rich. / People say he is rich. / They say that he is rich. / They say he is rich.|p
+c Bir kitap yazdığı söyleniyor. (Elif)|She is said to have written a book. / It is said that she wrote a book. / It is said that she has written a book. / People say that she wrote a book. / People say she wrote a book.|h
+l He is said to be honest.|He said he was honest.|He isn't said to be honest.|p
+l She is believed to have left.|She is believed to leave.|She believes he has left.|h
+l It is said that he is famous.|It is sad that he is famous.|He said that he is famous.|i
+e She is known to be a good teacher.|İyi bir öğretmen olarak bilinir.|p`,
+
+'a63|Yardım etmeyi teklif etti|Söz vermek, önermek, reddetmek': `
+D Can|What did Tom say about the broken window?|Tom kırık cam hakkında ne dedi?
+D Anna|He admitted breaking it and apologised for being late to tell us.|Kırdığını kabul etti ve bize geç söylediği için özür diledi.
+D Can|Did he offer to pay for it?|Parasını ödemeyi teklif etti mi?
+D Anna|Yes, he promised to pay tomorrow.|Evet, yarın ödemeye söz verdi.
+D Can|I suggested calling a repair company.|Ben bir tamir şirketini aramayı önerdim.
+D Anna|Good. He agreed to call them.|İyi. O da aramayı kabul etti.
+K Birinin sözünü tek fiille özetleyebiliriz. Önemli olan, ardından ne geldiğidir.
+K *Offer, promise, refuse, agree* ardından *to* gelir: *He offered to help* (yardım etmeyi teklif etti).
+K *Suggest, admit, deny* ardından *-ing* gelir: *She suggested going out* (dışarı çıkmayı önerdi).
+K *Apologise for* ve *insist on* ardından da *-ing* gelir: *He apologised for being late*.
+K *Advise, remind, warn* önce kişiyi, sonra *to* alır: *She reminded me to call* (aramamı hatırlattı).
+X She refused to answer the question.|Soruyu cevaplamayı reddetti.
+X He denied taking the money.|Parayı aldığını inkâr etti.
+X The doctor advised me to rest.|Doktor bana dinlenmemi önerdi.
+T She suggested to go out.|She suggested going out.|"Suggest" ardından "to" gelmez, "-ing" gelir.
+W offer, promise, refuse, agree, suggest, admit, deny, apologise, remind, advise
+N t|*Offer, promise, refuse, agree* ardından *to* gelir.
+N g|*Suggest, admit, deny* ardından *-ing* gelir.
+N p|Edattan sonra *-ing* gelir: apologise for, insist on.
+N o|*Advise, remind, warn* önce kişiyi, sonra *to* alır.
+N n|"-memek" derken *not*, *to* ya da *-ing* öncesine gelir.
+t He offered ___ me with my bags.|to help|helping|help|t
+t She suggested ___ a taxi.|taking|to take|take|g
+t He apologised ___ late.|for being|to be|for be|p
+t She reminded me ___ the door.|to lock|locking|lock|o
+t He denied ___ the window.|breaking|to break|break|g
+t I promised ___ late again.|not to be|to not being|don't be|n
+t Soruyu cevaplamayı reddetti. (Elif)|She refused to answer the question.|She refused answering to the question.|She refused answer the question.|t
+t Doktor bana dinlenmemi önerdi.|The doctor advised me to rest.|The doctor advised to me rest.|The doctor suggested me to rest.|o
+g He promised ___ call me every day.|to|Beni her gün aramaya söz verdi.|t
+g She suggested ___ to the cinema. (go)|going|Sinemaya gitmeyi önerdi.|g
+g He apologised ___ forgetting my name.|for|Adımı unuttuğu için özür diledi.|p
+b Bana yardım etmeyi teklif etti. (Ali)|He offered to help me.|helping|t
+b Parayı aldığını inkâr etti. (Elif)|She denied taking the money.|to|g
+b Sınava çalışmamı hatırlattı. (Tom)|He reminded me to study for the exam.|studying|o
+b Geç kaldığı için özür diledi. (Elif)|She apologised for being late.|to|p
+c Dışarı çıkmayı önerdi. (Ali)|He suggested going out. / He suggested that we go out. / He suggested we go out.|g
+c Ödemeyi kabul etti. (Elif)|She agreed to pay.|t
+l He refused to help.|He offered to help.|He agreed to help.|t
+l She admitted taking it.|She denied taking it.|She suggested taking it.|g
+l He reminded me to call.|He advised me to call.|He reminded her to call.|o
+e She promised not to tell anyone.|Kimseye söylememeye söz verdi.|n`,
+
+'a64|Okusaydım şimdi doktordum|Geçmişteki koşul, bugünkü sonuç': `
+D Mary|You look tired today.|Bugün yorgun görünüyorsun.
+D Ali|If I had gone to bed early, I wouldn't be so tired now.|Erken yatsaydım şimdi bu kadar yorgun olmazdım.
+D Mary|Why did you stay up?|Neden geç yattın?
+D Ali|To study. If I were better at maths, I would have finished earlier.|Çalışmak için. Matematikte daha iyi olsam daha erken bitirirdim.
+D Mary|If you had asked me, you would know the answers now!|Bana sorsaydın şimdi cevapları biliyor olurdun!
+D Ali|Next time I will ask you first.|Bir dahaki sefere önce sana sorarım.
+K Bazen koşul geçmişte, sonucu bugündedir. O zaman iki kalıp karışır.
+K Geçmiş koşul, bugünkü sonuç: *if* + *had* + üçüncü hâl, *would* + yalın fiil: *If I had studied medicine, I would be a doctor now*.
+K Genel bir durum, geçmişteki sonuç: *if* + geçmiş zaman, *would have* + üçüncü hâl: *If I were taller, I would have played basketball*.
+K İpucu: Cümlede *now* ya da *today* varsa sonuç bugündür ve *have* gerekmez.
+X If we had bought that house, we would live near the sea now.|O evi alsaydık şimdi denize yakın yaşardık.
+X If he weren't so lazy, he would have passed the exam.|Bu kadar tembel olmasa sınavı geçerdi.
+X If you had listened to me, you wouldn't have this problem.|Beni dinleseydin bu sorunun olmazdı.
+T If I had slept well, I wouldn't have been tired now.|If I had slept well, I wouldn't be tired now.|Sonuç şimdiki zamanda. "Now" varken "would be" yeter, "have been" geçmişi anlatır.
+W medicine, lazy, maths, earlier, listen, near, problem
+N c|Koşul geçmişteyse *if* bölümünde *had* ve üçüncü hâl gelir.
+N n|Sonuç bugündeyse *would* ve yalın fiil gelir.
+N p|Sonuç geçmişteyse *would have* ve üçüncü hâl gelir.
+N g|Koşul genel bir durumsa *if* bölümünde geçmiş zaman gelir.
+N w|*If* bölümüne *would* girmez.
+t If I had studied medicine, I ___ a doctor now.|would be|would have been|had been|n
+t If you ___ me, you would know the answer now.|had asked|asked have|would ask|c
+t If he weren't so lazy, he would ___ the exam last year.|have passed|pass|passed|p
+t If she ___ a car, she would have come yesterday.|had|would have|has|g
+t If we had left earlier, we ___ at home now.|would be|would have been|were|n
+t Erken yatsaydım şimdi yorgun olmazdım.|If I had gone to bed early, I wouldn't be tired now.|If I went to bed early, I wouldn't have been tired now.|If I would have gone to bed early, I wasn't tired now.|n
+t O evi alsaydık şimdi burada yaşardık.|If we had bought that house, we would live here now.|If we bought that house, we would have lived here now.|If we had bought that house, we lived here now.|n
+t If I ___ known him, I would be happier now.|had|would have|have|w
+g If he had saved money, he ___ be rich now.|would|Para biriktirseydi şimdi zengin olurdu.|n
+g If you had ___ to me, you wouldn't have this problem. (listen)|listened|Beni dinleseydin bu sorunun olmazdı.|c
+g If I were taller, I would ___ played basketball at school.|have|Daha uzun olsam okulda basketbol oynardım.|p
+b Yemek yeseydin şimdi aç olmazdın.|If you had eaten, you wouldn't be hungry now. / You wouldn't be hungry now if you had eaten.|been|n
+b Bana sorsaydın şimdi cevabı bilirdin.|If you had asked me, you would know the answer now. / You would know the answer now if you had asked me.|have|c
+b Bu kadar tembel olmasa sınavı geçerdi. (Ali)|If he weren't so lazy, he would have passed the exam. / He would have passed the exam if he weren't so lazy.|had|p
+b Biletleri alsaydık şimdi orada olurduk.|If we had bought the tickets, we would be there now. / We would be there now if we had bought the tickets.|have|n
+c Erken yatsaydım şimdi yorgun olmazdım.|If I had gone to bed early, I wouldn't be tired now. / I wouldn't be tired now if I had gone to bed early. / If I had gone to bed early, I wouldn't be tired. / If I had gone to bed earlier, I wouldn't be tired now.|n
+c Beni dinleseydin şimdi burada olmazdık.|If you had listened to me, we wouldn't be here now. / We wouldn't be here now if you had listened to me. / If you had listened to me, we wouldn't be here.|c
+l If I had known, I would be there.|If I had known, I would have been there.|If I knew, I would be there.|n
+l I wouldn't be so tired.|I wouldn't have been so tired.|I won't be so tired.|n
+l She would have come.|She would come.|She wouldn't have come.|p
+e If I had studied, I would know this.|Çalışsaydım bunu bilirdim.|c`,
+
+'a65|Bunu yapan oydu|Vurgulamak: asıl söylemek istediğin': `
+D Anna|Did Mary break the window?|Camı Mary mi kırdı?
+D Can|No, it was Tom who broke it.|Hayır, camı kıran Tom'du.
+D Anna|Really? I do hope he is all right.|Gerçekten mi? Umarım iyidir.
+D Can|He is fine. What he needs is a new ball!|O iyi. İhtiyacı olan şey yeni bir top!
+D Anna|What I don't understand is why he didn't tell us.|Anlamadığım şey neden bize söylemediği.
+D Can|He did tell me. It was you that he was afraid of!|Bana söyledi aslında. Korktuğu kişi sendin!
+K Bir bölümü öne çıkarmak için *It is / was … who* ya da *that* kullanırız: *It was Tom who broke it* (kıran Tom'du).
+K Kişide *who* ya da *that*, öteki şeylerde *that* gelir: *It was in May that we met*.
+K "-diğim şey" → *What* ile başlar: *What I need is a holiday* (ihtiyacım olan şey tatil).
+K Bir işi yaptığını vurgulamak için *do / does / did* eklenir ve fiil yalın kalır: *I do like it. He did call.*
+X It was yesterday that I saw her.|Onu gördüğüm gün dündü.
+X What I like about her is her smile.|Onda sevdiğim şey gülüşü.
+X She does work hard.|Gerçekten çok çalışıyor.
+T He did called me!|He did call me!|"Did" geçmişi zaten taşır. Vurguda da fiil yalın kalır.
+W window, break, ball, afraid, smile, hope, really, understand
+N i|Öne çıkarmak için *It is / was* ile başlanır.
+N w|Kişide *who / that*, öteki şeylerde *that* gelir.
+N h|"-diğim şey" → *What* ile başlar, *that* değil.
+N d|Vurgu için *do / does / did* eklenir.
+N b|*Do / does / did* ardından fiil yalın kalır.
+t It was Tom ___ broke the window.|who|which|what|w
+t ___ I need is a long holiday.|What|That|Which|h
+t He did ___ me yesterday!|call|called|calling|b
+t ___ was in London that we met.|It|There|That|i
+t She ___ like you. She told me!|does|is|do|d
+t İhtiyacım olan şey biraz uyku.|What I need is some sleep.|That I need is some sleep.|What do I need is some sleep.|h
+t Camı kıran Mary'ydi.|It was Mary who broke the window.|There was Mary who broke the window.|It was Mary which broke the window.|w
+t It was in May ___ we moved here.|that|who|what|w
+g ___ I like about him is his smile.|what|Onda sevdiğim şey gülüşü.|h
+g I ___ want to help you, believe me!|do|Sana yardım etmeyi gerçekten istiyorum, inan!|d
+g It ___ my brother who called you.|was|Seni arayan erkek kardeşimdi.|i
+b Bunu yapan Ali'ydi.|It was Ali who did this.|what|w
+b İstediğim şey bir fincan kahve.|What I want is a cup of coffee.|that|h
+b Kapıyı gerçekten kilitledim!|I did lock the door!|locked|b
+b Beni arayan Elif'ti.|It was Elif who called me.|there|i
+c Seni arayan Tom'du.|It was Tom who called you. / It was Tom that called you. / Tom was the one who called you.|w
+c İhtiyacım olan şey yeni bir telefon.|What I need is a new phone. / The thing I need is a new phone. / The thing that I need is a new phone.|h
+l I do like it.|I don't like it.|I'd like it.|d
+l It was my sister who came.|It was my sister who called.|It wasn't my sister who came.|i
+l What I want is time.|What I want is tea.|What I had was time.|h
+e It was you who helped me.|Bana yardım eden sendin.|w`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
