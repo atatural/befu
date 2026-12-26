@@ -566,10 +566,11 @@ const runName = r => r.mode === 'unit' ? Lesson.unit(r.id).title + ' testi' : r.
 const grammarLevel = () => { const e = lastExam(), g = e && e.scores.g; return g === undefined || !e || Exam.levelOf(g) === 'Başlangıç' ? '' : Exam.levelOf(g); };
 
 function lessonsHome() {
-  const half = readLesson(), next = Lesson.next(state, grammarLevel()), due = Lesson.due(state, today()), done = lessonsDone();
+  const half = readLesson(), next = Lesson.next(state, grammarLevel()), due = Lesson.due(state, today()), done = lessonsDone(), text = readNext();
   const row = (act, id, t, d) => `<li><button data-act="${act}" data-id="${id}"><span><strong>${esc(t)}</strong>${d}</span></button></li>`;
   return `<h2>Dersler</h2><ul class="rows">${half ? row('ders-resume', '', runName(half), 'Yarım kaldı, devam et') : next ? row('ders', next.id, `${lessonNo(next)}. ${next.title}`, done ? 'Sıradaki ders' : next === LESSONS[0] ? 'İlk ders, 8-10 dakika' : 'Seviyene göre ilk dersin, 8-10 dakika') : ''}
     ${due.length ? row('ders-review', due[0].id, Lesson.get(due[0].id).title, `Tekrar zamanı, 5 soru${due.length > 1 ? `. ${due.length - 1} ders daha bekliyor` : ''}`) : ''}
+    ${text ? row('oku', text.id, `Okuma: ${text.title}`, 'Kısa metin, 3 soru') : ''}
     ${row('lessons', '', 'Bütün dersler', `${done} / ${LESSONS.length} ders tamam`)}</ul>`;
 }
 function lessons() {
@@ -582,7 +583,7 @@ function lessons() {
       const all = u.lessons.map(Lesson.get), open = all.some(l => !Lesson.record(state, l.id)), won = Lesson.record(state, u.id);
       return `<h2>${i + 1}. ünite: ${esc(u.title)} <small>${u.level}</small></h2><ol class="rows ders">${all.map(l => { const s = about(l), d = s === 'Tamam';
         return `<li><button data-act="${s === 'Tekrar zamanı' ? 'ders-review' : 'ders'}" data-id="${l.id}"><i class="${d ? 'on' : s ? 'now' : ''}">${d ? icon('tamam') : lessonNo(l)}</i><span><strong>${esc(l.title)}</strong>${esc(l.goal)}</span><small>${d ? '<span class="vh">Tamam</span>' : s}</small></button></li>`; }).join('')}</ol>
-        <button class="btn quiet" data-act="ders-unit" data-id="${u.id}">${open ? 'Biliyorum, ünite testiyle geç' : won ? 'Ünite testini yeniden çöz' : 'Ünite testini çöz'}</button>`; }).join('')}
+        ${readRow(u)}<button class="btn quiet" data-act="ders-unit" data-id="${u.id}">${open ? 'Biliyorum, ünite testiyle geç' : won ? 'Ünite testini yeniden çöz' : 'Ünite testini çöz'}</button>`; }).join('')}
     <p class="soft small">Dersler istediğin sırayla açılır. Bitirdiğin ders 1, 3, 7 ve 21 gün sonra beş soruyla tekrar gelir.</p></div>`;
 }
 
@@ -701,6 +702,60 @@ function lessonEnd() {
     <div class="end">${!ok && (run.mode === 'lesson' || run.mode === 'weak') ? `<button class="btn" data-act="ders-weak" data-id="${run.id}" data-weak="${Lesson.weakParts(run)}">Zorlandığım yeri çalış</button>` : run.mode === 'unit' && !ok ? '' : goNext}
       <button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
+
+/* Okuma parçaları: N. ünitenin metni rN kimliğiyle durur, bitince ders kayıtlarının yanına yazılır. */
+const readOf = u => READINGS.find(r => r.id === 'r' + u.id.slice(1));
+// Dersleri biten ama metni okunmamış ilk ünite
+const readNext = () => { const u = UNITS.find(u => u.lessons.every(id => Lesson.record(state, id)) && !Lesson.record(state, readOf(u).id)); return u && readOf(u); };
+const readRow = u => { const r = readOf(u), done = Lesson.record(state, r.id);
+  return `<ul class="rows ders"><li><button data-act="oku" data-id="${r.id}"><i class="${done ? 'on' : ''}">${icon(done ? 'tamam' : 'notes')}</i><span><strong>Okuma: ${esc(r.title)}</strong>Kısa metin, 3 soru</span><small>${done ? '<span class="vh">Tamam</span>' : ''}</small></button></li></ul>`; };
+const readText = r => r.paras.map((p, i) => `<p class="oku">${p.map((s, k) => `<span role="button" tabindex="0" lang="en" data-act="oku-cumle" data-at="${i}-${k}" aria-expanded="false">${esc(s.en)}</span> <em hidden>${esc(s.tr)} </em>`).join('')}</p>`).join('');
+function readOpen(id) {
+  const r = READINGS.find(x => x.id === id);
+  quiz = { mode: 'okuma', r, items: Array(r.asks.length + 1), at: 0, right: 0, missed: [] };
+  full.hidden = false; document.body.style.overflow = 'hidden';
+  frame(`<p class="soft small part">Okuma</p><h1 class="ask">${esc(r.title)}</h1>${voice ? `<button class="btn quiet" data-act="oku-dinle">${icon('ses')} Metni dinle</button>` : ''}
+    ${readText(r)}<p class="soft small">Türkçesini görmek ve dinlemek için cümleye dokun.</p><div class="end"><button class="btn" data-act="oku-sonra">Sorulara geç</button></div>`);
+}
+function readNextStep() {
+  const r = quiz.r, n = quiz.at++;
+  if (synth) synth.cancel();
+  if (n >= r.asks.length) return readEnd();
+  const a = r.asks[n]; quiz.q = { a, opts: E.shuffle(a.opts, Math.random), done: false, shown: Date.now() };
+  frame(`<p class="soft small part">Soru ${n + 1} / ${r.asks.length}</p><h1 class="ask">${esc(a.q)}</h1>
+    <div class="opts">${quiz.q.opts.map((o, i) => `<button data-act="oku-sec" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="out"></div>
+    <details><summary>Metne bak</summary>${readText(r)}</details>`);
+}
+function readPick(i) {
+  const s = quiz.q, right = s.a.opts[0], ok = s.opts[i] === right; if (s.done || Date.now() - s.shown < 250) return;
+  s.done = true; if (ok) quiz.right++;
+  const d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 };
+  d[ok ? 'right' : 'wrong']++; save();
+  full.querySelectorAll('.opts button').forEach((b, k) => { b.disabled = true; if (s.opts[k] === right) b.className = 'ok'; else if (k === i) b.className = 'bad'; });
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}" role="status"><strong>${ok ? 'Doğru' : `Doğrusu: ${esc(right)}`}</strong></div><button class="btn" data-act="oku-sonra">Devam</button>`;
+  const b = $('#out .btn'); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
+}
+function readEnd() {
+  const r = quiz.r, n = r.asks.length;
+  if (!Lesson.record(state, r.id)) { state.lessons.push({ id: r.id, done: today(), stage: Lesson.GAPS.length, due: 0 }); save(); }
+  quiz.at = quiz.items.length;
+  const next = Lesson.next(state, grammarLevel()), ws = r.words.map(w => READY.get(E.normEn(w)));
+  frame(`${card('Bitti', `${quiz.right} / ${n} doğru`, `<p>${quiz.right === n ? 'Metnin tamamını anlamışsın.' : 'Kaçırdığın yeri görmek için metne bir daha bakabilirsin.'}</p>`)}
+    <h2>Metindeki kelimeler</h2><p class="soft small">Bilmediklerini listene ekle, günlük testlerde karşına çıksınlar.</p>
+    <ul class="rows words">${ws.map(w => `<li class="pal"><button class="mini" data-act="say" data-text="${esc(w.en)}" aria-label="${esc(w.en)} dinle">${icon('ses')}</button><span><strong lang="en">${esc(w.en)}</strong>${esc(w.tr)}</span>${E.find(state, w.en) ? '<small>Listende</small>' : `<button class="mini" data-act="oku-kelime" data-en="${esc(w.en)}">Ekle</button>`}</li>`).join('')}</ul>
+    <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">Sıradaki ders: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="oku" data-id="${r.id}">Metni yeniden oku</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
+}
+const readActs = {
+  oku: b => readOpen(b.dataset.id),
+  'oku-dinle': () => sayAll(quiz.r.paras.flat()),
+  'oku-cumle': b => {
+    const [i, k] = b.dataset.at.split('-'), em = b.nextElementSibling, open = em.hidden;
+    em.hidden = !open; b.setAttribute('aria-expanded', open); if (open) say(quiz.r.paras[i][k].en, .85);
+  },
+  'oku-sonra': () => readNextStep(),
+  'oku-sec': b => readPick(+b.dataset.i),
+  'oku-kelime': b => { const w = READY.get(E.normEn(b.dataset.en)), y = full.scrollTop; if (E.add(state, w, new Date()).word) { logPick(w.en); state.known = state.known.filter(k => k !== w.en); } save(); readEnd(); full.scrollTop = y; toast(`${w.en} listene eklendi`, true); }
+};
 const lessonActs = {
   lessons: () => { tab = 'lessons'; render(); scrollTo(0, 0); },
   ders: b => { const half = readLesson(); half && half.mode === 'lesson' && half.id === b.dataset.id ? lessonRun(half) : lessonOpen('lesson', b.dataset.id); },
@@ -1527,7 +1582,7 @@ const acts = {
   tab: b => { tab = b.dataset.tab; render(); scrollTo(0, 0); if (tab === 'home') loadCircle(); },
   'go-friends': () => { tab = 'profile'; profTab = 'friends'; render(); scrollTo(0, 0); loadCircle(); },
   ...accountActs,
-  ...lessonActs,
+  ...lessonActs, ...readActs,
   ...friendActs,
   ...duelActs,
   ...chatActs,
@@ -1607,6 +1662,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'file' && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ''; }
 });
 document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'oku-cumle') { e.preventDefault(); return e.target.click(); }
   if (e.target.id === 'msg' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('#say').requestSubmit(); }
   if (e.key === 'Escape' && chat && !dlg.open) return closeChat();
   if (e.key === 'Escape' && quiz) full.querySelector('[data-act=close]').click(); else if (e.key === 'Escape' && openNote) closeNote(); });

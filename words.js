@@ -272,6 +272,16 @@ blue|adj|mavi|She has blue eyes.
 Chinese|adj|Çince, Çinli|We love Chinese food.
 again|adv|yeniden, bir daha|Please say it again.
 grandmother|n|büyükanne|My grandmother makes great soup.
+animal|n|hayvan|What is your favourite animal?
+clock|n|saat (duvar ya da masa saati)|The clock on the wall is wrong.
+number|n|sayı, numara|What is your phone number?
+warm|adj|ılık, sıcak|It is warm today.
+television|n|televizyon|We watch television in the evening.
+uncle|n|amca, dayı|My uncle lives in Ankara.
+aunt|n|teyze, hala|My aunt is a teacher.
+guitar|n|gitar|He plays the guitar very well.
+piano|n|piyano|She can play the piano.
+radio|n|radyo|I listen to the radio in the car.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?
@@ -558,6 +568,16 @@ pleased|adj|memnun|I'm pleased to meet you.
 cousin|n|kuzen|My cousin lives in Germany.
 become|v|olmak|She wants to become a doctor.
 card|n|kart|I wrote a birthday card for her.
+mountain|n|dağ|There is snow on the mountain.
+town|n|kasaba|They live in a small town.
+upstairs|adv|üst katta, yukarıya|The bathroom is upstairs.
+downstairs|adv|alt katta, aşağıya|He is waiting downstairs.
+stairs|n|merdiven|Be careful on the stairs.
+lamp|n|lamba|Turn on the lamp, please.
+lucky|adj|şanslı|You are very lucky!
+part|n|parça, bölüm|This is the best part of the film.
+wedding|n|düğün|Their wedding is in June.
+elephant|n|fil|An elephant never forgets.
 `,
 B1: `
 achieve|v|başarmak, elde etmek|You can achieve your goals with practice.
@@ -810,6 +830,23 @@ quality|n|kalite|The quality is very good.
 slim|adj|ince, zarif|She is tall and slim.
 thief|n|hırsız|The thief ran away.
 waste|v|boşa harcamak|Don't waste water.
+silence|n|sessizlik|There was a long silence after his answer.
+guard|n|bekçi, güvenlik görevlisi|The guard closed the gate at six.
+throw away|v|çöpe atmak|Don't throw away that box.
+impossible|adj|imkânsız|It is impossible to sleep here.
+several|adj|birkaç, birçok|I have seen that film several times.
+moment|n|an|Wait a moment, please.
+subject|n|konu, okul dersi|Let's change the subject.
+tower|n|kule|You can see the tower from here.
+curtain|n|perde|Close the curtain, the sun is in my eyes.
+local|adj|yerel, yöresel|We bought fruit at the local market.
+prison|n|hapishane|He spent two years in prison.
+adventure|n|macera|Our trip was a real adventure.
+excuse|n|bahane, mazeret|That is not a good excuse.
+gate|n|bahçe kapısı, büyük kapı|Please shut the gate behind you.
+invitation|n|davetiye, davet|Thank you for the invitation.
+century|n|yüzyıl|The bridge was built in the last century.
+record|n|rekor, kayıt|She broke the world record.
 `,
 B2: `
 acknowledge|v|kabul etmek, onaylamak|He refused to acknowledge his mistake.
@@ -993,6 +1030,14 @@ affordable|adj|hesaplı|We found an affordable flat.
 skinny|adj|sıska|The dog was hungry and skinny.
 stingy|adj|cimri|Don't be so stingy with your money.
 naturally|adv|doğal olarak|Children are naturally curious.
+laboratory|n|laboratuvar|The samples were sent to a laboratory.
+discovery|n|keşif, buluş|It was an important discovery.
+architect|n|mimar|The architect showed us the plans.
+judge|n|yargıç, jüri üyesi|The judge asked him one question.
+abandoned|adj|terk edilmiş|They found an abandoned house in the forest.
+expert|n|uzman|Ask an expert before you decide.
+athlete|n|sporcu, atlet|An athlete needs a lot of sleep.
+belief|n|inanç|It is a common belief that cats hate water.
 `,
 C1: `
 alleviate|v|hafifletmek|This medicine should alleviate the pain.
