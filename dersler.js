@@ -191,7 +191,7 @@ b Bu bir yumurta. (yakında)|This is an egg.|a|a
 b Onlar kitap değil.|They are not books.|book|p
 b Şu ne? (uzakta)|What is that?|are|t
 c Bu bir araba. (yakında)|This is a car.|a
-c İki elma|two apples|p
+c İki elma|two apples / 2 apples|p
 l two phones|a phone|three phones|p
 l That is a chair.|This is a chair.|That is a table.|t
 l They are books.|It is a book.|They are bags.|p
@@ -267,7 +267,7 @@ t You ___ a book every day.|read|are|are read|f
 t Arkadaşlarım kahve içer.|My friends drink coffee.|My friends coffee drink.|My friends are drink coffee.|o
 g I ___ up at six.|get|Altıda kalkarım.|f
 g We go ___ work every day.|to|Her gün işe gideriz.|g
-g They ___ breakfast every day.|eat|Her gün kahvaltı ederler.|f
+g They ___ breakfast every day.|eat / have|Her gün kahvaltı ederler.|f
 b Almanya'da yaşıyorum.|I live in Germany.|am|f
 b Her gün kahve içerim.|I drink coffee every day. / Every day I drink coffee.|am|o
 b Onlar okula gider.|They go to school.|are|f
@@ -398,10 +398,10 @@ g They start ___ nine o'clock.|at|Saat dokuzda başlarlar.|a
 g I go to school ___ Monday.|on|Pazartesi okula giderim.|o
 g She reads ___ the morning.|in|Sabahları okur.|i
 b Genelde yedide bitiririm.|I usually finish at seven.|on|v
-b Pazar günü asla çalışmaz. (Ali)|He never works on Sunday.|doesn't|n
+b Pazar günü asla çalışmaz. (Ali)|He never works on Sunday. / On Sunday he never works.|doesn't|n
 b Saat kaçta kalkarsın?|What time do you get up?|are|s
 b Kışın hep yorgunuz.|We are always tired in winter. / In winter we are always tired.|on|v
-c Yedide kalkarım.|I get up at seven. / I get up at 7. / I get up at seven o'clock.|a
+c Yedide kalkarım.|I get up at seven. / I get up at 7. / I get up at seven o'clock. / I get up at 7 o'clock.|a
 c Pazartesi çalışırım.|I work on Monday. / I work on Mondays. / On Monday I work. / On Mondays I work.|o
 l I finish at five.|I finish at nine.|I start at five.|a
 l She never drinks milk.|She sometimes drinks milk.|She never drinks tea.|v
@@ -444,7 +444,7 @@ b Paran var mı?|Do you have money?|are|q
 b Annemin yeni bir telefonu var.|My mother has a new phone.|have|s
 b Köpeğimiz yok.|We don't have a dog.|aren't|d
 c Bir arabam var.|I have a car. / I have got a car.|h
-c Vaktim yok.|I don't have time. / I have no time.|d
+c Vaktim yok.|I don't have time. / I have no time. / I haven't got time. / I don't have any time.|d
 l She has a dog.|He has a dog.|She has a cat.|s
 l I don't have a car.|I have a car.|I don't have a cat.|d
 l Do you have a bicycle?|Do they have a bicycle?|Do you have a garden?|q
@@ -616,7 +616,7 @@ b Müzik dinliyorum.|I am listening to music.|listen|b
 b Annem mutfakta yemek pişiriyor.|My mother is cooking in the kitchen.|cooks|b
 b Şu an çalışmıyorum.|I am not working now. / Now I am not working.|don't|n
 b Ne yapıyorsun?|What are you doing?|do|q
-c Kitap okuyorum. (şu an)|I am reading a book. / I am reading a book now. / I am reading a book right now.|b
+c Kitap okuyorum. (şu an)|I am reading a book. / I am reading a book now. / I am reading a book right now. / I am reading. / I am reading now.|b
 c Bekliyoruz. (şu an)|We are waiting. / We are waiting now. / We are waiting right now.|b
 l He is eating.|He is reading.|She is eating.|b
 l We are walking in the park.|We are working in the park.|They are walking in the park.|b
@@ -915,7 +915,7 @@ g Can you help ___? We are late.|us|Bize yardım edebilir misin? Geç kaldık.|s
 b Onu seviyorum. (Tom)|I love him.|he|k
 b Bana kitabı ver.|Give me the book.|my|s
 b Bizimle gel.|Come with us.|we|e
-b Onları tanımıyorum.|I don't know them.|they|c
+b Onları tanımıyorum.|I don't know them.|they|s
 c Beni ara.|Call me.|s
 c Onu tanıyorum. (Elif)|I know her.|k
 l I called him.|I called her.|I call him.|k
@@ -957,11 +957,11 @@ g I ___ like some soup, please.|would / 'd|Çorba alayım lütfen.|l
 g Would you like a cup ___ coffee?|of|Bir fincan kahve ister misiniz?|o
 g ___ I have a glass of milk?|Can / Could / May|Bir bardak süt alabilir miyim?|c
 b Ne içmek istersiniz?|What would you like to drink?|do|t
-b Menüyü alabilir miyim lütfen?|Can I have the menu, please?|am|c
+b Menüyü alabilir miyim lütfen?|Can I have the menu, please? / Can I please have the menu? / Please can I have the menu?|am|c
 b Bir fincan çay istiyorum. (kibarca)|I would like a cup of tea.|am|o
 b Biraz ekmek ister misiniz?|Would you like some bread?|are|w
 c Bir çay istiyorum lütfen. (kibarca)|I'd like a tea, please. / I'd like tea, please. / I'd like some tea, please. / I'd like a cup of tea, please.|l
-c Bir bardak su alabilir miyim?|Can I have a glass of water? / Could I have a glass of water? / May I have a glass of water?|c
+c Bir bardak su alabilir miyim?|Can I have a glass of water? / Could I have a glass of water? / May I have a glass of water? / Can I get a glass of water?|c
 l I'd like some fish.|I like fish.|I'd like some cheese.|l
 l Would you like some tea?|Would you like some cheese?|Do you like tea?|w
 l Can I have the bill?|Can I have the menu?|Can I have the milk?|c
@@ -1040,9 +1040,9 @@ t Ödevimi yapmam gerek.|I have to do my homework.|I have do my homework.|I am h
 t Yarın çalışmak zorunda değilim.|I don't have to work tomorrow.|I have not work tomorrow.|I'm not have to work tomorrow.|n
 t Yesterday I ___ go to the doctor.|had to|have to|has to|p
 t We have to ___ early.|leave|leaves|left|h
-g My father ___ to work tonight.|has|Babamın bu gece çalışması gerek.|s
-g Do you ___ to go?|have|Gitmen gerekiyor mu?|q
-g He doesn't ___ to pay.|have|Ödemek zorunda değil.|n
+g My father ___ to work tonight.|has / needs|Babamın bu gece çalışması gerek.|s
+g Do you ___ to go?|have / need|Gitmen gerekiyor mu?|q
+g He doesn't ___ to pay.|have / need|Ödemek zorunda değil.|n
 b Erken kalkmam gerek.|I have to get up early.|am|h
 b Beklemek zorunda değilsin.|You don't have to wait.|aren't|n
 b Ders çalışması gerek. (Elif)|She has to study.|have|s
@@ -1178,7 +1178,7 @@ b Hiç Kanada'da bulundun mu?|Have you ever been to Canada?|did|q
 b Bu kitabı iki kez okudum.|I have read this book twice.|has|h
 b Geçen yaz Almanya'ya gittik.|We went to Germany last summer. / Last summer we went to Germany.|have|z
 c Kanada'da hiç bulunmadım.|I have never been to Canada. / I haven't been to Canada. / I haven't ever been to Canada.|e
-c Onu iki kez gördüm. (Ali)|I have seen him twice. / I saw him twice.|v
+c Onu iki kez gördüm. (Ali)|I have seen him twice. / I saw him twice. / I have seen him two times. / I saw him two times.|v
 l I have been to Canada.|I am going to Canada.|He has been to Canada.|h
 l She has eaten.|She was eating.|She hasn't eaten.|v
 l Have you tried it?|Did you try it?|Have they tried it?|q
@@ -1257,7 +1257,7 @@ t Daha çok su içmelisin.|You should drink more water.|You should to drink more
 t Sugar is bad for you. You ___ eat it every day.|shouldn't|don't should|should|o
 t She ___ be at school at eight. It is a rule.|must|musts|must to|z
 g You ___ go to bed late.|shouldn't / should not|Geç yatmasan iyi olur.|o
-g ___ I call her?|Should|Onu arasam mı?|q
+g ___ I call her?|Should / Shall|Onu arasam mı?|q
 g You ___ stop here. It is a rule.|must / have to|Burada durmak zorundasın. Kural böyle.|z
 b Doktora görünsen iyi olur.|You should see a doctor.|to|o
 b Burada koşmak yasak.|You mustn't run here.|don't|y
@@ -1376,13 +1376,14 @@ N u|"Eskiden …-erdim" → *used to* + yalın fiil. Kişiye göre değişmez.
 N n|Olumsuz: *didn't use to*. *Did* varken *-d* düşer.
 N q|Soru: *Did you use to…?* Burada da *use* yazılır.
 N p|Bir kez olmuş şeyde *used to* değil düz geçmiş zaman gelir.
+N k|Şimdiki durum geniş zamanla söylenir, kısa hâli *do / does* ile kurulur: *Now he doesn't*.
 t I used to ___ in a village.|live|lived|living|u
 t She ___ be a nurse.|used to|use to|is used|u
 t They didn't ___ like fish.|use to|used to|using to|n
 t ___ you use to play in this park?|Did|Were|Have|q
 t Eskiden bir kedimiz vardı.|We used to have a cat.|We use to have a cat.|We used to having a cat.|u
 t I ___ a film yesterday.|watched|used to watch|use to watch|p
-t He used to smoke. Now he ___.|doesn't|didn't|isn't|u
+t He used to smoke. Now he ___.|doesn't|didn't|isn't|k
 t Eskiden kahve sevmezdim.|I didn't use to like coffee.|I didn't used liking coffee.|I don't use to like coffee.|n
 g My father used ___ work in a bank.|to|Babam eskiden bankada çalışırdı.|u
 g Did she ___ to live here?|use|Eskiden burada mı yaşardı?|q
@@ -1421,7 +1422,7 @@ N n|"-mezse" → *if … don't / doesn't*.
 N o|Sıra: *if*, kişi, fiil. İki bölüm yer değiştirebilir.
 t If it ___, we'll stay at home.|rains|will rain|raining|p
 t If you call me, I ___ help you.|will|am|do|w
-t If she ___ late, we'll start without her.|is|will be|be|s
+t If she ___ late, we'll start without her.|is|will be|be|p
 t We ___ miss the bus if we don't hurry.|will|are|have|w
 t If he ___ come, I'll be sad.|doesn't|won't|isn't|n
 t Vaktim olursa seni ararım.|If I have time, I'll call you.|If I will have time, I call you.|I have time if, I'll call you.|p
@@ -1522,7 +1523,7 @@ b Müzik dinlemekten hoşlanırım.|I enjoy listening to music.|listen|g
 b Gitmeye karar verdi. (Elif)|She decided to go.|going|t
 b Beklemek istemiyorum.|I don't want to wait.|waiting|t
 c İngilizce öğrenmek istiyorum.|I want to learn English. / I would like to learn English.|t
-c Okumaktan hoşlanırım.|I enjoy reading. / I like reading. / I love reading. / I like to read.|g
+c Okumaktan hoşlanırım.|I enjoy reading. / I like reading. / I love reading. / I like to read. / I love to read.|g
 l I want to go.|I want to know.|He wants to go.|t
 l She stopped working.|She started working.|She stopped walking.|g
 l We like cooking.|We like cookies.|They like cooking.|b
@@ -1653,7 +1654,7 @@ b Hiçbir şey görmedim.|I didn't see anything.|nothing|a
 b Herkes mutlu.|Everyone is happy.|are|e
 b Evde kimse yok.|There is nobody at home.|not|n
 c Kimse bilmiyor.|Nobody knows. / No one knows.|n
-c Bir şey yemek istiyorum.|I want to eat something. / I would like to eat something.|s
+c Bir şey yemek istiyorum.|I want to eat something. / I would like to eat something. / I want something to eat. / I would like something to eat.|s
 l Someone called you.|Nobody called you.|Someone told you.|s
 l Everything is OK.|Everyone is OK.|Nothing is OK.|k
 l I don't need anything.|I don't need anyone.|I need everything.|a
@@ -1692,12 +1693,12 @@ t This cake is ___.|good|well|goodly|b
 g Please read it ___. (careful)|carefully|Lütfen onu dikkatlice oku.|l
 g She sings very ___. (good)|well|Çok iyi şarkı söyler.|w
 g They live ___. (happy)|happily|Mutlu yaşıyorlar.|y
-b İngilizceyi iyi konuşuyorsun.|You speak English well.|good|w
-b Bebek sessizce uyuyor.|The baby is sleeping quietly.|quiet|l
+b İngilizceyi iyi konuşuyorsun.|You speak English well.|better|w
+b Bebek sessizce uyuyor.|The baby is sleeping quietly. / The baby is quietly sleeping.|quiet|l
 b Bu otobüs yavaş.|This bus is slow.|slowly|b
-b Çok hızlı koştu. (Tom)|He ran very fast.|quickly|i
+b Çok hızlı koştu. (Tom)|He ran very fast.|quick|i
 c Dikkatli sür.|Drive carefully.|l
-c Çok çalışıyorum.|I work hard. / I work very hard. / I work a lot. / I am working hard.|i
+c Çok çalışıyorum.|I work hard. / I work very hard. / I work a lot. / I am working hard. / I study hard. / I study a lot. / I am studying hard.|i
 l He speaks quietly.|He speaks quickly.|She speaks quietly.|l
 l She cooks well.|She cooks a lot.|He cooks well.|w
 l They walked slowly.|They worked slowly.|They walk slowly.|l
@@ -1741,7 +1742,7 @@ b Yemek yediğimiz restoran|the restaurant where we ate|who|w
 b Bankada çalışan bir arkadaşım var.|I have a friend who works in a bank.|which|p
 b Çiçek satan dükkân nerede?|Where is the shop that sells flowers?|who|t
 c Kanada'da yaşayan bir arkadaşım var.|I have a friend who lives in Canada. / I have a friend that lives in Canada. / I have got a friend who lives in Canada.|p
-c Çalıştığım yer burası.|This is the place where I work. / This is where I work.|w
+c Çalıştığım yer burası.|This is the place where I work. / This is where I work. / The place where I work is here.|w
 l the man who lives here|the man who left here|the men who live here|p
 l This is the shop that sells milk.|This is the shop that sells meat.|This is the shop where I buy milk.|t
 l This is the place where we met.|This is the place where we ate.|This is the plate that we made.|w
@@ -1785,7 +1786,7 @@ b Henüz yemek yemedim.|I haven't eaten yet.|already|y
 b O filmi zaten gördük.|We have already seen that film.|yet|a
 b Ödevini bitirdin mi?|Have you finished your homework yet?|did|y
 c Henüz başlamadım.|I haven't started yet. / I have not begun yet.|y
-c Az önce çıktı. (Elif)|She has just left. / She just left. / She has just gone out.|j
+c Az önce çıktı. (Elif)|She has just left. / She just left. / She has just gone out. / She just went out.|j
 l She has just called.|She has just come.|He has just called.|j
 l I've already paid.|I've already played.|I haven't paid.|a
 l They haven't left yet.|They have already left.|They haven't lost yet.|y
@@ -1871,7 +1872,7 @@ b Yarın kar yağabilir.|It might snow tomorrow. / Tomorrow it might snow.|is|m
 b Yorgun olmalısın.|You must be tired.|are|k
 b Partiye gelmeyebilirim.|I might not come to the party.|don't|n
 b O kadın öğretmenimiz olamaz.|That woman can't be our teacher.|mustn't|c
-c Evde olabilirler.|They might be at home. / They may be at home. / They could be at home. / Maybe they are at home.|m
+c Evde olabilirler.|They might be at home. / They may be at home. / They could be at home. / Maybe they are at home. / They might be home. / They may be home.|m
 c Bu doğru olamaz.|This can't be true. / That can't be true. / It can't be true.|c
 l He must be at home.|He might be at home.|He can't be at home.|k
 l It might snow.|It might not snow.|It must snow.|m
@@ -2084,15 +2085,15 @@ t He passed the exam ___ his bad English.|despite|despite of|although|d
 t Geç olmasına rağmen uyumadık.|Although it was late, we didn't sleep.|Although it was late, but we didn't sleep.|Despite it was late, we didn't sleep.|a
 t Soğuğa rağmen yüzdük.|We swam in spite of the cold.|We swam although the cold.|We swam in spite the cold.|s
 t ___ he has a car, he walks to work.|Although|However|In spite of|a
-g ___ I was hungry, I didn't eat.|although / though|Aç olmama rağmen yemedim.|a
+g ___ I was hungry, I didn't eat.|although / though / even though|Aç olmama rağmen yemedim.|a
 g We played football in ___ of the snow.|spite|Kara rağmen futbol oynadık.|s
-g The hotel was small. ___, it was very clean.|however|Otel küçüktü. Yine de çok temizdi.|h
+g The hotel was small. ___, it was very clean.|however / still / nevertheless|Otel küçüktü. Yine de çok temizdi.|h
 b Zengin olmasına rağmen mutlu değil. (Ali)|Although he is rich, he isn't happy. / He isn't happy although he is rich.|but|b
 b Yağmura rağmen yürüdük.|We walked despite the rain. / Despite the rain we walked.|of|d
 b Yorgun olmama rağmen çalıştım.|Although I was tired, I worked. / I worked although I was tired.|but|a
 b Kara rağmen geldiler.|They came in spite of the snow. / In spite of the snow they came.|although|s
 c Yağmura rağmen dışarı çıktık.|We went out in spite of the rain. / We went out despite the rain. / In spite of the rain, we went out. / Despite the rain, we went out.|s
-c Geç olmasına rağmen kaldım.|Although it was late, I stayed. / I stayed although it was late. / Though it was late, I stayed. / Even though it was late, I stayed.|a
+c Geç olmasına rağmen kaldım.|Although it was late, I stayed. / I stayed although it was late. / Though it was late, I stayed. / Even though it was late, I stayed. / I stayed even though it was late.|a
 l Although it was cold, we swam.|Although it was old, we swam.|Because it was cold, we swam.|a
 l We went out despite the rain.|We went out before the rain.|We went out after the rain.|s
 l However, she was happy.|However, he was happy.|However, she was hungry.|h
@@ -2127,12 +2128,12 @@ t They are ___ nice people.|such|so|such a|p
 t It was so cold ___ we stayed at home.|that|than|what|t
 t There were ___ many people in the shop.|so|such|such a|m
 t Öyle güzel bir gün ki.|It is such a beautiful day.|It is so a beautiful day.|It is such beautiful day.|a
-t O kadar yorgundum ki erken uyudum.|I was so tired that I slept early.|I was such tired that I slept early.|I was so tired than I slept early.|s
+t O kadar yorgundum ki erken yattım.|I was so tired that I went to bed early.|I was such tired that I went to bed early.|I was so tired than I went to bed early.|s
 t We had ___ bad weather last week.|such|so|such a|p
 g He runs ___ fast that nobody can catch him.|so|O kadar hızlı koşuyor ki kimse onu yakalayamıyor.|s
 g She has ___ a big house.|such|Öyle büyük bir evi var ki.|u
 g It was so hot ___ we couldn't sleep.|that|O kadar sıcaktı ki uyuyamadık.|t
-b Çok iyi bir öğretmen, öyle iyi ki. (Elif)|She is such a good teacher.|so|a
+b Öyle iyi bir öğretmen ki. (Elif)|She is such a good teacher.|so|a
 b O kadar pahalıydı ki almadım.|It was so expensive that I didn't buy it.|such|s
 b O kadar çok insan vardı ki.|There were so many people.|such|m
 b Öyle iyi arkadaşlar ki.|They are such good friends.|a|p
@@ -2265,7 +2266,7 @@ g He had his car ___. (repair)|repaired|Arabasını tamir ettirdi.|v
 g We are going to ___ the walls painted.|have / get|Duvarları boyatacağız.|z
 g Where do you have your hair ___?|cut|Saçını nerede kestiriyorsun?|v
 b Arabamı yıkattım.|I had my car washed.|wash|o
-b Evi geçen yıl boyattık.|We had the house painted last year.|paint|o
+b Evi geçen yıl boyattık.|We had the house painted last year. / Last year we had the house painted.|paint|o
 b Telefonunu tamir ettirdi. (Ali)|He had his phone repaired.|did|o
 b Saçımı kestirmem gerekiyor.|I need to have my hair cut.|cutting|o
 c Saçımı dün kestirdim.|I had my hair cut yesterday. / I got my hair cut yesterday. / Yesterday I had my hair cut.|o
@@ -2286,7 +2287,7 @@ K *Would rather* "tercih ederim, yeğlerim" demektir. Ardından yalın fiil geli
 K İki şeyi *than* ile karşılaştırırız: *I'd rather walk than drive*.
 K *Had better* "yapsan iyi olur" demektir. Uyarı içerir: *You had better hurry*.
 K *Had better* geçmişi anlatmaz, şimdi ya da gelecek içindir. Ardından yalın fiil gelir.
-K Olumsuzda *not* sona gelir: *I'd rather not go. You'd better not go.*
+K Olumsuzda *not*, *rather* ya da *better* ardından gelir: *I'd rather not go. You'd better not go.*
 X I would rather drink tea than coffee.|Kahve yerine çay içmeyi tercih ederim.
 X We had better leave now.|Şimdi çıksak iyi olur.
 X I'd rather not talk about it.|Bunu konuşmamayı tercih ederim.
@@ -2298,7 +2299,7 @@ N f|İkisinden sonra da yalın fiil gelir, *to* yok.
 N t|İki seçeneği *than* karşılaştırır.
 N n|Olumsuzda *not*, *rather* ya da *better* ardından gelir.
 t I would rather ___ at home tonight.|stay|to stay|staying|f
-t You had ___ see a doctor.|better|rather|best|h
+t You had ___ see a doctor.|better|rather|good|h
 t I'd rather walk ___ take the bus.|than|that|from|t
 t You had better ___ late.|not be|don't be|not to be|n
 t It's raining. We ___ better take an umbrella.|had|would|have|h
@@ -2312,7 +2313,7 @@ b Erken yatsan iyi olur.|You had better go to bed early.|would|h
 b Yürümeyi tercih ederim.|I would rather walk.|to|r
 b Geç kalmasan iyi olur.|You had better not be late.|don't|n
 b Kahve yerine çay içmeyi tercih ederim.|I would rather drink tea than coffee.|from|t
-c Evde kalmayı tercih ederim.|I would rather stay at home. / I would rather stay home. / I would prefer to stay at home. / I prefer to stay at home.|r
+c Evde kalmayı tercih ederim.|I would rather stay at home. / I would rather stay home. / I would prefer to stay at home. / I prefer to stay at home. / I prefer staying at home.|r
 c Bir doktora görünsen iyi olur.|You had better see a doctor. / You'd better see a doctor. / You had better go to a doctor. / You'd better go to a doctor.|h
 l You'd better go.|You'd better not go.|You never go.|h
 l I'd rather not eat.|I'd rather eat.|I'd rather not sleep.|n
@@ -2354,7 +2355,7 @@ g I'll turn on the light so ___ you can see.|that|Görebilesin diye ışığı a
 g He is saving money in ___ to buy a car.|order|Araba almak için para biriktiriyor.|i
 b İngilizce öğrenmek için buraya geldim.|I came here to learn English.|for|t
 b Herkes anlayabilsin diye yavaş konuş.|Speak slowly so that everyone can understand.|order|s
-b Sınavı geçmek için çok çalıştı. (Elif)|She studied hard in order to pass the exam.|for|i
+b Sınavı geçmek için çok çalıştı. (Elif)|She studied hard in order to pass the exam. / In order to pass the exam, she studied hard.|for|i
 b Bir kahve için dışarı çıktık.|We went out for a coffee.|to|f
 c Seni görmek için geldim.|I came to see you. / I came here to see you. / I came in order to see you.|t
 c Araba almak için para biriktiriyorum.|I am saving money to buy a car. / I am saving money in order to buy a car. / I am saving to buy a car.|t
@@ -2533,7 +2534,7 @@ b Kahve içmek için durduk.|We stopped to have a coffee.|having|p
 b Beni aramayı unutma.|Don't forget to call me.|calling|d
 b Onunla tanıştığımı hatırlıyorum. (Elif)|I remember meeting her.|to|r
 b Erken yatmayı dene.|Try going to bed early.|go|e
-c Çalışmayı bıraktım.|I stopped working. / I have stopped working. / I quit working.|s
+c Çalışmayı bıraktım.|I stopped working. / I have stopped working. / I quit working. / I stopped studying.|s
 c Kapıyı kilitlemeyi unutma.|Don't forget to lock the door. / Remember to lock the door.|d
 l He stopped to eat.|He stopped eating.|He started to eat.|p
 l I remember calling her.|I remembered to call her.|I don't remember calling her.|r
@@ -2566,7 +2567,7 @@ N g|Bu bağlaçlardan sonra *will* gelmez, geniş zaman gelir.
 t I won't go ___ you come with me.|unless|in case|as long as|u
 t Take an umbrella ___ it rains.|in case|unless|even if|c
 t You can use my car ___ you drive carefully.|as long as|unless|even if|l
-t We will play ___ it rains. We love football!|even if|unless|in case|e
+t We don't mind getting wet. We will play ___ it rains.|even if|unless|in case|e
 t Unless you ___, you will be late.|hurry|don't hurry|will hurry|n
 t I'll take some food in case we ___ hungry.|get|will get|got to|g
 t Sessiz olduğun sürece kalabilirsin.|You can stay as long as you are quiet.|You can stay unless you are quiet.|You can stay in case you are quiet.|l
@@ -2574,10 +2575,10 @@ t Yorgun olsam bile gelirim.|I will come even if I am tired.|I will come unless 
 g ___ you study, you won't pass the exam.|unless|Çalışmazsan sınavı geçemezsin.|u
 g Take a coat in ___ it gets cold.|case|Hava soğur diye bir mont al.|c
 g You can go out as ___ as you come back early.|long|Erken dönmen şartıyla dışarı çıkabilirsin.|l
-b Sen gelmedikçe gitmem.|I won't go unless you come.|don't|n
+b Sen gelmedikçe gitmem.|I won't go unless you come. / Unless you come, I won't go.|don't|n
 b Acıkırız diye biraz ekmek al.|Take some bread in case we get hungry.|will|c
-b Yağmur yağsa bile yürüyeceğiz.|We will walk even if it rains.|unless|e
-b Dikkatli olduğun sürece onu kullanabilirsin.|You can use it as long as you are careful.|unless|l
+b Yağmur yağsa bile yürüyeceğiz.|We will walk even if it rains. / Even if it rains, we will walk.|unless|e
+b Dikkatli olduğun sürece onu kullanabilirsin.|You can use it as long as you are careful. / As long as you are careful, you can use it.|unless|l
 c Acele etmezsen geç kalırsın.|Unless you hurry, you will be late. / You will be late unless you hurry. / If you don't hurry, you will be late. / You will be late if you don't hurry.|u
 c Yağmur yağsa bile gideceğim.|I will go even if it rains. / Even if it rains, I will go. / I am going to go even if it rains.|e
 l I'll go unless it rains.|I'll go even if it rains.|I'll go when it rains.|u
@@ -2617,7 +2618,7 @@ t Konuştuğum kişi çok kibardı.|The person I spoke to was very kind.|The per
 t This car, ___ is very old, was my father's.|which|that|who|x
 g I met a girl ___ father is a famous writer.|whose|Babası ünlü bir yazar olan bir kızla tanıştım.|w
 g It rained all day, ___ was a pity.|which|Bütün gün yağmur yağdı, bu da üzücüydü.|h
-g The chair I'm sitting ___ is broken.|on|Üzerinde oturduğum sandalye kırık.|p
+g The chair I'm sitting ___ is broken.|on / in|Üzerinde oturduğum sandalye kırık.|p
 b Kardeşi arkadaşım olan kızı gördüm.|I saw the girl whose brother is my friend.|her|w
 b Dün aldığım telefon kırık.|The phone I bought yesterday is broken.|it|o
 b Geç geldi, bu da annemi kızdırdı. (Tom)|He came late, which made my mother angry.|that|h
@@ -2661,9 +2662,9 @@ t We stayed at the party ___ midnight.|until|by|by the time|b
 g At nine o'clock I will be ___ to work. (drive)|driving|Saat dokuzda işe gidiyor olacağım.|s
 g They will ___ left before we arrive.|have|Biz varmadan çıkmış olacaklar.|f
 g I will be home ___ ten at the latest.|by|En geç onda evde olurum.|b
-b Cumaya kadar bitirmiş olacağım.|I will have finished by Friday.|until|f
-b Yarın bu saatte çalışıyor olacağız.|This time tomorrow we will be working.|have|s
-b Sen geldiğinde yemeği yapmış olacağım.|By the time you come, I will have made dinner.|until|t
+b Cumaya kadar bitirmiş olacağım.|I will have finished by Friday. / By Friday I will have finished.|until|f
+b Yarın bu saatte çalışıyor olacağız.|This time tomorrow we will be working. / We will be working this time tomorrow.|have|s
+b Sen geldiğinde yemeği yapmış olacağım.|By the time you come, I will have made dinner. / I will have made dinner by the time you come.|until|t
 b Raporu yazmış olacak. (Elif)|She will have written the report.|wrote|v
 c Seni bekliyor olacağım.|I will be waiting for you.|s
 c Yediye kadar bitirmiş olacaklar.|They will have finished by seven. / By seven they will have finished.|f
@@ -2710,7 +2711,7 @@ b Çok zengin olduğuna inanılıyor. (Ali)|He is believed to be very rich.|that
 b Evin çok eski olduğu söyleniyor.|It is said that the house is very old.|to|i
 b Fiyatların artması bekleniyor.|Prices are expected to rise.|expect|b
 c Zengin olduğu söyleniyor. (Ali)|He is said to be rich. / It is said that he is rich. / People say that he is rich. / People say he is rich. / They say that he is rich. / They say he is rich.|p
-c Bir kitap yazdığı söyleniyor. (Elif)|She is said to have written a book. / It is said that she wrote a book. / It is said that she has written a book. / People say that she wrote a book. / People say she wrote a book.|h
+c Bir kitap yazdığı söyleniyor. (Elif)|She is said to have written a book. / It is said that she wrote a book. / It is said that she has written a book. / People say that she wrote a book. / People say she wrote a book. / They say that she wrote a book. / They say she wrote a book. / People say that she has written a book. / People say she has written a book.|h
 l He is said to be honest.|He said he was honest.|He isn't said to be honest.|p
 l She is believed to have left.|She is believed to leave.|She believes he has left.|h
 l It is said that he is famous.|It is sad that he is famous.|He said that he is famous.|i
@@ -2718,7 +2719,7 @@ e She is known to be a good teacher.|İyi bir öğretmen olarak bilinir.|p`,
 
 'a63|Yardım etmeyi teklif etti|Söz vermek, önermek, reddetmek': `
 D Can|What did Tom say about the broken window?|Tom kırık cam hakkında ne dedi?
-D Anna|He admitted breaking it and apologised for being late to tell us.|Kırdığını kabul etti ve bize geç söylediği için özür diledi.
+D Anna|He admitted breaking it and apologised for not telling us sooner.|Kırdığını kabul etti ve bize daha erken söylemediği için özür diledi.
 D Can|Did he offer to pay for it?|Parasını ödemeyi teklif etti mi?
 D Anna|Yes, he promised to pay tomorrow.|Evet, yarın ödemeye söz verdi.
 D Can|I suggested calling a repair company.|Ben bir tamir şirketini aramayı önerdim.
@@ -2833,13 +2834,13 @@ t İhtiyacım olan şey biraz uyku.|What I need is some sleep.|That I need is so
 t Camı kıran Mary'ydi.|It was Mary who broke the window.|There was Mary who broke the window.|It was Mary which broke the window.|w
 t It was in May ___ we moved here.|that|who|what|w
 g ___ I like about him is his smile.|what|Onda sevdiğim şey gülüşü.|h
-g I ___ want to help you, believe me!|do|Sana yardım etmeyi gerçekten istiyorum, inan!|d
+g I ___ want to help you, believe me!|do / really|Sana yardım etmeyi gerçekten istiyorum, inan!|d
 g It ___ my brother who called you.|was|Seni arayan erkek kardeşimdi.|i
 b Bunu yapan Ali'ydi.|It was Ali who did this.|what|w
 b İstediğim şey bir fincan kahve.|What I want is a cup of coffee.|that|h
 b Kapıyı gerçekten kilitledim!|I did lock the door!|locked|b
 b Beni arayan Elif'ti.|It was Elif who called me.|there|i
-c Seni arayan Tom'du.|It was Tom who called you. / It was Tom that called you. / Tom was the one who called you.|w
+c Seni arayan Tom'du.|It was Tom who called you. / It was Tom that called you. / Tom was the one who called you. / The one who called you was Tom. / The person who called you was Tom.|w
 c İhtiyacım olan şey yeni bir telefon.|What I need is a new phone. / The thing I need is a new phone. / The thing that I need is a new phone.|h
 l I do like it.|I don't like it.|I'd like it.|d
 l It was my sister who came.|It was my sister who called.|It wasn't my sister who came.|i
@@ -2878,7 +2879,7 @@ t You can have ___ the red one or the blue one, not both.|either|neither|both|y
 g I speak ___ English and German.|both|Hem İngilizce hem Almanca konuşurum.|h
 g He is ___ rich nor famous.|neither|Ne zengin ne ünlü.|n
 g The film was not only long ___ also boring.|but|Film yalnızca uzun değil, aynı zamanda sıkıcıydı.|a
-b Ya bugün ya da yarın gelecek. (Elif)|She will come either today or tomorrow.|nor|y
+b Ya bugün ya da yarın gelecek. (Elif)|She will come either today or tomorrow. / She will either come today or tomorrow.|nor|y
 b Ne çay ne kahve içerim.|I drink neither tea nor coffee.|don't|o
 b Hem annem hem babam öğretmen.|Both my mother and my father are teachers.|or|h
 b O yalnızca zeki değil, aynı zamanda kibar. (Elif)|She is not only clever but also kind.|both|a
@@ -2966,7 +2967,7 @@ g The bus was ___ to be here at ten. (suppose)|supposed|Otobüsün onda burada o
 g I knew you ___ help me.|would|Bana yardım edeceğini biliyordum.|w
 b Seni arayacaktım.|I was going to call you.|would|p
 b Tam çıkmak üzereydik.|We were about to leave.|going|a
-b Bu sabah başlamamız gerekiyordu.|We were supposed to start this morning.|suppose|s
+b Bu sabah başlamamız gerekiyordu.|We were supposed to start this morning. / This morning we were supposed to start.|suppose|s
 b Hatırlarsın sanmıştım.|I thought you would remember.|will|w
 c O evi alacaktık.|We were going to buy that house.|p
 c Dokuzda gelmesi gerekiyordu. (Tom)|He was supposed to come at nine. / He was supposed to arrive at nine. / He was supposed to be here at nine.|s
@@ -3003,7 +3004,7 @@ t I wish I ___ swim.|could|would|can|k
 t It's time ___ home.|to go|we go|going|o
 t Keşke beni dinlesen.|I wish you would listen to me.|I wish you will listen to me.|I hope you listened to me.|w
 t Artık çıksak iyi olur.|It's time we left.|It's time we leave.|It was time we leave.|t
-t Söylemesen daha iyi.|I'd rather you didn't tell them.|I'd rather you don't tell them.|I'd rather not you tell them.|r
+t Onlara söylemesen daha iyi.|I'd rather you didn't tell them.|I'd rather you don't tell them.|I'd rather not you tell them.|r
 g I wish they ___ be quiet.|would|Keşke sessiz olsalar.|w
 g It's time we ___ dinner. (have)|had|Artık yemek yesek iyi olur.|t
 g I'd rather you ___ smoke here.|didn't|Burada sigara içmesen daha iyi.|r
@@ -3011,7 +3012,7 @@ b Keşke yağmur dursa.|I wish it would stop raining.|will|w
 b Artık bir iş bulsan iyi olur.|It's time you found a job.|find|t
 b Yarın gelmeni tercih ederim.|I'd rather you came tomorrow.|come|r
 b Keşke araba kullanabilsem.|I wish I could drive.|would|k
-c Keşke bana yardım etse. (Ali)|I wish he would help me.|w
+c Keşke bana yardım etse. (Ali)|I wish he would help me. / I wish he helped me.|w
 c Eve gitme vakti geldi.|It's time to go home. / It's time to go home now. / It is time we went home.|o
 l I wish you would call.|I wish you could call.|I wish you a good call.|w
 l It's time we left.|It's time we ate.|It's time to eat.|t
@@ -3053,11 +3054,11 @@ g ___ eaten too much, I couldn't sleep.|having|Çok fazla yediğim için uyuyama
 g This is a book ___ by a famous doctor. (write)|written|Bu, ünlü bir doktorun yazdığı bir kitap.|p
 b Eve yürürken seni gördüm.|Walking home, I saw you.|walked|i
 b İşi bitirince dışarı çıktık.|Having finished work, we went out.|had|h
-b Ne diyeceğini bilmediği için bekledi. (Ali)|Not knowing what to say, he waited.|don't|o
+b Ne diyeceğini bilmediği için bekledi. (Ali)|Not knowing what to say, he waited. / He waited, not knowing what to say.|don't|o
 b Türkiye'de yapılan arabalar ucuz.|Cars made in Turkey are cheap.|making|p
-c Yorgun hissettiğim için erken yattım.|Feeling tired, I went to bed early. / I went to bed early, feeling tired. / Because I felt tired, I went to bed early. / I went to bed early because I felt tired.|k
-c Kitabı okuduktan sonra filmi izledim.|Having read the book, I watched the film. / After reading the book, I watched the film. / After I read the book, I watched the film. / I watched the film after reading the book. / I watched the film after I read the book.|h
-l Having eaten, we left.|Having left, we ate.|Heaven is near, we left.|h
+c Yorgun hissettiğim için erken yattım.|Feeling tired, I went to bed early. / I went to bed early, feeling tired. / Because I felt tired, I went to bed early. / I went to bed early because I felt tired.|i
+c Kitabı okuduktan sonra filmi izledim.|Having read the book, I watched the film. / After reading the book, I watched the film. / After I read the book, I watched the film. / I watched the film after reading the book. / I watched the film after I read the book. / After I had read the book, I watched the film. / I watched the film after I had read the book.|h
+l Having eaten, we left.|Having left, we ate.|Having slept, we left.|h
 l Not feeling well, she stayed home.|Feeling well, she stayed home.|Not feeling well, she left home.|o
 l The bread made here is good.|The bread he made is good.|The bed made here is good.|p
 e Running for the bus, he fell.|Otobüse koşarken düştü.|i`,
@@ -3137,11 +3138,11 @@ t Beklemek yerine onu aradım. (Tom)|I called him instead of waiting.|I called h
 g We stayed at home instead ___ going out.|of|Dışarı çıkmak yerine evde kaldık.|g
 g On the other ___, it is very expensive.|hand|Öte yandan çok pahalı.|o
 g I didn't buy the red one. I bought the blue one ___.|instead|Kırmızısını almadım. Onun yerine mavisini aldım.|s
-b Çalışmak yerine uyudu. (Ali)|He slept instead of studying.|study|g
+b Çalışmak yerine uyudu. (Ali)|He slept instead of studying. / Instead of studying, he slept.|study|g
 b Erkek kardeşim uzun, ben ise kısayım.|My brother is tall, whereas I am short.|instead|w
 b Öte yandan burada iş yok.|On the other hand, there are no jobs here.|side|o
 b Onun yerine çay içelim.|Let's drink tea instead.|of|s
-c Otobüse binmek yerine yürüdük.|We walked instead of taking the bus. / Instead of taking the bus, we walked.|g
+c Otobüse binmek yerine yürüdük.|We walked instead of taking the bus. / Instead of taking the bus, we walked. / We walked instead of getting on the bus. / Instead of getting on the bus, we walked. / We walked instead of taking a bus.|g
 c Oda küçük. Ancak çok temiz.|The room is small. However, it is very clean.|h
 l I'll have tea instead.|I'll have tea and bread.|I'd have tea in bed.|s
 l He is rich, whereas she is poor.|He is rich because she is poor.|He is rich, but she is too.|w
@@ -3179,12 +3180,12 @@ t Bu gömleğin yıkanması gerek.|This shirt needs washing.|This shirt needs wa
 t Kendisine soru sorulmasını sever. (Elif)|She likes being asked questions.|She likes asking questions.|She likes be asked questions.|b
 g The room needs to ___ cleaned.|be|Odanın temizlenmesi gerek.|t
 g It can be ___ for by phone. (pay)|paid|Telefonla ödenebilir.|v
-g My hair needs ___. (cut)|cutting|Saçımın kesilmesi gerek.|g
-b Pencerelerin yıkanması gerek.|The windows need to be washed.|washing|t
+g My hair needs ___. (cut)|cutting / to be cut|Saçımın kesilmesi gerek.|g
+b Pencerelerin yıkanması gerek.|The windows need to be washed.|wash|t
 b Bu bugün yapılmalı.|This must be done today.|do|m
 b Kendisine yardım edilmesini sevmez. (Ali)|He doesn't like being helped.|helping|b
 b Arabanın temizlenmesi gerek.|The car needs cleaning.|be|g
-c Kapının tamir edilmesi gerek.|The door needs to be fixed. / The door needs fixing. / The door needs to be repaired. / The door needs repairing.|t
+c Kapının tamir edilmesi gerek.|The door needs to be fixed. / The door needs fixing. / The door needs to be repaired. / The door needs repairing. / The door has to be fixed. / The door has to be repaired. / The door must be fixed. / The door must be repaired.|t
 c Bu mektup bugün gönderilmeli.|This letter must be sent today. / This letter should be sent today. / This letter has to be sent today. / This letter needs to be sent today.|v
 l It must be cleaned.|It must be clean.|It must be green.|m
 l The house needs painting.|The house needs a painting.|The horse needs painting.|g
@@ -3223,8 +3224,8 @@ t Rarely does he ___ us.|call|calls|called|y
 g Never ___ I heard such a story.|have|Hiç böyle bir hikâye duymadım.|d
 g Rarely ___ they go out at night.|do|Geceleri nadiren dışarı çıkarlar.|e
 g Not only ___ it cheap, but it is also good. (be)|is|Yalnızca ucuz değil, aynı zamanda iyi.|n
-b Hiç böyle bir şey görmedim.|Never have I seen such a thing.|did|d
-b Bizi nadiren ziyaret eder. (Elif)|Rarely does she visit us.|visits|y
+b Hiç böyle bir şey görmedim. (Never ile başla)|Never have I seen such a thing.|did|d
+b Bizi nadiren ziyaret eder. (Elif, Rarely ile başla)|Rarely does she visit us.|visits|y
 b Ancak o zaman gülümsedi. (Tom)|Only then did he smile.|smiled|o
 b Yalnızca şarkı söylemedi, dans da etti. (Elif)|Not only did she sing, but she also danced.|sang|n
 c Hiç bu kadar yorgun olmamıştım. (Never ile başla)|Never have I been so tired. / Never had I been so tired. / Never have I been this tired.|d
@@ -3266,12 +3267,12 @@ t Onu tanıyor gibi. (Elif)|She seems to know him.|She seems knowing him.|She is
 g He talks as ___ he knew me.|if / though|Beni tanıyormuş gibi konuşuyor.|a
 g This tea smells ___ apples.|like|Bu çay elma gibi kokuyor.|l
 g She acts as if she ___ rich, but she is poor. (be)|were / was|Zenginmiş gibi davranıyor ama fakir.|g
-b Bugün mutlu görünüyorsun.|You look happy today.|like|s
+b Bugün mutlu görünüyorsun.|You look happy today. / Today you look happy.|like|s
 b Bir şey saklıyor gibi görünüyor. (Ali)|He seems to be hiding something.|if|e
 b Her şeyi biliyormuş gibi konuşur. (Elif)|She talks as if she knew everything.|like|g
 b Babana benziyorsun.|You look like your father.|as|l
 c Yorgun görünüyorsun.|You look tired. / You seem tired.|s
-c Beni tanıyor gibi görünüyor. (Tom)|He seems to know me. / He looks as if he knows me. / It looks as if he knows me. / It seems that he knows me.|e
+c Beni tanıyor gibi görünüyor. (Tom)|He seems to know me. / He looks as if he knows me. / It looks as if he knows me. / It seems that he knows me. / It looks like he knows me. / He looks like he knows me. / It seems he knows me. / It seems like he knows me.|e
 l You sound like your brother.|You sound like another.|You found your brother.|l
 l It looks as if they left.|It looks as if they laughed.|It looks like the left.|a
 l She seems to like it.|She seems to need it.|She seemed to like him.|e
@@ -3308,13 +3309,13 @@ t Yarın büyük ihtimalle yağmur yağacak.|It is likely to rain tomorrow.|It l
 t Cheap food is not ___ bad.|necessarily|necessary|unlikely|e
 g Prices are ___ to rise again. Everyone expects it. (like)|likely|Fiyatlar büyük ihtimalle yine artacak. Herkes bunu bekliyor.|l
 g He ___ to be late on Mondays. (tend)|tends|Pazartesileri genelde geç kalır.|t
-g You are ___ to pass. You have studied so hard!|bound|Mutlaka geçersin. O kadar çok çalıştın ki!|b
+g You are ___ to pass. You have studied so hard!|bound / sure / certain|Mutlaka geçersin. O kadar çok çalıştın ki!|b
 b Kabul etmesi pek olası değil. (Elif)|She is unlikely to agree.|not|u
-b Kışın genelde erken yatarım.|I tend to go to bed early in winter.|am|t
-b Bir ölçüde sana katılıyorum.|I agree with you to some extent.|side|e
+b Kışın genelde erken yatarım.|I tend to go to bed early in winter. / In winter I tend to go to bed early.|am|t
+b Bir ölçüde sana katılıyorum.|I agree with you to some extent. / To some extent I agree with you.|side|e
 b Mutlaka öğrenecekler.|They are bound to find out.|will|b
-c Büyük ihtimalle geç kalacak. (Tom)|He is likely to be late. / It is likely that he will be late. / He will probably be late.|l
-c Gelmeleri pek olası değil.|They are unlikely to come. / They are not likely to come. / It is unlikely that they will come.|u
+c Büyük ihtimalle geç kalacak. (Tom)|He is likely to be late. / It is likely that he will be late. / He will probably be late. / He will likely be late.|l
+c Gelmeleri pek olası değil.|They are unlikely to come. / They are not likely to come. / It is unlikely that they will come. / They probably won't come.|u
 l He is likely to call.|He is unlikely to call.|He'd like to call.|l
 l They tend to agree.|They intend to agree.|They tend to argue.|t
 l Not necessarily.|It's necessary.|Not recently.|e
@@ -3357,7 +3358,7 @@ b Her gün alması şart. (Ali)|It is essential that he take it every day.|takes
 b Kalmamda ısrar ettiler.|They insisted that I stay.|stayed|g
 b Beklememesini öneririm. (Elif)|I suggest that she not wait.|doesn't|n
 b Doktora görünmesini tavsiye ederim. (Tom)|I recommend that he see a doctor.|sees|y
-c Burada olması şart. (Ali)|It is essential that he be here. / It is vital that he be here. / It is essential for him to be here.|b
+c Burada olması şart. (Ali)|It is essential that he be here. / It is vital that he be here. / It is essential for him to be here. / It is vital for him to be here.|b
 c Özür dilemesini talep etti. (Elif, Tom için)|She demanded that he apologise. / She demanded that he should apologise. / She demanded that Tom apologise.|g
 l I suggest that he go.|I suggested to go.|I suggest that she go.|y
 l It is vital that you be there.|It is final that you be there.|It is vital that you eat there.|i
@@ -3379,10 +3380,10 @@ K Yanlış oldu, yapılmamalıydı → *shouldn't have* + üçüncü hâl.
 X You needn't have waited for me.|Beni beklemene gerek yoktu.
 X We could have died!|Ölebilirdik!
 X He shouldn't have said that.|Onu söylememeliydi.
-T You didn't need to buy bread. Now we have too much!|You needn't have bought bread. Now we have too much!|Ekmek alınmış, yani iş yapılmış. Boşa yapılan işi "needn't have" anlatır.
+T You needn't buy bread. Now we have too much!|You needn't have bought bread. Now we have too much!|Ekmek alınmış, yani iş yapılmış. Boşa yapılan işi "needn't have" ve üçüncü hâl anlatır.
 W needn't, could, message, forget, at least, worry, cook, wait
 N g|Yapıldı ama gereksizdi → *needn't have* + üçüncü hâl.
-N d|Gerek yoktu ve yapılmadı → *didn't need to* + yalın fiil.
+N d|Gerek yoktu, belki de yapılmadı → *didn't need to* + yalın fiil.
 N c|Olabilirdi ama olmadı → *could have* + üçüncü hâl.
 N s|Yanlıştı → *shouldn't have* + üçüncü hâl.
 N v|*Have* ardından üçüncü hâl gelir, *of* yazılmaz.
@@ -3401,7 +3402,7 @@ b Onu söylememeliydin.|You shouldn't have said that.|say|s
 b Yardım edebilirdin!|You could have helped!|can|c
 b Taksiye binmemize gerek yoktu. (ama bindik)|We needn't have taken a taxi.|didn't|g
 b Beklemem gerekmedi.|I didn't need to wait.|needn't|d
-c Bana daha önce söyleyebilirdin!|You could have told me earlier! / You could have told me before! / You might have told me earlier!|c
+c Bana daha önce söyleyebilirdin!|You could have told me earlier! / You could have told me before! / You might have told me earlier! / You could have told me sooner!|c
 c Seni aramamalıydım.|I shouldn't have called you. / I should not have called you.|s
 l You needn't have come.|You needed to come.|You need to have some.|g
 l She could have come.|She couldn't have come.|She could have gone.|c
@@ -3440,11 +3441,11 @@ t Sorunuz olursa lütfen bize yazın.|Should you have any questions, please writ
 t Sen olmasaydın kaybederdik.|But for you, we would have lost.|But you, we would have lost.|For but you, we would have lost.|f
 g ___ I you, I would accept the offer.|were|Yerinde olsam teklifi kabul ederdim.|w
 g Had she ___ me, I would have helped. (ask)|asked|Bana sorsaydı yardım ederdim.|h
-g ___ you change your mind, let me know.|should|Olur da fikrini değiştirirsen bana haber ver.|s
-b Bilseydim gelirdim.|Had I known, I would have come.|if|h
-b Yağmur olmasaydı dışarı çıkardık.|But for the rain, we would have gone out.|unless|f
-b Bir şeye ihtiyacın olursa beni ara.|Should you need anything, call me.|if|s
-b Onu görmeseydim inanmazdım.|Had I not seen it, I wouldn't have believed it.|didn't|n
+g ___ you change your mind, let me know.|should|Olur da fikrini değiştirirsen bana haber ver. (if kullanmadan)|s
+b Bilseydim gelirdim.|Had I known, I would have come. / I would have come had I known.|did|h
+b Yağmur olmasaydı dışarı çıkardık.|But for the rain, we would have gone out. / We would have gone out but for the rain.|unless|f
+b Bir şeye ihtiyacın olursa beni ara.|Should you need anything, call me. / Call me should you need anything.|would|s
+b Onu görmeseydim inanmazdım.|Had I not seen it, I wouldn't have believed it. / I wouldn't have believed it had I not seen it.|didn't|n
 c Bilseydim beklerdim. (Had ile başla)|Had I known, I would have waited.|h
 c Zengin olsam bu evi alırdım. (Were ile başla)|Were I rich, I would buy this house.|w
 l Had he called, I would have known.|He had called. I should have known.|Had he called, I wouldn't have known.|h
@@ -3486,11 +3487,11 @@ g The ___ that you came means a lot to me.|fact|Gelmen benim için çok şey ifa
 g ___ matters is that you are safe.|what|Önemli olan güvende olman.|m
 g ___ smoking here is a problem for me. (he)|his|Onun burada sigara içmesi benim için bir sorun.|p
 b Yalan söylemesi beni kızdırdı. (Elif)|The fact that she lied made me angry.|it|t
-b Önemli olan sonuç.|What matters is the result.|that|m
+b Önemli olan sonuç.|What matters is the result. / The result is what matters.|that|m
 b Bunu bilip bilmediği açık değil. (Ali)|Whether he knows this is not clear.|if|w
 b Burada oturmamın sakıncası var mı?|Do you mind my sitting here?|I|p
-c Geç kalman beni şaşırtmıyor.|The fact that you are late doesn't surprise me. / Your being late doesn't surprise me.|t
-c Önemli olan sağlığın.|What matters is your health.|m
+c Geç kalman beni şaşırtmıyor.|The fact that you are late doesn't surprise me. / Your being late doesn't surprise me. / It doesn't surprise me that you are late.|t
+c Önemli olan sağlığın.|What matters is your health. / The important thing is your health. / What is important is your health. / Your health is what matters.|m
 l The fact that he left hurt me.|The fact is that he hurt me.|The fact that he laughed hurt me.|f
 l Whether it's true is not clear.|Whether it's two is not clear.|The weather isn't clear.|w
 l What matters is time.|What matter is it this time?|What matters is Tim.|m
@@ -3529,12 +3530,12 @@ t Ne zaman onu görsem gülümser. (Elif)|Whenever I see her, she smiles.|Whenev
 g ___ you go, take your phone with you.|wherever|Nereye gidersen git telefonunu yanına al.|w
 g No ___ how tired I am, I read before bed.|matter|Ne kadar yorgun olursam olayım yatmadan önce okurum.|n
 g ___ much it costs, I want it.|however|Ne kadara mal olursa olsun onu istiyorum.|h
-b Ne yaparsan yap, geç kalma.|Whatever you do, don't be late.|will|w
-b Ne kadar uğraşırsam uğraşayım açamıyorum.|However hard I try, I can't open it.|matter|h
-b Kim gelirse gelsin kapıyı açma.|No matter who comes, don't open the door.|will|n
+b Ne yaparsan yap, geç kalma.|Whatever you do, don't be late. / Don't be late whatever you do.|will|w
+b Ne kadar uğraşırsam uğraşayım açamıyorum.|However hard I try, I can't open it. / I can't open it however hard I try.|matter|h
+b Kim gelirse gelsin kapıyı açma.|No matter who comes, don't open the door. / Don't open the door no matter who comes.|will|n
 b Bunu kim yazdıysa çok zeki.|Whoever wrote this is very clever.|what|p
 c Ne yersem yiyeyim kilo almıyorum. (kilo almak: gain weight)|Whatever I eat, I don't gain weight. / No matter what I eat, I don't gain weight. / I don't gain weight whatever I eat. / I don't gain weight no matter what I eat.|g
-c Nereye gidersen git beni ara.|Wherever you go, call me. / No matter where you go, call me. / Call me wherever you go.|w
+c Nereye gidersen git beni ara.|Wherever you go, call me. / No matter where you go, call me. / Call me wherever you go. / Call me no matter where you go.|w
 l Whoever it is, let them in.|However it is, let them in.|Whoever it is, let him win.|p
 l However long it takes, I'll wait.|How long does it take? I'll wait.|However long it takes, I won't.|h
 l No matter what, call me.|The matter is, call me.|No matter when, call me.|n
@@ -3561,7 +3562,7 @@ N s|Olumlu cümleye "ben de" → *So* + yardımcı fiil + kişi.
 N n|Olumsuz cümleye "ben de" → *Neither* + yardımcı fiil + kişi.
 N y|Yardımcı fiil önceki cümleninkidir: am, do, did, have, can.
 N h|"Umarım öyledir" → *I hope so*, tersi → *I hope not*.
-N t|"Sanmıyorum" → *I don't think so*.
+N t|"Sanmıyorum" → *I don't think so*, "öyleyse" → *If so*.
 t I love coffee. ___|So do I.|So I do love.|Neither do I.|s
 t I can't drive. ___|Neither can I.|So can't I.|Neither I can.|n
 t I am tired. So ___ I.|am|do|have|y
@@ -3578,7 +3579,7 @@ b Ben de yüzemem. (Biri "I can't swim" dedi)|Neither can I.|so|n
 b Umarım öyle değildir.|I hope not.|so|h
 b Sanmıyorum. Evde değil. (Elif)|I don't think so. She is not at home.|it|t
 c Sanmıyorum.|I don't think so.|t
-c Ben de severim. (Biri "I like tea" dedi)|So do I. / I do too. / Me too. / I like it too. / I like tea too.|s
+c Ben de severim. (Biri "I like tea" dedi)|So do I. / I do too. / Me too. / I like it too. / I like tea too. / I also like it. / I also like tea.|s
 l So did she.|So does she.|So did he.|y
 l Neither do we.|Neither did we.|Either we do.|n
 l I hope not.|I hope so.|I'm hot.|h
@@ -3614,13 +3615,13 @@ t Maç kar nedeniyle iptal edildi.|The match was cancelled due to snow.|The matc
 t Hastaydı. Bu nedenle gelmedi. (Elif)|She was ill. Therefore, she didn't come.|She was ill. Nevertheless, she didn't come.|She was ill. Due to, she didn't come.|r
 t The road was closed ___ an accident.|because of|because|as a result|d
 g The flight was cancelled due ___ bad weather.|to|Uçuş kötü hava nedeniyle iptal edildi.|d
-g He forgot his passport. As a ___, he missed the flight.|result|Pasaportunu unuttu. Sonuç olarak uçağı kaçırdı.|r
+g He forgot his passport. As a ___, he missed the flight.|result / consequence|Pasaportunu unuttu. Sonuç olarak uçağı kaçırdı.|r
 g We couldn't sleep ___ our neighbours were noisy.|because / as / since|Uyuyamadık, çünkü komşularımız gürültülüydü.|b
-b Yağmur nedeniyle evde kaldık.|We stayed at home due to the rain.|because|d
+b Yağmur nedeniyle evde kaldık.|We stayed at home due to the rain. / Due to the rain, we stayed at home.|because|d
 b Yorgundu. Buna rağmen yardım etti. (Ali)|He was tired. Nevertheless, he helped.|therefore|n
 b Oda küçük. Üstelik çok karanlık.|The room is small. Furthermore, it is very dark.|due|f
 b Çok çalıştı. Sonuç olarak sınavı geçti. (Elif)|She studied hard. As a result, she passed the exam.|because|r
-c Hava kötüydü. Buna rağmen dışarı çıktık.|The weather was bad. Nevertheless, we went out. / The weather was bad. However, we went out.|n
+c Hava kötüydü. Buna rağmen dışarı çıktık.|The weather was bad. Nevertheless, we went out. / The weather was bad. However, we went out. / The weather was bad. Despite this, we went out. / The weather was bad. In spite of this, we went out.|n
 c Kar nedeniyle geç kaldım.|I was late due to the snow. / I was late because of the snow. / Due to the snow, I was late. / Because of the snow, I was late. / I was late due to snow. / I was late because of snow.|d
 l Therefore, we left.|Before that, we left.|Therefore, we laughed.|r
 l It was closed due to snow.|It was closed, so no.|It was close to the snow.|d
@@ -3663,9 +3664,9 @@ g Hardly ___ he left when she called.|had|Tam çıkmıştı ki o aradı.|w
 b Neredeyse hiç param yok.|I have hardly any money.|don't|a
 b Neredeyse hiç dışarıda yemeyiz.|We hardly ever eat out.|never|a
 b Zar zor yürüyebiliyor. (Elif)|She can barely walk.|can't|b
-b Tam varmıştık ki yağmur başladı.|Hardly had we arrived when the rain started.|than|w
+b Tam varmıştık ki yağmur başladı.|Hardly had we arrived when the rain started. / We had hardly arrived when the rain started.|than|w
 c Seni neredeyse hiç tanımıyorum.|I hardly know you. / I barely know you.|h
-c Neredeyse hiç yemek yoktu.|There was hardly any food. / There was almost no food.|a
+c Neredeyse hiç yemek yoktu.|There was hardly any food. / There was almost no food. / There was barely any food.|a
 l He hardly works.|He works hard.|He hardly walks.|d
 l I could barely see.|I could clearly see.|I couldn't really see.|b
 l There is hardly any time.|There is hardly any tea.|There isn't any time.|a
@@ -3709,7 +3710,7 @@ b Beş yaşında bir oğlum var.|I have a five-year-old son.|years|y
 b Ev yapımı çorba sever. (Ali)|He likes home-made soup.|making|p
 b İngilizce konuşan bir hemşire arıyoruz.|We are looking for an English-speaking nurse.|spoken|g
 c İki saatlik bir yolculuktu.|It was a two-hour journey. / It was a two-hour trip.|s
-c Yakışıklı bir doktor. (Tom)|He is a good-looking doctor. / Tom is a good-looking doctor. / He is a handsome doctor.|o
+c Yakışıklı bir doktor. (Tom)|He is a good-looking doctor. / Tom is a good-looking doctor. / He is a handsome doctor. / Tom is a handsome doctor.|o
 l It's a ten-minute walk.|It's a two-minute walk.|It's ten minutes to work.|s
 l He is a well-known singer.|He is an unknown singer.|I know him well. He's a singer.|p
 l She has a two-year-old son.|She has two old sons.|She has a new son.|y
@@ -3748,7 +3749,7 @@ t Ona yemek yaptırdım, ikna ettim. (Tom)|I got him to cook.|I got him cook.|I 
 g The news made him very happy, but it made me ___. (worry)|worry|Haber onu çok mutlu etti ama beni endişelendirdi.|m
 g How did you get her ___ agree?|to|Onu kabul etmeye nasıl ikna ettin?|g
 g Please ___ me explain.|let|Lütfen açıklamama izin ver.|l
-b Çocuklara balık yedirdik.|We got the children to eat fish.|made|g
+b Çocuklara balık yedirdik.|We got the children to eat fish.|let|g
 b Beni bütün gün çalıştırdılar.|They made me work all day.|to|m
 b Tom'a onları arattım.|I had Tom call them.|to|h
 b Özür dilemek zorunda bırakıldı. (Ali)|He was made to apologise.|let|p
@@ -3794,9 +3795,9 @@ g The ___ why we left is that it was too noisy.|reason|Çıkma nedenimiz çok g�
 b Tek istediğim biraz uyku.|All I want is some sleep.|what|a
 b Yapman gereken ilk şey dinlenmek.|The first thing you should do is rest.|resting|f
 b Yaptığı şey polisi aramaktı. (Ali)|What he did was call the police.|called|v
-b Gelmeme nedenim hasta olmamdı.|The reason I didn't come is that I was ill.|because|r
-c Tek ihtiyacım olan sensin.|All I need is you.|a
-c Önemli olan tek şey bu.|The only thing that matters is this. / This is the only thing that matters. / This is all that matters.|f
+b Gelmeme nedenim hasta olmamdı.|The reason I didn't come is that I was ill.|what|r
+c Tek ihtiyacım olan sensin.|All I need is you. / The only thing I need is you. / You are all I need.|a
+c Önemli olan tek şey bu.|The only thing that matters is this. / This is the only thing that matters. / This is all that matters. / This is the only important thing. / The only important thing is this.|f
 l All I have is ten euros.|All I had was ten euros.|I have all ten euros.|a
 l What happened was my fault.|What happened wasn't my fault.|What happens is my fault.|w
 l The reason is simple.|The reasons are simple.|The season is simple.|r
@@ -3883,8 +3884,8 @@ b Neyse ki yağmur durdu.|Luckily, the rain stopped.|lucky|l
 b Açıkçası umurumda değil.|Frankly, I don't care.|frank|f
 b Görünüşe göre dükkân kapalı.|Apparently, the shop is closed.|appear|a
 b Herhâlde yoldadır. (Elif)|Presumably, she is on her way.|surprisingly|p
-c Ne yazık ki maçı kaybettik.|Unfortunately, we lost the match.|l
-c Açıkçası, çok yorgunum.|Frankly, I'm very tired. / To be honest, I'm very tired.|f
+c Ne yazık ki maçı kaybettik.|Unfortunately, we lost the match. / Unfortunately, we lost the game.|l
+c Açıkçası, çok yorgunum.|Frankly, I'm very tired. / To be honest, I'm very tired. / Honestly, I'm very tired.|f
 l Fortunately, he came.|Unfortunately, he came.|Fortunately, he can.|l
 l Apparently, she knows.|Apparently, she doesn't.|Obviously, she knows.|a
 l Presumably, it's his.|Presumably, it's hers.|Surprisingly, it's his.|p
@@ -3926,7 +3927,7 @@ g You may stay, ___ that you are quiet. (provide)|provided / providing|Sessiz ol
 b Ya kimse gelmezse?|What if nobody comes?|will|w
 b Keşke daha çok zamanım olsa!|If only I had more time!|have|i
 b Diyelim ki işini kaybettin.|Suppose you lost your job.|otherwise|s
-b Geri getirmen şartıyla alabilirsin.|You can take it provided that you bring it back.|otherwise|p
+b Geri getirmen şartıyla alabilirsin.|You can take it provided that you bring it back. / Provided that you bring it back, you can take it.|otherwise|p
 c Ya yanılıyorsam?|What if I'm wrong? / What if I am wrong?|w
 c Acele et, yoksa geç kalacağız.|Hurry, otherwise we will be late. / Hurry. Otherwise, we will be late. / Hurry up, otherwise we will be late. / Hurry or we will be late. / Hurry up or we will be late.|o
 l What if she knows?|What does she know?|What if she goes?|w
@@ -3966,7 +3967,7 @@ t Seninle gurur duyuyorum.|I'm proud of you.|I'm proud with you.|I'm proud on yo
 t Havaya bağlı.|It depends on the weather.|It depends to the weather.|It is depend on the weather.|o
 t Sonunda bir ev bulmayı başardık.|We finally succeeded in finding a house.|We finally succeeded to find a house.|We finally succeeded finding a house.|i
 g I'm afraid ___ dogs.|of|Köpeklerden korkarım.|f
-g They congratulated her ___ passing the exam.|on|Sınavı geçtiği için onu tebrik ettiler.|o
+g They congratulated her ___ passing the exam.|on / for|Sınavı geçtiği için onu tebrik ettiler.|o
 g He is good at ___ people laugh. (make)|making|İnsanları güldürmekte iyidir.|g
 b Yağmur gitmemizi engelledi.|The rain prevented us from leaving.|to|p
 b Oğlumla gurur duyuyorum.|I am proud of my son.|with|f
@@ -4009,11 +4010,11 @@ t She ___ a baby last year.|had|has|have|z
 t Bana bir iyilik yapar mısın?|Could you do me a favour?|Could you make me a favour?|Could you take me a favour?|d
 t Karar vermemiz gerek.|We need to make a decision.|We need to give a decision.|We need to do a decision.|m
 t Please don't ___ so much noise!|make|do|have|m
-g Just ___ your best.|do|Elinden geleni yap yeter.|d
+g Just ___ your best.|do / try|Elinden geleni yap yeter.|d
 g He ___ a lot of money last year. (make)|made|Geçen yıl çok para kazandı.|z
-g We always ___ breakfast at seven.|have|Her zaman yedide kahvaltı ederiz.|h
+g We always ___ breakfast at seven.|have / eat|Her zaman yedide kahvaltı ederiz.|h
 b Büyük bir karar verdi. (Elif)|She made a big decision.|gave|m
-b Yarın bir sınava giriyorum.|I am taking an exam tomorrow.|entering|t
+b Yarın bir sınava giriyorum.|I am taking an exam tomorrow. / Tomorrow I am taking an exam.|entering|t
 b Şu mektuba bir bak.|Have a look at this letter.|do|h
 b Yeni arkadaşlar edindim.|I made some new friends.|did|m
 c Hata yaptım.|I made a mistake. / I have made a mistake.|m
@@ -4060,7 +4061,7 @@ b Buna daha fazla katlanamam.|I can't put up with this any longer.|to|p
 b Aklına harika bir fikir geldi. (Elif)|She came up with a great idea.|out|c
 b Onu erteleyelim.|Let's put it off.|of|o
 c Tatili sabırsızlıkla bekliyorum.|I'm looking forward to the holiday. / I look forward to the holiday. / I can't wait for the holiday.|l
-c Paramız bitti.|We have run out of money. / We ran out of money.|r
+c Paramız bitti.|We have run out of money. / We ran out of money. / We are out of money. / Our money has run out.|r
 l They ran out of bread.|They ran out of bed.|They ran out for bread.|r
 l I can't put up with it.|I can't come up with it.|I can put up with it.|p
 l Get rid of that dog.|Get rid of that dot.|Get out with that dog.|c
@@ -4102,7 +4103,7 @@ b Korkarım geç kaldınız.|I'm afraid you are late.|of|a
 b Bana yardım edebilir misin diye soracaktım.|I was wondering if you could help me.|that|w
 b Biraz bekler misiniz acaba?|Would you mind waiting a little?|to|m
 b Yakında cevap verirseniz sevinirim.|I'd appreciate it if you could reply soon.|that|p
-c Kapıyı açabilir misiniz acaba? (Would ile başla)|Would you mind opening the door?|m
+c Kapıyı açabilir misiniz acaba? (Would you mind ile başla)|Would you mind opening the door?|m
 c Korkarım hayır. Dükkân kapalı.|I'm afraid not. The shop is closed.|a
 l I'm afraid she's out.|I'm afraid of her.|I'm afraid he's out.|a
 l Would you mind moving?|Would you mind the moving?|Do you mind my moving?|m
@@ -4140,8 +4141,8 @@ t Toplantı dokuzda başlayacak. (tarihi belli)|The meeting is due to start at n
 t Bütün öğrenciler üniforma giyecek. (kural)|All students are to wear a uniform.|All students are wear a uniform.|All students are to wearing a uniform.|b
 t Ağlamak üzereydi. (Ali)|He was on the verge of crying.|He was in the verge to cry.|He was on verge crying.|v
 g You are ___ stay in your rooms.|to|Odalarınızda kalacaksınız.|b
-g The new school is ___ to open in May.|due / set|Yeni okulun mayısta açılması bekleniyor.|d
-g They were on the ___ of losing everything.|verge|Her şeyi kaybetmenin eşiğindeydiler.|v
+g The new school is ___ to open in May.|due / set / expected / scheduled|Yeni okulun mayısta açılması bekleniyor.|d
+g They were on the ___ of losing everything.|verge / brink / edge|Her şeyi kaybetmenin eşiğindeydiler.|v
 b Uçak altıda inecek. (tarihi belli)|The plane is due to land at six.|landing|d
 b Fiyatlar artmak üzere.|Prices are set to rise.|rising|s
 b Sonuçlar yarın açıklanacak.|The results are to be announced tomorrow.|being|b
@@ -4186,10 +4187,10 @@ t Mektup yazdığımız günler geride kaldı.|Gone are the days when we wrote l
 g In front of the house ___ a black cat. (sit)|sat|Evin önünde siyah bir kedi oturuyordu.|v
 g On the table ___ three letters. (be, geçmiş)|were|Masanın üstünde üç mektup vardı.|a
 g Here ___ the train! (come)|comes|İşte tren geliyor!|d
-b Kapıda uzun bir adam duruyordu.|At the door stood a tall man.|did|v
+b Kapıda uzun bir adam duruyordu. (At ile başla)|At the door stood a tall man.|did|v
 b İşte o geliyor. (Elif)|Here she comes.|does|p
-b Ekmeğin ucuz olduğu günler geride kaldı.|Gone are the days when bread was cheap.|is|g
-b Duvarda eski bir resim vardı.|On the wall was an old picture.|did|d
+b Ekmeğin ucuz olduğu günler geride kaldı. (Gone ile başla)|Gone are the days when bread was cheap.|is|g
+b Duvarda eski bir resim vardı. (On ile başla)|On the wall was an old picture.|did|d
 c İşte otobüs geliyor!|Here comes the bus!|v
 c Tepede eski bir ev duruyordu. (On the hill ile başla)|On the hill stood an old house. / On the hill was an old house. / On the hill there was an old house.|v
 l Here comes your brother.|Here comes your mother.|Where is your brother?|v
@@ -4230,12 +4231,12 @@ t Ne kadar uğraştıysa da açamadı. (Elif)|Try as she might, she couldn't ope
 g Young ___ she is, she speaks three languages.|as / though|Ne kadar genç olsa da üç dil konuşuyor.|s
 g ___ as I admire him, I don't trust him.|much|Ona ne kadar hayran olsam da güvenmiyorum.|m
 g Strange as it ___ sound, I miss school.|may / might|Kulağa tuhaf gelse de okulu özlüyorum.|y
-b Ne kadar zengin olsa da mutlu değil. (Ali)|Rich as he is, he isn't happy.|although|o
-b Ne kadar uğraşsam da uyuyamıyorum.|Try as I might, I can't sleep.|much|t
+b Ne kadar zengin olsa da mutlu değil. (Ali, Rich ile başla)|Rich as he is, he isn't happy.|although|o
+b Ne kadar uğraşsam da uyuyamıyorum.|Try as I might, I can't sleep. / I can't sleep, try as I might.|much|t
 b Seni ne kadar sevsem de gelemem.|Much as I love you, I can't come.|very|m
-b Zor olsa da denemeliyiz.|Difficult as it is, we must try.|although|s
+b Zor olsa da denemeliyiz.|Difficult as it is, we must try.|very|s
 c Ne kadar yorgun olsa da bize yardım etti. (Elif, Tired ile başla)|Tired as she was, she helped us. / Tired though she was, she helped us.|s
-c Kulağa tuhaf gelse de onu özlüyorum. (Elif)|Strange as it may sound, I miss her. / Strange as it might sound, I miss her.|y
+c Kulağa tuhaf gelse de onu özlüyorum. (Elif)|Strange as it may sound, I miss her. / Strange as it might sound, I miss her. / Strange though it may sound, I miss her.|y
 l Small as it is, I love it.|Small as it was, I loved it.|All as it is, I love it.|s
 l Much as I'd like to, I can't.|As much as I like, I can.|Much as I'd like to, I can.|m
 l Try as he might, he failed.|Try as she might, she failed.|He tried his might and failed.|t
@@ -4246,7 +4247,7 @@ D Boss|Please finish this by Friday, if possible.|Mümkünse bunu cumaya kadar b
 D Elif|Of course. When asked, what should I tell the customers?|Tabii. Sorulduğunda müşterilere ne diyeyim?
 D Boss|Tell them everything is ready, as planned.|Planlandığı gibi her şeyin hazır olduğunu söyle.
 D Elif|And if they aren't happy?|Ya memnun olmazlarsa?
-D Boss|If necessary, call me. While waiting, offer them some tea.|Gerekirse beni ara. Beklerlerken onlara çay ikram et.
+D Boss|If necessary, call me. While waiting, they can have some tea.|Gerekirse beni ara. Beklerken çay içebilirler.
 D Elif|Though small, our office has great tea!|Küçük olsa da ofisimizin çayı harikadır!
 K *If, when, while, though, unless, as* ardından kişi ve *be* atılabilir. Anlam bozulmaz, cümle hafifler.
 K *If it is necessary* → *if necessary*. *If it is possible* → *if possible*.
@@ -4275,12 +4276,12 @@ t While waiting for the bus, ___.|I read my book|my book was read|it started to 
 g While ___ home, she found a wallet. (walk)|walking|Eve yürürken bir cüzdan buldu.|g
 g The cake must be eaten cold, as ___ in the book. (write)|written|Kitapta yazdığı gibi pasta soğuk yenmeli.|p
 g If ___, please call me before noon. (Mümkünse)|possible|Mümkünse lütfen öğleden önce beni ara.|s
-b Gerekirse taksiye bin.|Take a taxi if necessary.|it|s
-b Sorulduğunda gülümsedi. (Tom)|When asked, he smiled.|asking|p
-b Yemek yerken konuşma.|Don't talk while eating.|eaten|g
-b Aksi söylenmedikçe bekle.|Wait unless told otherwise.|telling|u
-c Araba kullanırken telefonunu kullanma.|Don't use your phone while driving. / While driving, don't use your phone. / Do not use your phone while driving. / Don't use your phone when driving.|g
-c Planlandığı gibi başladık.|We started as planned.|p
+b Gerekirse taksiye bin.|Take a taxi if necessary. / If necessary, take a taxi.|it|s
+b Sorulduğunda gülümsedi. (Tom)|When asked, he smiled. / He smiled when asked.|asking|p
+b Yemek yerken konuşma.|Don't talk while eating. / While eating, don't talk.|eaten|g
+b Aksi söylenmedikçe bekle.|Wait unless told otherwise. / Unless told otherwise, wait.|telling|u
+c Araba kullanırken telefonunu kullanma.|Don't use your phone while driving. / While driving, don't use your phone. / Do not use your phone while driving. / Don't use your phone when driving. / Don't use your phone while you are driving. / Don't use your phone when you are driving.|g
+c Planlandığı gibi başladık.|We started as planned. / As planned, we started. / We began as planned.|p
 l If necessary, call her.|It's necessary to call her.|If necessary, call him.|s
 l When asked, she laughed.|When she asked, we laughed.|When asked, he laughed.|p
 l Though old, it works.|The old one works.|Though cold, it works.|s
@@ -4317,7 +4318,7 @@ t Üzülmenin faydası yok.|It's no use worrying.|It's no use to worrying.|It is
 t Müze gezilmeye değer.|The museum is worth visiting.|The museum is worth to visit.|The museum worths visiting.|w
 t Onu düşünmeden edemiyorum. (Elif)|I can't help thinking about her.|I can't help to think about her.|I can't think without help her.|h
 g It's no ___ asking him. He never answers.|use / good|Ona sormanın faydası yok. Hiç cevap vermez.|u
-g There's no ___ in calling now. It's too late.|point|Şimdi aramanın anlamı yok. Çok geç.|p
+g There's no ___ in calling now. It's too late.|point / use / sense|Şimdi aramanın anlamı yok. Çok geç.|p
 g I feel like ___ for a walk. (go)|going|Canım yürüyüşe çıkmak istiyor.|f
 b Beklemenin anlamı yok.|There is no point in waiting.|to|p
 b Bu kitap okunmaya değer.|This book is worth reading.|to|w
@@ -4366,7 +4367,7 @@ b Yağmur durmuşa benziyor.|The rain seems to have stopped.|having|h
 b Seni görmüş olmayı çok isterdim.|I'd love to have seen you.|saw|w
 b Parayı almış olduğunu inkâr etti. (Ali)|He denied having taken the money.|took|g
 b Kral olduğunu iddia ediyor. (Tom)|He claims to be a king.|been|n
-c Beni unutmuş gibi görünüyorlar.|They seem to have forgotten me. / They appear to have forgotten me.|h
+c Beni unutmuş gibi görünüyorlar.|They seem to have forgotten me. / They appear to have forgotten me. / It seems that they have forgotten me. / It seems they have forgotten me.|h
 c Dedenle tanışmış olmayı isterdim.|I'd like to have met your grandfather. / I'd love to have met your grandfather. / I would have liked to meet your grandfather. / I would have loved to meet your grandfather.|w
 l She seems to have left.|She seems to be left.|She seems to leave.|h
 l I'd love to have come.|I'd love to come.|I'd love to have some.|w
@@ -4377,7 +4378,7 @@ e She claims to have seen him.|Onu gördüğünü iddia ediyor.|v`,
 D Tom|Do you ever eat at that restaurant?|O restoranda hiç yemek yer misin?
 D Elif|Once in a blue moon. It costs an arm and a leg.|Kırk yılda bir. Ateş pahası.
 D Tom|You hit the nail on the head. By the way, Mary's party is tonight!|Tam üstüne bastın. Bu arada Mary'nin partisi bu akşam!
-D Elif|Tom! You've let the cat out of the bag. It was a surprise!|Tom! Baklayı ağzından çıkardın. Sürprizdi!
+D Elif|Tom! You've let the cat out of the bag. It was a surprise!|Tom! Ağzından kaçırdın. Sürprizdi!
 D Tom|Oh no. Well, it's no use crying over spilt milk.|Eyvah. Neyse, olan oldu, üzülmenin faydası yok.
 D Elif|Now you're really in hot water!|Şimdi başın gerçekten dertte!
 K Deyimin anlamı tek tek kelimelerden çıkmaz. Bütün olarak öğrenilir ve kelimesi değiştirilmez.
@@ -4406,7 +4407,7 @@ t Olan oldu, üzülmenin faydası yok.|It's no use crying over spilt milk.|It's 
 g He visits us once in a blue ___.|moon|Bizi kırk yılda bir ziyaret eder.|m
 g The repairs cost us an ___ and a leg.|arm|Tamir bize ateş pahasına mal oldu.|a
 g If they find out, we'll be in hot ___.|water|Öğrenirlerse başımız dertte.|w
-b Onu kırk yılda bir ararım.|I call him once in a blue moon.|black|m
+b Onu kırk yılda bir ararım.|I call him once in a blue moon. / Once in a blue moon I call him.|black|m
 b Bu saat ateş pahası.|This watch costs an arm and a leg.|hand|a
 b Ağzından kaçırma!|Don't let the cat out of the bag!|dog|c
 b Yine tam üstüne bastın.|You hit the nail on the head again.|foot|n
@@ -4423,7 +4424,7 @@ D Anna|Not bad at all! The service was a bit slow, though.|Hiç fena değildi! A
 D Can|A bit? We waited for two hours!|Biraz mı? İki saat bekledik!
 D Anna|All right, it wasn't exactly fast.|Tamam, pek hızlı sayılmazdı.
 D Can|I could do with a coffee now.|Şimdi bir kahve hiç fena olmazdı.
-D Anna|Me too. Finding this place was no small thing!|Bana da. Burayı bulmak az iş değildi!
+D Anna|Me too. Finding this place was no small thing!|Bana da iyi gelirdi. Burayı bulmak az iş değildi!
 K İngilizcede duygu çoğu zaman olduğundan küçük söylenir. *Not bad* çoğu zaman "iyi" demektir, *a bit slow* ise "çok yavaş" olabilir.
 K *Not exactly* "pek … sayılmaz" demektir, ince bir alay taşır: *He's not exactly friendly*.
 K *I could do with* + isim: "… fena olmazdı": *I could do with a rest*.
@@ -4452,9 +4453,9 @@ g He's not ___ a hard worker. He sleeps all day. (exact)|exactly|Pek çalışkan
 g Winning this race was ___ small achievement.|no|Bu yarışı kazanmak az başarı değildi.|s
 b Biraz uyku fena olmazdı.|I could do with some sleep.|make|d
 b Bundan pek memnun sayılmaz. (Elif)|She is not exactly happy about it.|at|e
-b Burada az rastlanır bir şey değil.|It is not uncommon here.|small|u
+b Burada az rastlanır bir şey değil.|It is not uncommon here. / Here it is not uncommon.|small|u
 b Az sorun değildi.|It was no small problem.|not|s
-c Biraz yardım fena olmazdı.|I could do with some help. / We could do with some help. / I could do with a little help. / We could do with a little help.|d
+c Biraz yardım fena olmazdı.|I could do with some help. / We could do with some help. / I could do with a little help. / We could do with a little help. / I could use some help. / We could use some help.|d
 c Hiç fena değil!|Not bad at all! / It's not bad at all! / That's not bad at all!|b
 l It wasn't exactly easy.|It was exactly easy.|It wasn't actually easy.|e
 l I could do with a drink.|I couldn't do with a drink.|I could do it with a drink.|d
@@ -4498,7 +4499,7 @@ b Bırak yemek pişirmeyi, yumurta bile haşlayamaz. (Ali)|He can't boil an egg,
 b Aksine çok memnun. (Elif)|If anything, she is very pleased.|alone|i
 b Bana gelince, ben kalıyorum.|As for me, I am staying.|so|f
 b Çok soğuktu, öyle ki evde kaldık.|It was very cold, so much so that we stayed at home.|such|m
-c Bırak arabayı, bisikletim bile yok.|I don't have a bicycle, let alone a car. / I don't have a bike, let alone a car. / I haven't got a bike, let alone a car.|s
+c Bırak arabayı, bisikletim bile yok.|I don't have a bicycle, let alone a car. / I don't have a bike, let alone a car. / I haven't got a bike, let alone a car. / I don't even have a bike, let alone a car. / I don't even have a bicycle, let alone a car.|s
 c İşe gelince, iyi gidiyor.|As for work, it's going well. / As for my job, it's going well. / As for the job, it's going well.|f
 l I don't know him, let alone like him.|I don't know him. Leave him alone.|I don't know her, let alone like her.|l
 l If anything, it's too small.|If anyone, it's too small.|Is anything too small?|i
@@ -4579,7 +4580,7 @@ t You look great! You are so ___.|slim|skinny|cheap|s
 t Güzel ve hesaplı bir otel bulduk.|We found a nice, affordable hotel.|We found a nice, stingy hotel.|We found a nice, notorious hotel.|a
 t Çocuklar doğal olarak meraklıdır. (övgü)|Children are naturally curious.|Children are naturally nosy.|Children are naturally stingy.|c
 t Yanıldığını biliyor ama kabul etmiyor. Çok inatçı! (Tom)|He is so stubborn!|He is so determined!|He is so curious!|d
-g My grandmother is ___. She saves money and wastes nothing. (tutumlu)|thrifty|Büyükannem tutumludur. Para biriktirir, hiçbir şeyi boşa harcamaz.|a
+g My grandmother is ___. She saves money and wastes nothing. (tutumlu)|thrifty / frugal|Büyükannem tutumludur. Para biriktirir, hiçbir şeyi boşa harcamaz.|a
 g He was a ___ thief, known by every police officer. (kötü ünlü)|notorious|Her polisin tanıdığı, kötü ünlü bir hırsızdı.|n
 g The poor dog was hungry and ___. (sıska)|skinny|Zavallı köpek aç ve sıskaydı.|s
 b Öğrenmeye kararlı. (Elif)|She is determined to learn.|stubborn|d
