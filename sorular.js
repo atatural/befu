@@ -66,7 +66,7 @@ ___ by the news, she sat down in silence.|Shocked|Shocking|Having shocked|To sho
 The report, ___ were published last week, is worrying.|the findings of which|which findings|of which findings|that the findings
 He can't have seen us. Otherwise he ___ hello.|would have said|will have said|had said|says
 Under no circumstances ___ this door.|should you open|you should open|you open|should open you
-I'd sooner you ___ this to anyone.|didn't mention|not mention|haven't mentioned|to mention
+I'd sooner you ___ this to anyone.|didn't mention|not to mention|haven't mentioned|to mention
 C2
 Not until the guests had left ___ how late it was.|did we realise|we realised|we did realise|had realised we
 So ___ was the damage that the house had to be pulled down.|extensive|extensively|much extensive|extension
@@ -164,7 +164,7 @@ Bavulu ağır olan biri ne yapmalı?|9'u aramalı|Yarını beklemeli|Asansöre b
 Ana gece çalışmayı neden sevmiyor?|Gündüz iyi uyuyamıyor|Gece yolculuk etmek zor|Hastalar daha az|Maaşı düşük
 Gelecek ay ne değişecek?|Bir okulda çalışacak|Hemşireliğe başlayacak|Gece çalışacak|Tatile çıkacak
 # Our town had only one cinema, and it closed in 2010. Two years later, a group of friends bought the building. They cleaned it, painted it and opened it again. Now it shows old films every Friday, and tickets are cheap.
-Sinema ne zaman yeniden alındı?|2012'de|2010'da|2002'de|Geçen cuma
+Arkadaşlar binayı ne zaman satın aldı?|2012'de|2010'da|2002'de|Geçen cuma
 Bugün sinemada ne oluyor?|Cumaları eski filmler gösteriliyor|Her gün yeni filmler gösteriliyor|Bina satılıyor|Bina boyanıyor
 B1
 # When Sofia moved to Norway, she thought the cold would be the hardest part. In fact, she got used to the snow in a few weeks. What she missed was talking to strangers. At home, people chat at bus stops, but in Oslo everyone stood in silence. Then she joined a choir, and within a month she had more friends than she had time for.

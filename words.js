@@ -34,7 +34,7 @@ never|adv|asla, hiçbir zaman|I never eat meat, I am a vegetarian.
 run|v|koşmak|I run in the park every Sunday.
 speak|v|konuşmak|Do you speak English?
 listen|v|dinlemek|I listen to music on the bus.
-play|v|oynamak|The children play in the garden.
+play|v|oynamak, (müzik aleti) çalmak|The children play in the garden.
 cook|v|yemek pişirmek|My parents cook dinner together.
 sit|v|oturmak|Please sit here next to me.
 stand|v|ayakta durmak|We stand in line at the bakery.
@@ -63,7 +63,7 @@ door|n|kapı|Someone is at the door.
 window|n|pencere|There is a bird at the window.
 table|n|masa|Your keys are on the table.
 chair|n|sandalye|This chair is not comfortable.
-food|n|yiyecek|The food here is very good.
+food|n|yemek, yiyecek|The food here is very good.
 milk|n|süt|I put milk in my coffee.
 apple|n|elma|She eats an apple every day.
 city|n|şehir|Istanbul is a very big city.
@@ -81,7 +81,7 @@ doctor|n|doktor|The doctor is in the hospital.
 nurse|n|hemşire|My sister is a nurse.
 car|n|araba|Our car is very old.
 Turkish|adj|Türk, Türkçe|Turkish coffee is very strong.
-German|adj|Alman, Almanca|My friend speaks German at home.
+German|adj|Alman, Almanca|German cars are very expensive.
 English|adj|İngiliz, İngilizce|I read an English book.
 Turkey|n|Türkiye|Ankara is a city in Turkey.
 Germany|n|Almanya|Berlin is a city in Germany.
@@ -128,7 +128,7 @@ bicycle|n|bisiklet|I go to work by bicycle.
 time|n|zaman, vakit|I don't have time today.
 sing|v|şarkı söylemek|I sing in the bathroom every morning.
 dance|v|dans etmek|They dance at every party.
-drive|v|araba kullanmak|My mother can drive a bus.
+drive|v|araba kullanmak, sürmek|My mother can drive a bus.
 room|n|oda|There are three rooms, but my room is small.
 bed|n|yatak|The cat sleeps on my bed.
 bathroom|n|banyo|The bathroom is next to the kitchen.
@@ -185,7 +185,7 @@ soup|n|çorba|The soup is very hot.
 bill|n|hesap, fatura|Can we have the bill, please?
 glass|n|bardak|There is a glass of milk on the table.
 cup|n|fincan|I drink a cup of coffee every morning.
-than|prep|-den daha|My sister is older than me.
+than|prep|-den, -dan (karşılaştırmada)|My sister is older than me.
 more|adv|daha, daha çok|This bag is more expensive.
 tall|adj|uzun boylu|My brother is very tall.
 exam|n|sınav|I have an English exam tomorrow.
@@ -249,12 +249,12 @@ pizza|n|pizza|We had pizza for dinner.
 interesting|adj|ilginç|This book is very interesting.
 eye|n|göz|She has something in her eye.
 any|adv|hiç|We don't have any milk.
-boy|n|oğlan|The boy is playing in the garden.
+boy|n|erkek çocuk, oğlan|The boy is playing in the garden.
 foot|n|ayak|I hurt my foot yesterday.
-get|v|almak, olmak, ikna etmek|I need to get some sleep.
+get|v|almak, elde etmek, olmak|I need to get some sleep.
 ice cream|n|dondurma|The children want ice cream.
-all|adv|hepsi, tek|All I want is some sleep.
-only|adv|yalnızca, tek|This is the only key.
+all|adv|bütün, hepsi|All my friends are here.
+only|adv|yalnızca, sadece|I only have five minutes.
 first|adv|ilk, önce|First, wash your hands.
 little|adj|küçük, pek az|We have little time.
 every|adj|her|I run every morning.
@@ -295,7 +295,7 @@ hungry|adj|aç|I'm hungry because I missed lunch.
 angry|adj|kızgın|My boss was angry about the mistake.
 early|adv|erken|I get up early on weekdays.
 kitchen|n|mutfak|She is cooking in the kitchen.
-weather|n|hava durumu|The weather is lovely today.
+weather|n|hava, hava durumu|The weather is lovely today.
 neighbour|n|komşu|Our neighbour has two dogs.
 journey|n|yolculuk|The journey took about six hours.
 ticket|n|bilet|I bought a ticket for the concert.
@@ -307,7 +307,7 @@ lose|v|kaybetmek|Don't lose your keys again.
 travel|v|seyahat etmek|They travel to a different country every summer.
 wake up|v|uyanmak|I usually wake up at seven o'clock.
 look for|v|aramak|Can you help me look for my glasses?
-turn off|v|kapatmak|Please turn off the lights before you leave.
+turn off|v|(ışığı) kapatmak, söndürmek|Please turn off the lights before you leave.
 grow up|v|büyümek|Children grow up so fast.
 try on|v|üstünde denemek|You should try on the shoes before you buy them.
 heavy|adj|ağır|This box is too heavy to lift.
@@ -353,8 +353,8 @@ sell|v|satmak|They sell fresh fruit at the market.
 send|v|göndermek|Please send me the photos.
 smile|v|gülümsemek|Please smile at the camera.
 try|v|denemek|You should try this cake.
-turn on|v|açmak, çalıştırmak|Could you turn on the light?
-put on|v|giymek|Put on your coat, it's cold.
+turn on|v|(ışığı) açmak, çalıştırmak|Could you turn on the light?
+put on|v|üstüne giymek|Put on your coat, it's cold.
 get up|v|yataktan kalkmak|I get up at six every morning.
 visit|v|ziyaret etmek|We visit my grandmother every weekend.
 wash|v|yıkamak|You should wash your hands first.
@@ -499,7 +499,7 @@ midnight|n|gece yarısı|We came home at midnight.
 until|prep|-e kadar|We waited until midnight.
 perfect|adj|mükemmel|The weather is perfect today.
 price|n|fiyat|The price is too high.
-maths|n|matematik|Maths is my favourite lesson.
+maths|n|matematik|Maths is my favourite subject.
 afraid|adj|korkan|I am afraid of dogs.
 earlier|adv|daha erken|You should come earlier tomorrow.
 both|adv|her ikisi de|Both of my sisters are nurses.
@@ -534,7 +534,7 @@ guide|n|rehber|Our guide was very kind.
 let|v|izin vermek|Let me help you.
 cry|v|ağlamak|Please don't cry.
 few|adj|pek az (sayılan)|Few people know this place.
-each|adj|her biri|Each child got a book.
+each|adj|her, her biri|Each child got a book.
 million|n|milyon|The house costs a million euros.
 look|n|bakış|Have a look at this.
 reply|v|cevap vermek|Please reply soon.
@@ -565,7 +565,6 @@ avoid|v|kaçınmak|Try to avoid sugar before bed.
 improve|v|geliştirmek, iyileştirmek|I want to improve my English this year.
 suggest|v|önermek|Can you suggest a good hotel?
 complain|v|şikâyet etmek|The guests complain about the noise every night.
-apologize|v|özür dilemek|I would like to apologize for being late.
 manage|v|yönetmek, üstesinden gelmek|She has to manage a team of ten people.
 recognize|v|tanımak|I didn't recognize you with short hair.
 prevent|v|önlemek|Washing your hands can prevent illness.
@@ -602,8 +601,8 @@ repair|v|tamir etmek|He can repair old bicycles.
 give up|v|vazgeçmek, pes etmek|Don't give up, you are almost there.
 find out|v|öğrenmek, ortaya çıkarmak|I need to find out what time the film starts.
 get along|v|iyi geçinmek|Do you get along with your sister?
-run out of|v|tükenmek, bitirmek|We often run out of milk by Friday.
-put off|v|ertelemek|Stop trying to put off your homework until Sunday.
+run out of|v|(bir şeyi) bitirmek, -siz kalmak|We often run out of milk by Friday.
+put off|v|ertelemek|Don't put off your homework until Sunday.
 look after|v|bakmak, ilgilenmek|Could you look after my cat this weekend?
 carry on|v|devam etmek|Please carry on with your work.
 generous|adj|cömert|It was generous of him to pay for everyone.
@@ -665,7 +664,7 @@ provide|v|sağlamak|The hotel will provide clean towels.
 receive|v|almak, teslim almak|You will receive an email tomorrow.
 regret|v|pişman olmak|You will regret this decision.
 remind|v|hatırlatmak|Please remind me to call the doctor.
-replace|v|yerine koymak|We need to replace the old batteries.
+replace|v|(yenisiyle) değiştirmek|We need to replace the old batteries.
 respect|v|saygı duymak|I respect people who tell the truth.
 search|v|aramak, araştırmak|They will search the whole building.
 succeed|v|başarılı olmak|You will succeed if you work hard.
@@ -718,7 +717,7 @@ rarely|adv|nadiren|We rarely eat out during the week.
 steal|v|çalmak|Someone tried to steal my bag.
 knock|v|kapıyı çalmak|Please knock before you come in.
 lottery|n|piyango|He bought a lottery ticket.
-used to|v|eskiden yapardı|I used to live in a small town.
+used to|v|eskiden -erdi, -ardı|I used to live in a small town.
 although|adv|-e rağmen, -se de|Although it was cold, we went out.
 however|adv|ancak, yine de|It was late. However, we didn't stop.
 despite|prep|-e rağmen|We went out despite the rain.
@@ -729,7 +728,7 @@ wish|v|dilemek, keşke demek|I wish I had a dog.
 rather|adv|tercihen, oldukça|I would rather stay at home.
 so that|ph|-sin diye|Speak slowly so that I can understand.
 in order to|ph|-mek için|He works hard in order to save money.
-restart|v|yeniden başlatmak|Try to restart your computer.
+restart|v|yeniden başlatmak|Restart your computer and try again.
 unless|adv|-medikçe, -mezse|I won't go unless you come.
 as long as|ph|-diği sürece|You can stay as long as you are quiet.
 in case|ph|ne olur ne olmaz diye|Take a coat in case it gets cold.
@@ -738,11 +737,11 @@ pity|n|yazık, üzücü şey|It is a pity that you can't come.
 report|n|rapor|I need to finish this report today.
 owner|n|sahip|The owner of the shop is very kind.
 rise|v|artmak, yükselmek|Prices rise every year.
-offer|v|teklif etmek|They offer free coffee here.
+offer|v|sunmak, teklif etmek|They offer free coffee here.
 apologise|v|özür dilemek|You should apologise to her.
 advise|v|öğüt vermek, önermek|I advise you to see a doctor.
 either|adv|ya (… ya da)|You can have either tea or coffee.
-neither|adv|ne (… ne de)|Neither answer is right.
+neither|adv|(ikisinden) hiçbiri|Neither answer is right.
 sooner|adv|daha erken|You should come sooner next time.
 fall asleep|v|uyuyakalmak|I always fall asleep on the bus.
 supposed to|ph|-mesi gereken|You are supposed to be at school.
@@ -787,14 +786,14 @@ what if|ph|ya … -se|What if it rains?
 congratulate|v|tebrik etmek|I want to congratulate you on your new job.
 burn|v|yakmak, yanmak|Don't burn the soup.
 favour|n|iyilik|Could you do me a favour?
-not at all|ph|hiç de değil, rica ederim|Not at all, please come in.
+not at all|ph|hiç de değil, rica ederim|“Do you mind if I sit here?” “Not at all.”
 minister|n|bakan|The minister will speak tonight.
 announce|v|duyurmak|They will announce the results today.
-president|n|başkan|The president lives here.
+president|n|cumhurbaşkanı, başkan|The president lives here.
 fault|n|suç, kabahat|It wasn't your fault.
 mess|n|dağınıklık|Who made this mess?
 land|v|inmek (uçak)|The plane will land soon.
-stranger|n|yabancı|A stranger came to our door.
+stranger|n|yabancı, tanınmayan kişi|A stranger came to our door.
 admire|v|hayran olmak|I admire her courage.
 though|adv|-se de, ama|It was cold, though sunny.
 noon|n|öğle vakti|Let's meet at noon.
@@ -892,10 +891,10 @@ criticize|v|eleştirmek|It is easy to criticize other people.
 decline|v|azalmak, reddetmek|Sales usually decline in the winter.
 demonstrate|v|göstermek, kanıtlamak|Let me demonstrate how it works.
 eliminate|v|ortadan kaldırmak|We can't eliminate every risk.
-ensure|v|garantiye almak|Please ensure that all windows are shut.
+ensure|v|sağlamak, emin olmak|Please ensure that all windows are shut.
 establish|v|kurmak, tesis etmek|They plan to establish a new company.
 evaluate|v|değer biçmek, değerlendirmek|Teachers evaluate students twice a year.
-expand|v|genişletmek|The company wants to expand into Asia.
+expand|v|genişlemek, genişletmek|The company wants to expand into Asia.
 expose|v|maruz bırakmak, ifşa etmek|Don't expose your skin to strong sun.
 generate|v|üretmek|Wind can generate cheap electricity.
 indicate|v|işaret etmek, belirtmek|The results indicate a serious problem.
@@ -946,11 +945,11 @@ ability|n|yetenek, beceri|He has the ability to learn quickly.
 achievement|n|başarı|Finishing the race was a great achievement.
 assumption|n|varsayım|Your plan is based on a wrong assumption.
 capacity|n|kapasite|The hall has a capacity of 500.
-circumstance|n|koşul, durum|I would not lie under any circumstance.
+circumstance|n|koşul, durum|We must consider every circumstance.
 conflict|n|çatışma|The conflict lasted for ten years.
 demand|n|talep|There is a high demand for nurses.
 drought|n|kuraklık|The drought destroyed most of the crops.
-expectation|n|beklenti|The film was better than my expectation.
+expectation|n|beklenti|There is an expectation that prices will fall.
 flaw|n|kusur|There is a flaw in your argument.
 impact|n|etki|Plastic has a terrible impact on the sea.
 income|n|gelir|Their monthly income is quite low.
@@ -967,7 +966,7 @@ frequently|adv|sıklıkla|This bus is frequently late.
 hardly|adv|hemen hemen hiç|I could hardly sleep last night.
 merely|adv|yalnızca, sadece|It was merely a suggestion.
 otherwise|adv|aksi hâlde|Leave now, otherwise you will miss it.
-therefore|adv|bu yüzden|It was raining, therefore we stayed home.
+therefore|adv|bu yüzden|It was raining; therefore, we stayed home.
 whereas|adv|oysa, … ise|He is tall, whereas his brother is short.
 as if|adv|sanki, -miş gibi|He talks as if he knew me.
 tend to|v|genelde -mek, eğiliminde olmak|I tend to wake up early.
@@ -987,8 +986,8 @@ due|adj|beklenen, zamanı gelen|The train is due at six.
 claim|v|iddia etmek|They claim that it is safe.
 spill|v|dökmek|Don't spill your coffee.
 uncommon|adj|az rastlanan|Snow is uncommon here.
-as for|ph|… gelince|As for me, I'm staying.
-turn out|v|meğer … çıkmak|These things often turn out well.
+as for|ph|-e gelince|As for me, I'm staying.
+turn out|v|sonuçlanmak, … çıkmak|These things often turn out well.
 determined|adj|kararlı|She is determined to win.
 affordable|adj|hesaplı|We found an affordable flat.
 skinny|adj|sıska|The dog was hungry and skinny.
@@ -1001,7 +1000,7 @@ undermine|v|zayıflatmak, baltalamak|Constant criticism can undermine a child's 
 scrutinize|v|didik didik incelemek|Lawyers will scrutinize every line of the contract.
 mitigate|v|etkisini azaltmak|Trees help to mitigate the effects of heat.
 advocate|v|savunmak, desteklemek|Many doctors advocate a plant-based diet.
-elicit|v|ortaya çıkarmak, sağlamak|The question failed to elicit a response.
+elicit|v|(tepki) almak, ortaya çıkarmak|The question failed to elicit a response.
 exacerbate|v|kötüleştirmek|Stress can exacerbate the symptoms.
 reconcile|v|uzlaştırmak, bağdaştırmak|It is hard to reconcile work with family life.
 jeopardize|v|tehlikeye atmak|One mistake could jeopardize the whole deal.
@@ -1070,7 +1069,7 @@ deduce|v|sonuç çıkarmak|What can we deduce from this evidence?
 depict|v|betimlemek|His paintings depict village life.
 deter|v|caydırmak|High prices may deter some buyers.
 devise|v|tasarlamak, bulmak|We must devise a better plan.
-diminish|v|azaltmak, eksilmek|The pain will diminish over time.
+diminish|v|azalmak, azaltmak|The pain will diminish over time.
 discern|v|ayırt etmek|It was hard to discern the truth.
 embark|v|girişmek, başlamak|They will embark on a new project.
 entail|v|gerektirmek|This job will entail a lot of travel.
@@ -1111,7 +1110,7 @@ imminent|adj|eli kulağında, çok yakın|Dark clouds showed that rain was immin
 intricate|adj|girift, ince ayrıntılı|The carpet has an intricate pattern.
 lucrative|adj|kazançlı|He left a lucrative career in banking.
 mundane|adj|sıradan|I'm tired of mundane office work.
-obsolete|adj|modası geçmiş|Fax machines are almost obsolete now.
+obsolete|adj|artık kullanılmayan, miadı dolmuş|Fax machines are almost obsolete now.
 obscure|adj|pek bilinmeyen, belirsiz|He quoted an obscure French poet.
 ruthless|adj|acımasız|The dictator was completely ruthless.
 subtle|adj|ince, zor fark edilen|There is a subtle difference in colour.
@@ -1119,7 +1118,7 @@ superficial|adj|yüzeysel|He has only a superficial knowledge of art.
 tangible|adj|somut|We need tangible results by June.
 volatile|adj|değişken, patlamaya hazır|The situation at the border is volatile.
 aftermath|n|sonrası, ardından gelen dönem|Thousands were homeless in the aftermath.
-anomaly|n|aykırılık|Scientists found an anomaly in the data.
+anomaly|n|anormallik, sapma|Scientists found an anomaly in the data.
 backlash|n|sert tepki|The new tax caused a public backlash.
 caveat|n|uyarı, şerh|There is one important caveat here.
 dilemma|n|ikilem|She faced a difficult dilemma.
@@ -1174,7 +1173,7 @@ cacophony|n|kulak tırmalayan gürültü|A cacophony of horns woke me up.
 equivocal|adj|iki anlama çekilebilen|His answer was equivocal.
 acumen|n|keskin kavrayış|She has great business acumen.
 zenith|n|doruk|The empire was at its zenith.
-laconic|adj|az ve öz konuşan|He gave a laconic reply.
+laconic|adj|az ve öz, az konuşan|He gave a laconic reply.
 gregarious|adj|sokulgan, girişken|She is gregarious and loves parties.
 capricious|adj|kaprisli, değişken|The weather here is capricious.
 juxtapose|v|yan yana koymak|The artist likes to juxtapose old and new.
@@ -1214,7 +1213,7 @@ vociferous|adj|sesini yükselten|She is a vociferous critic of the plan.
 abate|v|dinmek, hafiflemek|We waited for the storm to abate.
 abhor|v|tiksinmek|I abhor cruelty to animals.
 assuage|v|yatıştırmak|Nothing could assuage her guilt.
-castigate|v|sertçe azarlamak|The press will castigate him for this.
+castigate|v|sertçe eleştirmek|The press will castigate him for this.
 corroborate|v|doğrulamak, desteklemek|Two witnesses can corroborate his story.
 debunk|v|yanlışlığını göstermek|The book tries to debunk old myths.
 eschew|v|bilerek uzak durmak|They eschew all forms of violence.
@@ -1240,10 +1239,10 @@ largesse|n|cömertçe verilen para|The museum depends on the largesse of a few f
 panacea|n|her derde deva|Technology is not a panacea.
 plethora|n|bolluk, fazlalık|There is a plethora of diets to choose from.
 quagmire|n|bataklık, çıkmaz|The talks turned into a legal quagmire.
-semblance|n|benzer görüntü|Life returned to some semblance of order.
+semblance|n|az çok benzeri, görünüm|Life returned to some semblance of order.
 vestige|n|kalıntı, iz|This wall is the last vestige of the old city.
 throw in the towel|ph|pes etmek|We are not ready to throw in the towel.
-toe the line|ph|kurala uymak zorunda kalmak|You must toe the line or leave.
+toe the line|ph|kurallara uymak, hizaya gelmek|You must toe the line or leave.
 steal the show|ph|bütün ilgiyi toplamak|The children always steal the show.
 `
 }).flatMap(([level, text]) => text.trim().split('\n').map(line => {
@@ -1266,7 +1265,7 @@ A2|one-way ticket|n|tek yön bilet|A one-way ticket to London, please.
 A2|turn left|v|sola dönmek|Turn left at the traffic lights.
 A2|go straight|v|düz gitmek|Go straight and you will see the museum.
 A2|seat|n|koltuk|Is this seat free?
-B1|aisle|n|koridor|I would like an aisle seat, please.
+B1|aisle|n|koltuk arası koridor|I would like an aisle seat, please.
 B1|boarding pass|n|biniş kartı|Please show your boarding pass at the gate.
 B1|make a reservation|v|rezervasyon yapmak|I'd like to make a reservation for four.
 B1|check in|v|giriş işlemi yapmak|You can check in online the day before.
@@ -1372,7 +1371,7 @@ B2|let someone down|v|birini hayal kırıklığına uğratmak|I would never let 
 // Burada iki alan daha var: açılımı ve okunuşu (boşsa harf harf, = ise yazıldığı gibi okunur).
 'Kısaltmalar': `
 A2|btw|abbr|bu arada|Btw, did you call your mum?|by the way
-A2|brb|abbr|hemen dönerim|The door is ringing, brb!|be right back
+A2|brb|abbr|hemen dönerim|Someone is at the door, brb!|be right back
 A2|tbh|abbr|açıkçası, dürüst olmak gerekirse|Tbh, I didn't like the film.|to be honest
 A2|lol|abbr|sesli güldüm, çok komik|Lol, that photo is so funny!|laughing out loud|=
 A2|omg|abbr|aman Tanrım|Omg, I passed the exam!|oh my God
@@ -1403,7 +1402,7 @@ A2|msg|abbr|mesaj|Send me a msg when you arrive.|message|message
 A2|pic|abbr|fotoğraf, resim|Can you send me a pic of the house?|picture|=
 A2|bf|abbr|erkek arkadaş, sevgili|Her bf lives in London.|boyfriend
 A2|gf|abbr|kız arkadaş, sevgili|His gf is a doctor.|girlfriend
-A2|bff|abbr|en iyi arkadaş, kanka|She has been my bff since school.|best friends forever
+A2|bff|abbr|en iyi arkadaş, kanka|She has been my bff since school.|best friend forever
 A2|ily|abbr|seni seviyorum|Good night mum, ily!|I love you
 A2|xoxo|abbr|öpüyorum, sarılıyorum|See you soon, xoxo.|hugs and kisses
 A2|a.m.|abbr|sabah, gece yarısından öğlene kadar|The shop opens at 9 a.m. every day.|ante meridiem (öğleden önce)|A M
@@ -1441,7 +1440,7 @@ B1|eta|abbr|tahmini varış saati|We are on the road. Our eta is six o'clock.|es
 B1|tgif|abbr|çok şükür bugün cuma|Tgif! Let's go out tonight.|thank God it's Friday
 B1|rofl|abbr|gülmekten yerlere yattım|Rofl, this video is so funny!|rolling on the floor laughing|roffle
 B1|ofc|abbr|tabii ki, elbette|Ofc you can come with us.|of course
-B1|obv|abbr|belli ki, tabii belli|Obv he forgot my birthday again.|obviously|obviously
+B1|obv|abbr|belli ki, besbelli|Obv he forgot my birthday again.|obviously|obviously
 B1|def|abbr|kesinlikle|I will def be there.|definitely|=
 B1|prob|abbr|muhtemelen, herhâlde|I'll prob stay at home tonight.|probably|probably
 B1|bc|abbr|çünkü|I stayed home bc it was raining.|because|because
@@ -1476,13 +1475,13 @@ B2|tl;dr|abbr|kısacası, uzun lafın kısası|Tl;dr: we are moving to a new off
 B2|fomo|abbr|bir şeyleri kaçırma korkusu|I went to the party because I had fomo.|fear of missing out|=
 B2|yolo|abbr|hayata bir kez geliyoruz|I bought the ticket, yolo!|you only live once|=
 B2|goat|abbr|gelmiş geçmiş en iyisi|For me, Messi is the goat.|greatest of all time|=
-B2|lmao|abbr|gülmekten öldüm (biraz kaba)|Lmao, look at his face!|laughing my ass off
+B2|lmao|abbr|gülmekten öldüm (biraz kaba)|Lmao, look at his face!|laughing my a** off
 B2|wtf|abbr|bu ne be, ne oluyor ya (kaba)|Wtf is this noise?|what the f***
 B2|rsvp|abbr|lütfen geleceğini bildir|Please rsvp before Friday.|répondez s'il vous plaît
 B2|tba|abbr|daha sonra duyurulacak|The date of the concert is tba.|to be announced
 B2|tbd|abbr|henüz belli değil, kararlaştırılacak|The place is still tbd.|to be determined
 B2|tbc|abbr|teyit edilecek|The time of the meeting is tbc.|to be confirmed
-B2|wfh|abbr|evden çalışma|I wfh on Mondays and Fridays.|work from home
+B2|wfh|abbr|evden çalışmak|I wfh on Mondays and Fridays.|work from home
 B2|ooo|abbr|ofis dışında, izinde|I will be ooo until Monday.|out of office
 B2|eod|abbr|gün sonu, mesai bitimi|Please send me the report by eod.|end of day
 B2|i.e.|abbr|yani, başka bir deyişle|We meet at the weekend, i.e. on Saturday.|that is (Latince: id est)|I E
@@ -1501,7 +1500,7 @@ B1|get in touch|ph|iletişime geçmek|You can get in touch by email.
 B1|get used to|v|alışmak|You will get used to the noise.
 B1|take place|ph|gerçekleşmek, yapılmak|The meeting will take place on Monday.
 B1|take part in|v|katılmak|Everyone can take part in the game.
-B2|take advantage of|v|yararlanmak, faydalanmak|Take advantage of the good weather.
+B2|take advantage of|v|yararlanmak, (birini) kullanmak|Take advantage of the good weather.
 B1|take turns|ph|sırayla yapmak|We take turns to cook.
 A2|pay attention|ph|dikkat etmek|Please pay attention in class.
 A2|at the same time|ph|aynı anda|Don't talk at the same time.
@@ -1514,7 +1513,6 @@ B1|more or less|ph|aşağı yukarı|The work is more or less finished.
 A2|little by little|ph|azar azar|Little by little, my English got better.
 B1|all of a sudden|ph|birdenbire|All of a sudden the lights went out.
 B2|no wonder|ph|şaşmamalı|You didn't sleep? No wonder you are tired.
-B1|it's up to you|ph|sana kalmış|Tea or coffee? It's up to you.
 A2|what's the matter|ph|sorun ne|You look sad. What's the matter?
 A2|I have no idea|ph|hiçbir fikrim yok|I have no idea where he is.
 A2|good for you|ph|aferin, ne güzel|You passed? Good for you!
@@ -1523,12 +1521,12 @@ B1|mind your own business|ph|kendi işine bak|Please mind your own business.
 B1|keep an eye on|v|göz kulak olmak|Can you keep an eye on my bag?
 B2|lose your temper|ph|öfkesine yenilmek|Try not to lose your temper.
 B2|get on my nerves|ph|sinirime dokunmak|These noises get on my nerves.
-B2|pull someone's leg|ph|birine takılmak, şaka yapmak|He likes to pull someone's leg.
+B2|pull someone's leg|ph|birine takılmak, şaka yapmak|It's fun to pull someone's leg now and then.
 B2|in the long run|ph|uzun vadede|It is cheaper in the long run.
 B1|at the last minute|ph|son dakikada|She always packs at the last minute.
 B2|come across|v|rastlamak, karşısına çıkmak|You may come across this word again.
 A2|go on|v|devam etmek|Please go on, I'm listening.
-B1|hang on|v|beklemek|Hang on, I'm coming.
+B1|hang on|v|bir dakika beklemek|Hang on, I'm coming.
 B1|drop by|v|uğramak|Drop by for a coffee this evening.
 B1|sort out|v|halletmek, çözmek|We need to sort out this problem.
 B1|hold on|v|beklemek, sıkı tutunmak|Hold on, please. I'll check.
