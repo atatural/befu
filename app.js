@@ -11,7 +11,7 @@ const byId = id => state.words.find(w => w.id === id);
 // Hesap açıkken veri o hesaba ait ayrı bir kutuda durur.
 const store = () => Api.user() ? 'yedi.u.' + Api.user().id : GUEST;
 let box = Sync.blank(), snap = {}, me = readMe(), syncState = '', syncing = null, syncTimer = 0, authMode = 'up', asGuest = false, entering = false, google = keep('befu.google-acik') === '1', noteQuery = '', openNote = null;
-let state = load(), tab = 'home', addMode = 'scan', scanLevel = keep('befu.seviye') || 'B1', scanPack = keep('befu.paket') || '', listMode = 'active', query = '';
+let state = load(), tab = 'home', addMode = 'scan', scanLevel = keep('befu.seviye') || 'A1', scanPack = keep('befu.paket') || '', listMode = 'active', query = '';
 let quiz = null, allPicks = false, toastTimer = 0;
 
 function keep(key, value) { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) {} return null; }
@@ -81,17 +81,18 @@ function home() {
   const due = state.words.filter(w => E.isDue(w, today())).length, miss = missed().length;
   const at = Array.from({ length: E.GOAL + 1 }, (_, i) =>
     i === E.GOAL ? count('learned') : state.words.filter(w => w.status === 'active' && w.streak === i).length);
-  const none = !state.words.length, ask = none && !state.exams.length && !state.lessons.length && !readLesson() && !keep('befu.sinav-sonra'), half = readRun();
-  const title = ask ? 'Önce seviyeni görelim' : none ? 'Yedi adımda bir kelime' : due ? `Bugün ${due} kelime seni bekliyor` : 'Bugünlük tamam';
+  const none = !state.words.length, ask = none && !state.exams.length && !state.lessons.length && !readLesson() && !keep('befu.sinav-sonra'), half = readRun(),
+    going = none && !ask && (readLesson() || state.lessons.length > 0), step = going && !readLesson() && Lesson.next(state, grammarLevel());
+  const title = ask ? 'Önce seviyeni görelim' : going ? 'Derslere devam' : none ? 'Yedi adımda bir kelime' : due ? `Bugün ${due} kelime seni bekliyor` : 'Bugünlük tamam';
   return `<header class="top home"><h1>${title}</h1>
-    <p>${ask ? 'Kısa bir sınavla kelime, dil bilgisi, okuma ve dinlemede nerede olduğunu bul. Sıfırdan başlıyorsan da olur.' : none ? 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'
+    <p>${ask ? 'Kısa bir sınavla kelime, dil bilgisi, okuma ve dinlemede nerede olduğunu bul. Sıfırdan başlıyorsan da olur.' : going ? 'Derslerin yanında kelime de ekleyebilirsin. Her kelime yedi adımda öğrenilir.' : none ? 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'
       : due ? 'Doğru cevap bir adım çıkarır, yanlış cevap iki adım indirir.'
       : 'Kelimeler akılda kalsın diye adımlar günlere yayılıyor. Yarın devam.'}</p>
     <div class="stairs">${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div></header>
   <div class="body">${ask
     ? `<button class="btn" data-act="level">${half ? 'Sınava devam et' : 'Seviye sınavına gir'}</button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
     : none
-    ? `<button class="btn" data-act="go-add" data-mode="scan">Hazır listeden seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button><button class="btn quiet" data-act="${state.exams.length ? 'growth' : 'level'}">${state.exams.length ? 'Gelişimim' : 'Seviye sınavına gir'}</button>${lessonsHome()}`
+    ? `${going && readLesson() ? `<button class="btn" data-act="ders-resume">Devam et: ${esc(runName(readLesson()))}</button>` : step ? `<button class="btn" data-act="ders" data-id="${step.id}">Sıradaki ders: ${esc(step.title)}</button>` : ''}<button class="btn ${going && (readLesson() || step) ? 'quiet' : ''}" data-act="go-add" data-mode="scan">Hazır listeden seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button><button class="btn quiet" data-act="${state.exams.length ? 'growth' : 'level'}">${state.exams.length ? 'Gelişimim' : 'Seviye sınavına gir'}</button>${lessonsHome()}`
     : `${due ? '<button class="btn" data-act="start">Teste başla</button>' : '<button class="btn" data-act="go-add" data-mode="scan">Yeni kelime ekle</button>'}
        ${miss ? `<button class="btn quiet" data-act="start-missed">Bugünkü yanlışlarım (${miss})</button>` : ''}
        ${half || examDue() ? `<button class="btn quiet" data-act="level">${half ? 'Sınava devam et' : state.exams.length ? 'Yeni seviye sınavının zamanı geldi' : 'Seviye sınavına gir'}</button>` : ''}
@@ -1479,7 +1480,7 @@ const accountActs = {
   account: () => {
     dlg.innerHTML = `<h2>Hesap</h2><p class="soft small">${esc(Api.user().email)}</p><button class="btn quiet" data-act="sign-out">Çıkış yap</button>
       <h2 style="margin-top:28px">Şifre değiştir</h2><form id="new-password"><label>Yeni şifre<input id="np" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label><p class="err" role="alert"></p><button class="btn quiet">Şifreyi değiştir</button></form>
-      <h2>Hesabı sil</h2><p class="soft small">Profilin, fotoğrafın ve sunucudaki her şey kalıcı olarak silinir. Kelimelerin bu cihazda kalır.</p><form id="delete-account"><label>Onaylamak için kullanıcı adını yaz<input id="confirm" name="confirm" autocapitalize="none" autocomplete="off" required></label><p class="err" role="alert"></p><button class="btn quiet">Hesabı kalıcı olarak sil</button></form>
+      <h2 style="margin-top:28px">Hesabı sil</h2><p class="soft small">Profilin, fotoğrafın ve sunucudaki her şey kalıcı olarak silinir. Kelimelerin bu cihazda kalır.</p><form id="delete-account"><label>Onaylamak için kullanıcı adını yaz<input id="confirm" name="confirm" autocapitalize="none" autocomplete="off" required></label><p class="err" role="alert"></p><button class="btn quiet">Hesabı kalıcı olarak sil</button></form>
       <button class="link" data-act="dlg-close">Kapat</button>`;
     dlg.showModal();
   },
