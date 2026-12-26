@@ -7,6 +7,73 @@ const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/htm
 const sess = u => ({ access_token: 'T' + u.id, refresh_token: 'R' + u.id, expires_in: 3600, user: { id: u.id, email: u.email } });
 const mk = (email, password) => { const u = { id: 'u' + ++n, email, password }; users.set(email, u); return u; };
 mk('dolu@ornek.test', 'x'); profiles.set('u1', { id: 'u1', username: 'dolu' });
+
+// Arkadaş, liste, mesaj ve düello işlevleri: SQL dosyalarındaki kuralların bellekteki karşılığı.
+const ties = [], blocks = [], lists = [], msgs = [], duels = [], reports = []; let serial = 0;
+const tie = (a, b) => ties.find(t => (t.from === a && t.to === b) || (t.from === b && t.to === a));
+const drop = (list, f) => { for (let i = list.length; i--;) if (f(list[i])) list.splice(i, 1); };
+const pal = (a, b) => !!(tie(a, b) || {}).ok, blocked = (a, b) => blocks.some(x => x.by === a && x.who === b);
+const rowsOf = (id, kind) => [...(items.get(id) || new Map()).values()].filter(x => x.kind === kind && !x.deleted);
+const now = () => new Date().toISOString(), sentIn = (me, ms) => msgs.filter(m => m.from === me && Date.now() - Date.parse(m.at) < ms).length;
+function progress(id, t) {
+  const days = new Set(rowsOf(id, 'day').filter(d => d.data.right || d.data.wrong).map(d => +d.id)); let last = days.has(t) ? t : t - 1, streak = 0;
+  while (days.has(last)) { streak++; last--; }
+  return { learned: rowsOf(id, 'word').filter(w => w.data.status === 'learned').length, streak, worked_today: days.has(t) };
+}
+const RPC = {
+  friend_request(me, { name }) {
+    if (!profiles.has(me)) return 'no_profile';
+    const who = ([...profiles.values()].find(x => x.username === name.replace(/^[ @]+|[ @]+$/g, '').toLowerCase()) || {}).id;
+    if (who === me) return 'self'; if (!who || blocked(who, me)) return 'not_found'; if (blocked(me, who)) return 'blocked';
+    const t = tie(me, who); if (t) { if (t.ok) return 'already'; if (t.from === me) return 'waiting'; t.ok = true; return 'accepted'; }
+    ties.push({ from: me, to: who, ok: false }); return 'sent';
+  },
+  friend_answer(me, { who, yes }) { const t = tie(me, who); if (!t || t.ok || t.from !== who) return; if (yes) t.ok = true; else drop(ties, x => x === t); },
+  friend_remove(me, { who }) { const t = tie(me, who); if (t && (t.ok || t.from === me)) drop(ties, x => x === t); },
+  block_user(me, { who }) { if (!blocked(me, who)) blocks.push({ by: me, who }); const t = tie(me, who); drop(ties, x => x === t); drop(lists, l => (l.from === who && l.to === me) || (l.from === me && l.to === who)); },
+  unblock_user(me, { who }) { drop(blocks, x => x.by === me && x.who === who); },
+  friend_list(me, { today }) {
+    const card = (id, state, t) => { const p = profiles.get(id), on = !!(t && t.ok), sharing = on && p.share_progress !== false;
+      return { id, username: p.username, display_name: p.display_name || '', status_text: on && p.status_text || '', avatar_path: null, state, sharing, learned: null, streak: null, worked_today: null, ...(sharing ? progress(id, today) : {}) }; };
+    return [...ties.filter(t => t.from === me || t.to === me).map(t => card(t.from === me ? t.to : t.from, t.ok ? 'friend' : t.from === me ? 'out' : 'in', t)), ...blocks.filter(x => x.by === me).map(x => card(x.who, 'blocked'))];
+  },
+  send_list(me, { who, title, words }) {
+    if (!pal(me, who)) return 'not_friend'; if (!Array.isArray(words) || !words.length || words.length > 200) return 'bad_list';
+    if (lists.filter(l => l.from === me && l.to === who).length >= 20) return 'limit';
+    lists.push({ id: crypto.randomUUID(), from: me, to: who, title: title || '', words, created_at: now() }); return 'sent';
+  },
+  list_inbox: me => lists.filter(l => l.to === me).map(({ from, to, ...l }) => ({ ...l, username: profiles.get(from).username, display_name: profiles.get(from).display_name || '' })).reverse(),
+  drop_list(me, { share }) { drop(lists, l => l.id === share && l.to === me); },
+  send_message(me, { who, body }) {
+    const text = (body || '').trim(); if (!pal(me, who)) return { result: 'not_friend' }; if (!text || text.length > 1000) return { result: 'bad_text' }; if (sentIn(me, 60000) >= 30) return { result: 'limit' };
+    const m = { id: ++serial, from: me, to: who, body: text, at: now(), read: false }; msgs.push(m); return { result: 'sent', id: m.id, created_at: m.at };
+  },
+  chat_page: (me, { who, after_id, before_id }) => !pal(me, who) ? [] : msgs.filter(m => ((m.from === me && m.to === who) || (m.from === who && m.to === me)) && (after_id == null || m.id > after_id) && (before_id == null || m.id < before_id))
+    .reverse().slice(0, after_id == null ? 50 : 500).map(m => ({ id: m.id, mine: m.from === me, body: m.body, created_at: m.at })),
+  mark_read(me, { who, upto }) { msgs.forEach(m => { if (m.to === me && m.from === who && m.id <= upto) m.read = true; }); },
+  unread(me) { const c = {}; msgs.forEach(m => { if (m.to === me && !m.read && pal(me, m.from)) c[m.from] = (c[m.from] || 0) + 1; }); return Object.entries(c).map(([who, n]) => ({ who, n })); },
+  delete_message(me, { message }) { drop(msgs, m => m.id === message && m.from === me); },
+  report_user(me, { who, reason, note }) { if (!tie(me, who) && !msgs.some(m => m.from === who && m.to === me)) return 'not_found'; reports.push({ me, who, reason, note }); return 'sent'; },
+  duel_send(me, { who, topic, questions: qs, score, ms }) {
+    if (!pal(me, who)) return 'not_friend';
+    const good = x => x.en && x.tr && ['en-tr', 'tr-en', 'cloze'].includes(x.kind) && Array.isArray(x.opts) && x.opts.length === 4 && x.opts.includes(x.kind === 'en-tr' ? x.tr : x.en);
+    if (!Array.isArray(qs) || qs.length !== 10 || !qs.every(good) || !(score >= 0 && score <= 10) || ms == null) return 'bad';
+    if (duels.filter(d => d.c === me && d.o === who && d.or == null).length >= 5) return 'limit';
+    duels.push({ id: crypto.randomUUID(), c: me, o: who, topic, qs, cr: score, cm: ms, or: null, om: null, seen: true, at: now() }); return 'sent';
+  },
+  duel_list: me => duels.filter(d => (d.c === me && pal(me, d.o)) || (d.o === me && pal(me, d.c))).map(d => { const mine = d.c === me, played = d.or != null;
+    return { id: d.id, who: mine ? d.o : d.c, topic: d.topic, mine, questions: !mine && !played ? d.qs : null, my_right: mine ? d.cr : d.or, my_ms: mine ? d.cm : d.om, their_right: mine ? d.or : played ? d.cr : null, their_ms: mine ? d.om : played ? d.cm : null, played, fresh: mine && !d.seen, created_at: d.at }; })
+    .sort((a, b) => a.played - b.played || (a.created_at < b.created_at ? 1 : -1)).slice(0, 30),
+  duel_finish(me, { duel, score, ms }) { const d = duels.find(x => x.id === duel && x.o === me && x.or == null && pal(me, x.c)); if (!d) return { result: 'gone' }; Object.assign(d, { or: score, om: ms, seen: false }); return { result: 'done', their_right: d.cr, their_ms: d.cm }; },
+  duel_seen(me) { duels.forEach(d => { if (d.c === me) d.seen = true; }); },
+  duel_drop(me, { duel }) { drop(duels, d => d.id === duel && d.or == null && (d.c === me || d.o === me)); },
+  week_board(me, { today }) {
+    const mon = today - (today + 3) % 7, sum = (id, a, b) => rowsOf(id, 'day').filter(d => +d.id >= a && +d.id <= b).reduce((n, d) => n + (d.data.right || 0), 0);
+    return [me, ...ties.filter(t => t.ok && (t.from === me || t.to === me)).map(t => t.from === me ? t.to : t.from).filter(id => profiles.get(id).share_progress !== false)].map(id => ({ id, points: sum(id, mon, today), last_points: sum(id, mon - 7, mon - 1) }));
+  },
+  delete_me(me) { for (const [k, u] of users) if (u.id === me) users.delete(k); profiles.delete(me); items.delete(me); drop(ties, t => t.from === me || t.to === me); drop(blocks, x => x.by === me || x.who === me); drop(msgs, m => m.from === me || m.to === me); drop(lists, l => l.from === me || l.to === me); drop(duels, d => d.c === me || d.o === me); },
+  push_public_key: () => null, push_save() {}, push_drop() {}
+};
 http.createServer((q, r) => {
   let b = ''; q.on('data', c => b += c).on('end', () => {
     const u = new URL(q.url, 'http://x'), p = u.pathname, J = (s, d) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(d === undefined ? '' : JSON.stringify(d)); };
@@ -28,11 +95,16 @@ http.createServer((q, r) => {
     if (p === '/auth/v1/logout') return J(204);
     if (p === '/rest/v1/profiles') {
       if (q.method === 'GET') return J(200, profiles.has(id) ? [{ display_name: '', status_text: '', avatar_path: null, share_progress: true, ...profiles.get(id) }] : []);
-      if ([...profiles.values()].some(x => x.username === body.username)) return J(409, { code: '23505' });
-      profiles.set(id, body); return J(201);
+      if ([...profiles.values()].some(x => x.id !== id && x.username === body.username)) return J(409, { code: '23505' });
+      profiles.set(id, q.method === 'PATCH' ? { ...profiles.get(id), ...body } : body); return J(q.method === 'PATCH' ? 204 : 201);
     }
-    if (p === '/rest/v1/items') { if (q.method === 'GET') return J(200, []); items.set(id, (items.get(id) || 0) + body.length); return J(201); }
-    if (p.startsWith('/rest/v1/rpc/')) return J(200, []);
+    if (p === '/rest/v1/items') { 
+      if (!items.has(id)) items.set(id, new Map()); const mine = items.get(id);
+      if (q.method === 'GET') { const from = Date.parse((u.searchParams.get('synced_at') || '').replace('gte.', '')) || 0, off = +u.searchParams.get('offset') || 0;
+        return J(200, [...mine.values()].filter(x => Date.parse(x.synced_at) >= from).sort((a, b) => a.synced_at < b.synced_at ? -1 : 1).slice(off, off + 500)); }
+      for (const x of body) { const k = x.kind + ':' + x.id, old = mine.get(k); if (!old || x.updated >= old.updated) mine.set(k, { deleted: false, data: {}, ...x, synced_at: now() }); }
+      return J(201); }
+    if (p.startsWith('/rest/v1/rpc/')) { const f = RPC[p.slice(13)]; if (!f) return J(404, { code: 'PGRST202' }); const out = f(id, body); return out === undefined ? J(204) : J(200, out); }
     if (p === '/config.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(`var CONFIG = { url: location.origin, key: 'deneme' };`); }
     const f = path.join(dir, p === '/' ? 'index.html' : path.basename(p) === p.slice(1) ? p : 'icons/' + path.basename(p));
     if (!fs.existsSync(f)) return J(404, {});
