@@ -611,6 +611,16 @@ understand|v|anlamak|I don't understand this question.
 lovely|adj|çok hoş, sevimli|What a lovely garden!
 alone|adv|yalnız|He lives alone in a big house.
 everybody|n|herkes|Everybody was at the party.
+wish|v|dilemek, keşke demek|I wish I had a dog.
+free|adj|boş, ücretsiz|I have no free time today.
+hair|n|saç|She has long hair.
+cut|v|kesmek|Can you cut the bread?
+rather|adv|tercihen, oldukça|I would rather stay at home.
+better|adj|daha iyi|This phone is better than that one.
+so that|ph|-sin diye|Speak slowly so that I can understand.
+in order to|ph|-mek için|He works hard in order to save money.
+practise|v|pratik yapmak|I practise English every day.
+fly|v|uçmak|Birds can fly.
 `,
 B2: `
 acknowledge|v|kabul etmek, onaylamak|He refused to acknowledge his mistake.

@@ -15,7 +15,8 @@ var UNITS = [
   { id: 'u7', level: 'A2', title: 'Eskiden, şimdi, belki', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] },
   { id: 'u8', level: 'A2', title: 'Cümleleri zenginleştir', lessons: ['a36', 'a37', 'a38', 'a39', 'a40'] },
   { id: 'u9', level: 'B1', title: 'Haberler ve hayaller', lessons: ['a41', 'a42', 'a43', 'a44', 'a45'] },
-  { id: 'u10', level: 'B1', title: 'Hikâyeni anlat', lessons: ['a46', 'a47', 'a48', 'a49', 'a50'] }
+  { id: 'u10', level: 'B1', title: 'Hikâyeni anlat', lessons: ['a46', 'a47', 'a48', 'a49', 'a50'] },
+  { id: 'u11', level: 'B1', title: 'Keşke ve belki', lessons: ['a51', 'a52', 'a53', 'a54', 'a55'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -2174,7 +2175,227 @@ c Kahve seviyorsun, değil mi?|You like coffee, don't you? / You love coffee, do
 l You're a student, aren't you?|You were a student, weren't you?|You aren't a student, are you?|p
 l She likes music, doesn't she?|She doesn't like music, does she?|He likes music, doesn't he?|d
 l It isn't far, is it?|It is far, isn't it?|It wasn't far, was it?|m
-e You can swim, can't you?|Yüzebiliyorsun, değil mi?|s`
+e You can swim, can't you?|Yüzebiliyorsun, değil mi?|s`,
+
+'a51|Keşke burada olsan|Keşke: wish': `
+D Anna|I wish I had more free time.|Keşke daha çok boş zamanım olsa.
+D Tom|Why? What would you do?|Neden? Ne yapardın?
+D Anna|I would learn to paint. I wish I could draw!|Resim yapmayı öğrenirdim. Keşke çizebilsem!
+D Tom|I can teach you. I wish you lived near me.|Sana öğretebilirim. Keşke yakınımda yaşasan.
+D Anna|Me too. I wish today were Sunday!|Ben de. Keşke bugün pazar olsa!
+D Tom|I wish it were summer!|Keşke yaz olsa!
+K *I wish* "keşke" demektir. Şu an için dilerken ardından geçmiş zaman gelir: *I wish I had a car* (keşke arabam olsa).
+K Geçmiş zaman kullanılır ama anlam şimdidir.
+K *Be* fiili çoğunlukla *were* olur: *I wish I were taller*.
+K "-ebilsem" için *could* gelir: *I wish I could swim*.
+K Olumsuzda *didn't* ya da *weren't* gelir: *I wish it weren't so cold*.
+X I wish I knew the answer.|Keşke cevabı bilsem.
+X She wishes she had a sister.|Keşke bir kız kardeşi olsa diyor.
+X I wish you were here.|Keşke burada olsan.
+T I wish I have a dog.|I wish I had a dog.|"I wish" ardından şu an için bile geçmiş zaman gelir.
+W wish, free, draw, near, answer, tall
+N p|Şu an için dilerken *wish* ardından geçmiş zaman gelir.
+N b|*Be* fiili burada *were* olur.
+N c|"-ebilsem" → *could* ve yalın fiil.
+N n|Olumsuzda *didn't* ya da *weren't* gelir.
+N s|*He / she* ile *wishes* olur, ardından yine geçmiş zaman gelir.
+t I wish I ___ a bigger house.|had|have|will have|p
+t I wish I ___ swim.|could|can|will|c
+t I wish you ___ here.|were|are|will be|b
+t I wish it ___ so cold today.|weren't|isn't|doesn't|n
+t She ___ she had a brother.|wishes|wish|is wish|s
+t Keşke cevabı bilsem.|I wish I knew the answer.|I wish I know the answer.|I wish to knew the answer.|p
+t Keşke İngilizce konuşabilsem.|I wish I could speak English.|I wish I can speak English.|I wish I could spoke English.|c
+t I wish I ___ have to work tomorrow.|didn't|don't|won't|n
+g I wish I ___ more money. (have)|had|Keşke daha çok param olsa.|p
+g I wish I ___ fly like a bird.|could|Keşke kuş gibi uçabilsem.|c
+g I wish today ___ Sunday.|were / was|Keşke bugün pazar olsa.|b
+b Keşke burada olsan.|I wish you were here.|are|b
+b Keşke bir köpeğim olsa.|I wish I had a dog.|have|p
+b Keşke araba kullanabilsem.|I wish I could drive.|can|c
+b Keşke yakınımda yaşasan.|I wish you lived near me.|live|p
+c Keşke daha uzun olsam.|I wish I were taller. / I wish I was taller.|b
+c Keşke yüzebilsem.|I wish I could swim.|c
+l I wish I had a car.|I wish I had a cat.|I wash my car.|p
+l I wish I could sing.|I wish I could swim.|I think I could sing.|c
+l She wishes she were here.|She wishes he were here.|She wishes she were there.|s
+e I wish I knew his name.|Keşke adını bilsem.|p`,
+
+'a52|Saçımı kestirdim|Birine yaptırmak': `
+D Mary|You look different! Did you cut your hair?|Farklı görünüyorsun! Saçını mı kestin?
+D Emma|I had it cut yesterday.|Dün kestirdim.
+D Mary|It looks great! Where do you have your hair cut?|Harika görünüyor! Saçını nerede kestiriyorsun?
+D Emma|At a small shop near my office.|Ofisimin yakınındaki küçük bir dükkânda.
+D Mary|I must go there too. And your car?|Ben de oraya gitmeliyim. Ya araban?
+D Emma|I am having it repaired today.|Bugün onu tamir ettiriyorum.
+K İşi kendin değil başkası yapıyorsa Türkçede "-tır, -t" ekleriz: *kestirdim, tamir ettirdim*.
+K İngilizcede *have* + şey + fiilin üçüncü hâli gelir: *I had my hair cut* (saçımı kestirdim).
+K Zamanı *have* gösterir: *I have it cut, I had it cut, I will have it cut*.
+K *I cut my hair* dersen "saçımı kendim kestim" anlamı çıkar.
+K Konuşurken *get* de kullanılır: *I got my car washed*.
+X We had the house painted last year.|Geçen yıl evi boyattık.
+X I need to have my phone repaired.|Telefonumu tamir ettirmem gerekiyor.
+X She has her car washed every week.|Arabasını her hafta yıkatır.
+T I had cut my hair at the shop.|I had my hair cut at the shop.|Önce şey, sonra üçüncü hâl gelir. "Had cut" "kesmiştim" demektir.
+W hair, cut, repair, wash, paint, different, need
+N o|Sıra: *have* + şey + üçüncü hâl.
+N v|Şeyden sonra fiilin üçüncü hâli gelir: cut, washed, repaired.
+N z|Zamanı *have* gösterir: have, had, will have.
+N k|İşi kendin yaptıysan *have* gerekmez.
+N g|Konuşma dilinde *have* yerine *get* de olur.
+t I had my hair ___ yesterday.|cut|cutting|to cut|v
+t We had the car ___ last week.|repaired|repair|repairing|v
+t Saçımı kestirdim.|I had my hair cut.|I had cut my hair.|I cut to my hair.|o
+t Evi boyatacağız.|We will have the house painted.|We will paint the house.|We will have painted the house.|o
+t She ___ her car washed every Saturday.|has|is|does|z
+t Arabayı kendim yıkadım.|I washed the car.|I had the car washed.|I had washed by the car.|k
+t Yesterday he ___ his phone repaired.|had|has|have|z
+t I need to ___ my coat cleaned.|get|be|do|g
+g He had his car ___. (repair)|repaired|Arabasını tamir ettirdi.|v
+g We are going to ___ the walls painted.|have / get|Duvarları boyatacağız.|z
+g Where do you have your hair ___?|cut|Saçını nerede kestiriyorsun?|v
+b Arabamı yıkattım.|I had my car washed.|wash|o
+b Evi geçen yıl boyattık.|We had the house painted last year.|paint|o
+b Telefonunu tamir ettirdi. (Ali)|He had his phone repaired.|did|o
+b Saçımı kestirmem gerekiyor.|I need to have my hair cut.|cutting|o
+c Saçımı dün kestirdim.|I had my hair cut yesterday. / I got my hair cut yesterday. / Yesterday I had my hair cut.|o
+c Arabamı tamir ettirdim.|I had my car repaired. / I got my car repaired. / I had my car fixed. / I got my car fixed.|o
+l I had my car washed.|I washed my car.|I had my cat washed.|o
+l She has her hair cut here.|She cuts her hair here.|He has his hair cut here.|o
+l We had the house painted.|We painted the house.|We had a painted house.|o
+e He had his shoes cleaned.|Ayakkabılarını temizletti.|o`,
+
+'a53|Evde kalmayı tercih ederim|Tercih ve güçlü öğüt': `
+D Can|Would you rather go out or stay at home?|Dışarı çıkmayı mı yoksa evde kalmayı mı tercih edersin?
+D Mary|I'd rather stay at home. I'm tired.|Evde kalmayı tercih ederim. Yorgunum.
+D Can|You'd better go to bed early, then.|O zaman erken yatsan iyi olur.
+D Mary|I'd rather watch a film than sleep.|Uyumaktansa film izlemeyi yeğlerim.
+D Can|You'd better not be late tomorrow!|Yarın geç kalmasan iyi edersin!
+D Mary|You're right. Good night!|Haklısın. İyi geceler!
+K *Would rather* "tercih ederim, yeğlerim" demektir. Ardından yalın fiil gelir: *I would rather walk*.
+K İki şeyi *than* ile karşılaştırırız: *I'd rather walk than drive*.
+K *Had better* "yapsan iyi olur" demektir. Uyarı içerir: *You had better hurry*.
+K *Had better* geçmişi anlatmaz, şimdi ya da gelecek içindir. Ardından yalın fiil gelir.
+K Olumsuzda *not* sona gelir: *I'd rather not go. You'd better not go.*
+X I would rather drink tea than coffee.|Kahve yerine çay içmeyi tercih ederim.
+X We had better leave now.|Şimdi çıksak iyi olur.
+X I'd rather not talk about it.|Bunu konuşmamayı tercih ederim.
+T You had better to go now.|You had better go now.|"Had better" ve "would rather" ardından "to" gelmez.
+W rather, better, hurry, stay, early, than, leave
+N r|"Tercih ederim" → *would rather*.
+N h|"Yapsan iyi olur" → *had better*.
+N f|İkisinden sonra da yalın fiil gelir, *to* yok.
+N t|İki seçeneği *than* karşılaştırır.
+N n|Olumsuzda *not*, *rather* ya da *better* ardından gelir.
+t I would rather ___ at home tonight.|stay|to stay|staying|f
+t You had ___ see a doctor.|better|rather|best|h
+t I'd rather walk ___ take the bus.|than|that|from|t
+t You had better ___ late.|not be|don't be|not to be|n
+t It's raining. We ___ better take an umbrella.|had|would|have|h
+t Çay içmeyi tercih ederim.|I would rather drink tea.|I had better drinking tea.|I would rather to drink tea.|r
+t Şimdi çıksak iyi olur.|We had better leave now.|We had better to leave now.|We would better leave now.|h
+t Gitmemeyi tercih ederim.|I would rather not go.|I wouldn't rather go.|I would rather don't go.|n
+g You had better ___ now. The bus is coming! (hurry)|hurry|Şimdi acele etsen iyi olur. Otobüs geliyor!|f
+g I would rather read ___ watch TV.|than|Televizyon izlemektense okumayı yeğlerim.|t
+g I would ___ stay here.|rather|Burada kalmayı tercih ederim.|r
+b Erken yatsan iyi olur.|You had better go to bed early.|would|h
+b Yürümeyi tercih ederim.|I would rather walk.|to|r
+b Geç kalmasan iyi olur.|You had better not be late.|don't|n
+b Kahve yerine çay içmeyi tercih ederim.|I would rather drink tea than coffee.|from|t
+c Evde kalmayı tercih ederim.|I would rather stay at home. / I would rather stay home. / I would prefer to stay at home. / I prefer to stay at home.|r
+c Bir doktora görünsen iyi olur.|You had better see a doctor. / You'd better see a doctor. / You had better go to a doctor. / You'd better go to a doctor.|h
+l You'd better go.|You'd better not go.|You never go.|h
+l I'd rather not eat.|I'd rather eat.|I'd rather not sleep.|n
+l We'd better hurry.|We're in a hurry.|We'd better not hurry.|h
+e I would rather go by train.|Trenle gitmeyi tercih ederim.|r`,
+
+'a54|Unutmayayım diye yazdım|Amaç anlatmak: -mek için, -sin diye': `
+D Ali|Why are you learning English?|Neden İngilizce öğreniyorsun?
+D Anna|To find a better job. And you?|Daha iyi bir iş bulmak için. Ya sen?
+D Ali|So that I can talk to people when I travel.|Seyahat ederken insanlarla konuşabileyim diye.
+D Anna|I write new words down so that I don't forget them.|Unutmayayım diye yeni kelimeleri yazıyorum.
+D Ali|Good idea! I use an app in order to practise every day.|İyi fikir! Her gün pratik yapmak için bir uygulama kullanıyorum.
+D Anna|Me too. It is good for learning words.|Ben de. Kelime öğrenmek için iyi.
+K "-mek için" → *to* ve yalın fiil: *I went to the shop to buy bread*. Burada *for* kullanılmaz.
+K *In order to* aynı anlamdadır, biraz daha resmîdir: *in order to learn*.
+K "-sin diye" → *so that* ve tam cümle: *I wrote it down so that I don't forget*.
+K *So that* ardından çoğunlukla *can, could, will, would* gelir: *so that she could sleep*.
+K *For* ardından isim gelir: *I went out for a coffee*. Bir şeyin ne işe yaradığını *for* + *-ing* anlatır: *a knife for cutting bread*.
+X He called me to say sorry.|Özür dilemek için beni aradı.
+X Speak slowly so that everyone can understand.|Herkes anlayabilsin diye yavaş konuş.
+X We were quiet so that the baby could sleep.|Bebek uyuyabilsin diye sessizdik.
+T I came here for learn English.|I came here to learn English.|"-mek için" derken "for" değil "to" ve yalın fiil gelir.
+W so that, in order to, practise, idea, forget, bread, quiet
+N t|"-mek için" → *to* ve yalın fiil, *for* değil.
+N s|"-sin diye" → *so that* ve tam cümle.
+N m|*So that* ardından çoğunlukla *can / could / will / would* gelir.
+N i|*In order to* ardından yalın fiil gelir.
+N f|*For* ardından isim gelir.
+t I went to the shop ___ bread.|to buy|for buy|for to buy|t
+t Speak slowly ___ everyone can understand.|so that|in order to|for|s
+t We went out ___ a coffee.|for|to|so that|f
+t She studies hard in order to ___ the exam.|pass|passing|passes|i
+t We were quiet so that the baby ___ sleep.|could|to|did|m
+t Ekmek almak için çıktı. (Ali)|He went out to buy bread.|He went out for buy bread.|He went out for buying to bread.|t
+t Unutmayayım diye yazdım.|I wrote it down so that I don't forget.|I wrote it down to not I forget.|I wrote it down for I don't forget.|s
+t ___ find a better job, he is learning English.|In order to|So that|For|i
+g I called him ___ say sorry.|to|Özür dilemek için onu aradım.|t
+g I'll turn on the light so ___ you can see.|that|Görebilesin diye ışığı açacağım.|s
+g He is saving money in ___ to buy a car.|order|Araba almak için para biriktiriyor.|i
+b İngilizce öğrenmek için buraya geldim.|I came here to learn English.|for|t
+b Herkes anlayabilsin diye yavaş konuş.|Speak slowly so that everyone can understand.|order|s
+b Sınavı geçmek için çok çalıştı. (Elif)|She studied hard in order to pass the exam.|for|i
+b Bir kahve için dışarı çıktık.|We went out for a coffee.|to|f
+c Seni görmek için geldim.|I came to see you. / I came here to see you. / I came in order to see you.|t
+c Araba almak için para biriktiriyorum.|I am saving money to buy a car. / I am saving money in order to buy a car. / I am saving to buy a car.|t
+l I came to help you.|I can't help you.|I came to help him.|t
+l I wrote it down so that I don't forget.|I wrote it down but I forgot.|I didn't write it down so I forgot.|s
+l She went out for a walk.|She went out for work.|He went out for a walk.|f
+e He called to say thank you.|Teşekkür etmek için aradı.|t`,
+
+'a55|Bilseydim gelirdim|Olmuş bitmişi farklı hayal etmek': `
+D Tom|Why didn't you come to my party?|Partime neden gelmedin?
+D Emma|I didn't know about it! If I had known, I would have come.|Haberim yoktu! Bilseydim gelirdim.
+D Tom|Oh no! I sent you a message.|Olamaz! Sana mesaj attım.
+D Emma|I lost my phone. If I hadn't lost it, I would have seen your message.|Telefonumu kaybettim. Kaybetmeseydim mesajını görürdüm.
+D Tom|I should have called you.|Seni aramalıydım.
+D Emma|Don't worry. There is always a next time!|Üzülme. Her zaman bir sonraki sefer var!
+K Geçmişte olmamış bir şeyi hayal ederken *if* bölümünde *had* + üçüncü hâl gelir: *If I had known…* (bilseydim).
+K Öteki bölümde *would have* + üçüncü hâl gelir: *I would have come* (gelirdim).
+K Artık değiştiremeyeceğin şeyi anlatır. Şu an için hayal kurarken *If I knew, I would come* deriz.
+K "Yapmalıydım" → *should have* + üçüncü hâl: *I should have called you*.
+K Olumsuzlar: *If I hadn't gone… I wouldn't have seen…*
+X If we had left early, we would have caught the bus.|Erken çıksaydık otobüse yetişirdik.
+X If it hadn't rained, we would have gone out.|Yağmur yağmasaydı dışarı çıkardık.
+X You should have told me.|Bana söylemeliydin.
+T If I would have known, I would have come.|If I had known, I would have come.|"If" bölümüne "would" girmez, orada "had" gelir.
+W if, should, send, message, worry, lose
+N h|*If* bölümünde *had* ve üçüncü hâl gelir.
+N w|Öteki bölümde *would have* ve üçüncü hâl gelir.
+N v|*Had* ve *have* ardından üçüncü hâl gelir: known, come, seen.
+N s|"Yapmalıydım" → *should have* ve üçüncü hâl.
+N n|Olumsuzları *hadn't* ve *wouldn't have*.
+t If I ___ known, I would have helped you.|had|have|would have|h
+t If you had called me, I would ___ come.|have|had|be|w
+t If we had left early, we would have ___ the bus.|caught|catch|catching|v
+t I failed the exam. I should ___ studied more.|have|had|be|s
+t If it ___ rained, we would have gone out.|hadn't|didn't|wouldn't|n
+t Bilseydim gelirdim.|If I had known, I would have come.|If I would have known, I had come.|If I have known, I would come.|h
+t Beni aramalıydın.|You should have called me.|You should called me.|You should had call me.|s
+t I wouldn't have ___ the message without my phone.|seen|saw|see|v
+g If I had ___ you were here, I would have come. (know)|known|Burada olduğunu bilseydim gelirdim.|v
+g If she had asked me, I ___ have helped her.|would|Bana sorsaydı ona yardım ederdim.|w
+g You should ___ told me.|have|Bana söylemeliydin.|s
+b Bana söylemeliydin.|You should have told me.|had|s
+b Bilseydim onu almazdım.|If I had known, I wouldn't have bought it. / I wouldn't have bought it if I had known.|didn't|n
+b Beni arasaydın gelirdim.|If you had called me, I would have come. / I would have come if you had called me.|did|h
+b Daha çok çalışmalıydım.|I should have studied more.|had|s
+c Bilseydim gelirdim.|If I had known, I would have come. / I would have come if I had known. / If I'd known, I would have come. / I would have come if I'd known.|h
+c Seni aramalıydım.|I should have called you. / I should have phoned you.|s
+l I would have come.|I would come.|I wouldn't have come.|w
+l You should have called.|You shouldn't have called.|You should call.|s
+l If I had seen you, I would have stopped.|If I see you, I will stop.|If I had seen you, I wouldn't have stopped.|h
+e If I had had time, I would have gone.|Vaktim olsaydı giderdim.|h`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
