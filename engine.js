@@ -180,11 +180,19 @@ var Engine = (function () {
 
   const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-  function splitTr(tr) { return String(tr).split(/[,;\/]/).map(norm).filter(Boolean); }
   function sameMeaning(a, b) {
-    const m = splitTr(a.tr);
-    return splitTr(b.tr).some(x => m.includes(x));
+    const m = trParts(a.tr);
+    return trParts(b.tr).some(x => m.some(y => x.all === y.all || (x.all === x.base) !== (y.all === y.base) && x.base === y.base));
   }
+  // "dil" ile "dil (organ)" karışabilir, "yüz (sayı)" ile "yüz (surat)" karışmaz.
+  const trParts = tr => String(tr).split(/[,;\/](?![^(]*\))/).map(x => ({ all: norm(x), base: norm(x.replace(/\([^)]*\)/g, ' ')) || norm(x) })).filter(x => x.all);
+
+  // Amerikan ve İngiliz yazımı aynı kelime sayılır.
+  const SPELL = {};
+  for (const p of ('color colour|favorite favourite|neighbor neighbour|behavior behaviour|favor favour|endeavor endeavour|honor honour|humor humour|flavor flavour|gray grey|center centre|theater theatre|' +
+    'program programme|practice practise|jewelry jewellery|traveler traveller|traveling travelling|canceled cancelled|pajamas pyjamas|fulfill fulfil|skillful skilful|' +
+    'recognize recognise|realize realise|organize organise|apologize apologise|emphasize emphasise|criticize criticise|scrutinize scrutinise|jeopardize jeopardise|galvanize galvanise|analyze analyse').split('|')) { const [us, uk] = p.split(' '); SPELL[uk] = us; }
+  const spelled = s => normEn(s).split(' ').map(x => (Object.prototype.hasOwnProperty.call(SPELL, x) ? SPELL[x] : x)).join(' ');
 
   // Doğru cevap + anlamı çakışmayan üç çeldirici.
   function options(w, pool, field, rnd) {
@@ -215,7 +223,7 @@ var Engine = (function () {
   // 'right' | 'synonym' | 'close' | 'wrong'
   function check(w, typed, pool) {
     const t = normEn(typed), e = normEn(w.en);
-    if (t === e) return 'right';
+    if (t === e || spelled(typed) === spelled(w.en)) return 'right';
     const other = pool.find(c => normEn(c.en) === t);
     if (other) return sameMeaning(other, w) ? 'synonym' : 'wrong';
     return e.length >= 4 && distance(t, e) === 1 ? 'close' : 'wrong';

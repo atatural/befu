@@ -62,7 +62,7 @@ var Exam = (function () {
       const base = { skill, level, id: pick.id };
       if (skill === 'v') {
         const gap = mine.length % 2 ? Engine.cloze(pick.w) : null, field = gap ? 'en' : 'tr';
-        run.pending = [{ ...base, text: '', q: gap || pick.w.en, word: pick.w.en, gap: !!gap, right: pick.w[field], opts: Engine.options(pick.w, words, field, rnd) }];
+        run.pending = [{ ...base, text: '', q: gap || pick.w.en, word: pick.w.en, gap: !!gap, mean: gap ? pick.w.tr : '', right: pick.w[field], opts: Engine.options(pick.w, words, field, rnd) }];
       } else run.pending = pick.asks.map(a => ({ ...base, text: pick.text, q: a.q, right: a.opts[0], opts: Engine.shuffle(a.opts, rnd) }));
       return run.pending[0];
     }

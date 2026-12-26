@@ -472,7 +472,7 @@ function levelShow() {
   const word = q.skill === 'v' && !q.gap;
   frame(`<p class="soft small part">Bölüm ${order}/4: ${skillName(q.skill)}</p>
     ${q.skill === 'r' ? `<p class="passage" lang="en">${esc(q.text)}</p>` : q.skill === 'l' ? `<div class="card short"><button data-act="level-play">${icon('ses')}Dinle</button><p id="plays" role="status">İki kez dinleyebilirsin</p></div>` : ''}
-    ${word ? card('Anlamı hangisi?', q.q) : `<h1 class="ask" ${en ? 'lang="en"' : ''}>${esc(q.q.replace(/_{3,}/g, '____'))}</h1>`}
+    ${word ? card('Anlamı hangisi?', q.q) : `<h1 class="ask" ${en ? 'lang="en"' : ''}>${esc(q.q.replace(/_{3,}/g, '____'))}</h1>${q.mean ? `<p class="soft">Aranan anlam: ${esc(q.mean)}</p>` : ''}`}
     <div class="opts">${q.opts.map((o, i) => `<button data-act="level-pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
     <button class="btn quiet" data-act="level-pick" data-i="-1" style="margin-top:14px">Bilmiyorum</button>${q.skill === 'l' ? '<button class="link" data-act="level-mute">Şu an dinleyemiyorum, bu bölümü geç</button>' : ''}`);
 }
@@ -890,7 +890,7 @@ function show() {
   const pool = WORDS.concat(state.words), field = q.answer === w.tr ? 'tr' : 'en';
   q.opts = item.opts || E.options(w, pool, field, Math.random); q.from = performance.now();
   const top = { 'en-tr': () => card('Anlamı hangisi?', w.en, voice ? hear(w) : ''), 'tr-en': () => card(fullOf(w) ? 'Kısaltması hangisi?' : 'İngilizcesi hangisi?', w.tr),
-    cloze: () => card('Boşluğa hangisi gelir?', E.cloze(w)), listen: () => card('Dinle, anlamını bul', '', hear(w)) }[type]();
+    cloze: () => card('Boşluğa hangisi gelir?', E.cloze(w), `<p>${esc(w.tr)}</p>`), listen: () => card('Dinle, anlamını bul', '', hear(w)) }[type]();
   frame(`${top}<div class="opts">${q.opts.map((o, i) => `<button data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
     ${type === 'listen' ? MUTE : ''}<div id="out"></div>`);
   if (type === 'listen') say(w.en);

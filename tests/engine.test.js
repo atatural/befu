@@ -114,6 +114,14 @@ eq('özel karakterli kelime', Engine.cloze({ en: 'c++ (x)', ex: 'I use c++ (x) d
   s.history[D - 1] = h; s.history[D - 2] = h; eq('bugün henüz yok', Engine.dayStreak(s, D), 2);
   s.history[D] = h; eq('bugün dahil', Engine.dayStreak(s, D), 3); eq('kopan seri', Engine.dayStreak(s, D + 2), 0); }
 
+// Amerikan ve İngiliz yazımı, parantezli anlamlar
+{ const w = (en, tr) => ({ en, tr }), c = (a, t) => Engine.check(a, t, WORDS);
+  eq('iki yazım', [c(w('colour', 'renk'), 'color'), c(w('organise', 'düzenlemek'), 'organize'), c(w('realize', 'fark etmek'), 'realise'), c(w('colour', 'renk'), 'colur')], ['right', 'right', 'right', 'close']);
+  eq('parantezli anlam', [Engine.sameMeaning(w('a', 'dil'), w('b', 'dil (organ)')), Engine.sameMeaning(w('a', 'yüz (sayı)'), w('b', 'yüz (surat)')), Engine.sameMeaning(w('a', 'öğrenci'), w('b', 'öğrenci (okulda)'))], [true, false, true]);
+  const lang = WORDS.find(x => x.en === 'language'); let clash = 0;
+  for (let i = 0; i < 300; i++) if (Engine.options(lang, WORDS, 'en', Math.random).includes('tongue')) clash++;
+  eq('dil sorulunca tongue şık olmaz', clash, 0); }
+
 // Yedek
 { const s = fresh(3); s.words[0].streak = 4;
   eq('yedek gidiş dönüş', Engine.restore(JSON.parse(JSON.stringify(s))), s);
