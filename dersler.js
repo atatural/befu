@@ -18,7 +18,9 @@ var UNITS = [
   { id: 'u10', level: 'B1', title: 'Hikâyeni anlat', lessons: ['a46', 'a47', 'a48', 'a49', 'a50'] },
   { id: 'u11', level: 'B1', title: 'Keşke ve belki', lessons: ['a51', 'a52', 'a53', 'a54', 'a55'] },
   { id: 'u12', level: 'B2', title: 'Ne olmuş olabilir?', lessons: ['a56', 'a57', 'a58', 'a59', 'a60'] },
-  { id: 'u13', level: 'B2', title: 'Sözün gücü', lessons: ['a61', 'a62', 'a63', 'a64', 'a65'] }
+  { id: 'u13', level: 'B2', title: 'Sözün gücü', lessons: ['a61', 'a62', 'a63', 'a64', 'a65'] },
+  { id: 'u14', level: 'B2', title: 'Akıcı konuş', lessons: ['a66', 'a67', 'a68', 'a69', 'a70'] },
+  { id: 'u15', level: 'B2', title: 'Düşünceni savun', lessons: ['a71', 'a72', 'a73', 'a74', 'a75'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -2836,7 +2838,438 @@ c İhtiyacım olan şey yeni bir telefon.|What I need is a new phone. / The thin
 l I do like it.|I don't like it.|I'd like it.|d
 l It was my sister who came.|It was my sister who called.|It wasn't my sister who came.|i
 l What I want is time.|What I want is tea.|What I had was time.|h
-e It was you who helped me.|Bana yardım eden sendin.|w`
+e It was you who helped me.|Bana yardım eden sendin.|w`,
+
+'a66|Ne çay ne kahve|Hem… hem, ya… ya, ne… ne': `
+D Waiter|Would you like tea or coffee?|Çay mı istersiniz, kahve mi?
+D Elif|Neither, thanks. I drink neither tea nor coffee at night.|İkisi de olmasın, teşekkürler. Geceleri ne çay ne kahve içerim.
+D Waiter|We have both apple juice and orange juice.|Hem elma suyumuz hem portakal suyumuz var.
+D Tom|The apple juice is not only cheap but also very good.|Elma suyu yalnızca ucuz değil, aynı zamanda çok güzel.
+D Elif|Then I'll have apple juice.|O zaman elma suyu alayım.
+D Tom|Me too. And we can share either a cake or some fruit.|Ben de. Bir de ya kek ya da biraz meyve paylaşabiliriz.
+K "Hem… hem" → *both … and*: *both cheap and good*.
+K "Ya… ya da" → *either … or*: *either today or tomorrow*.
+K "Ne… ne" → *neither … nor*. Bu kalıp zaten olumsuzdur, fiil olumlu kalır: *I drink neither tea nor coffee*.
+K "Yalnızca… değil, aynı zamanda" → *not only … but also*: *She is not only clever but also kind*.
+X Both my brother and my sister live abroad.|Hem erkek kardeşim hem kız kardeşim yurt dışında yaşıyor.
+X You can either stay or leave.|Ya kalabilirsin ya da gidebilirsin.
+X The room was neither big nor clean.|Oda ne büyüktü ne temizdi.
+T I don't like neither tea nor coffee.|I like neither tea nor coffee.|Türkçede "ne çay ne kahve severim" gibi, fiil olumlu kalır. "Neither" olumsuzluğu tek başına taşır.
+W both, either, neither, juice, orange, fruit, share, clever
+N h|"Hem… hem" → *both … and*.
+N y|"Ya… ya da" → *either … or*.
+N n|"Ne… ne" → *neither … nor*.
+N o|*Neither* zaten olumsuzdur, fiile *not* eklenmez.
+N a|"Yalnızca… değil, aynı zamanda" → *not only … but also*.
+t Both Tom ___ Mary speak Turkish.|and|or|nor|h
+t We can either walk ___ take a taxi.|or|and|nor|y
+t The hotel was neither clean ___ quiet.|nor|or|and|n
+t She is not only clever ___ kind.|but also|and also|or also|a
+t I like ___ tea nor coffee.|neither|either|both|n
+t Ne et ne balık yerim.|I eat neither meat nor fish.|I don't eat neither meat nor fish.|I eat either meat or fish.|o
+t Hem ucuz hem güzel.|It is both cheap and good.|It is either cheap or good.|It is both cheap or good.|h
+t You can have ___ the red one or the blue one, not both.|either|neither|both|y
+g I speak ___ English and German.|both|Hem İngilizce hem Almanca konuşurum.|h
+g He is ___ rich nor famous.|neither|Ne zengin ne ünlü.|n
+g The film was not only long ___ also boring.|but|Film yalnızca uzun değil, aynı zamanda sıkıcıydı.|a
+b Ya bugün ya da yarın gelecek. (Elif)|She will come either today or tomorrow.|nor|y
+b Ne çay ne kahve içerim.|I drink neither tea nor coffee.|don't|o
+b Hem annem hem babam öğretmen.|Both my mother and my father are teachers.|or|h
+b O yalnızca zeki değil, aynı zamanda kibar. (Elif)|She is not only clever but also kind.|both|a
+c Oda ne büyük ne temiz.|The room is neither big nor clean. / The room is neither clean nor big.|n
+c Ya kal ya da git.|Either stay or go. / Either stay or leave. / You can either stay or go. / You can either stay or leave.|y
+l Both of them came.|Neither of them came.|Both of them can.|h
+l I want neither.|I want either.|I went there.|n
+l It's either Monday or Friday.|It's neither Monday nor Friday.|It's after Monday and Friday.|y
+e It is not only cheap but also good.|Yalnızca ucuz değil, aynı zamanda güzel.|a`,
+
+'a67|Ne kadar erken, o kadar iyi|Karşılaştırmayı güçlendirmek': `
+D Can|When should we leave tomorrow?|Yarın ne zaman çıkalım?
+D Mary|The earlier we leave, the better.|Ne kadar erken çıkarsak o kadar iyi.
+D Can|Is the train faster than the bus?|Tren otobüsten hızlı mı?
+D Mary|It is much faster, but it is twice as expensive as the bus.|Çok daha hızlı ama otobüsün iki katı pahalı.
+D Can|Tickets are getting more and more expensive.|Biletler gittikçe pahalanıyor.
+D Mary|Yes, so the sooner we buy them, the less we pay.|Evet, o yüzden ne kadar erken alırsak o kadar az öderiz.
+K "Ne kadar… o kadar" → *the* + karşılaştırma, *the* + karşılaştırma: *The more you read, the more you learn*.
+K "Gittikçe" → *more and more expensive*, *better and better*.
+K "Çok daha" → *much* ya da *far*: *much faster*. *Very faster* denmez.
+K "İki katı" → *twice as … as*: *twice as expensive as the bus*. "Üç katı" *three times as … as* olur.
+X The more I sleep, the more tired I feel.|Ne kadar çok uyursam o kadar yorgun hissediyorum.
+X Your English is getting better and better.|İngilizcen gittikçe iyileşiyor.
+X This room is far bigger than mine.|Bu oda benimkinden çok daha büyük.
+T This one is very cheaper.|This one is much cheaper.|"Çok ucuz" very cheap olur ama "çok daha ucuz" derken "very" değil "much" gelir.
+W twice, sooner, fast, expensive, learn, practise, far
+N k|"Ne kadar… o kadar" → iki yanda da *the* + karşılaştırma.
+N s|Cümle sırası: *the more you read*, önce karşılaştırma, sonra kişi ve fiil.
+N g|"Gittikçe" → karşılaştırma iki kez: *better and better*.
+N m|"Çok daha" → *much* ya da *far*, *very* değil.
+N t|"İki katı" → *twice as … as*.
+t The more you practise, ___ you get.|the better|better|the best|k
+t This bag is ___ cheaper than that one.|much|very|more|m
+t It is getting ___.|colder and colder|cold and cold|more cold and cold|g
+t Their house is ___ as big as ours.|twice|two|double times|t
+t The ___ we leave, the better.|earlier|early|earliest|k
+t Ne kadar çok okursan o kadar çok öğrenirsin.|The more you read, the more you learn.|How much you read, that much you learn.|More you read, more you learn.|k
+t Çok daha iyi hissediyorum.|I feel much better.|I feel very better.|I feel more better.|m
+t The more ___, the more I like her.|I know her|know I her|her I know|s
+g The ___ you ask, the more you learn. (much)|more|Ne kadar çok sorarsan o kadar çok öğrenirsin.|k
+g Life is getting more and ___ expensive.|more|Hayat gittikçe pahalanıyor.|g
+g This phone is twice ___ expensive as mine.|as|Bu telefon benimkinin iki katı pahalı.|t
+b Ne kadar erken gelirsen o kadar iyi.|The earlier you come, the better.|very|k
+b Hava gittikçe ısınıyor.|The weather is getting hotter and hotter.|more|g
+b Bu kitap çok daha ilginç.|This book is much more interesting.|very|m
+b Bu oda onun iki katı büyüklükte.|This room is twice as big as that one.|than|t
+c Ne kadar çok çalışırsan o kadar çok öğrenirsin.|The more you study, the more you learn. / The more you work, the more you learn. / The harder you work, the more you learn. / The harder you study, the more you learn.|s
+c Tren çok daha hızlı.|The train is much faster. / The train is far faster. / The train is a lot faster.|m
+l The sooner, the better.|The slower, the better.|The sooner, the bigger.|k
+l It's getting better and better.|It's getting bigger and bigger.|It's getting wetter and wetter.|g
+l It is twice as long.|It is not as long.|It was much longer.|t
+e The more I listen, the more I understand.|Ne kadar çok dinlersem o kadar çok anlıyorum.|s`,
+
+'a68|Arayacaktım ama unuttum|Olacaktı ama olmadı': `
+D Anna|Why didn't you call me last night?|Dün gece neden beni aramadın?
+D Tom|I was going to call you, but I fell asleep.|Arayacaktım ama uyuyakaldım.
+D Anna|You were supposed to bring my book today.|Bugün kitabımı getirmen gerekiyordu.
+D Tom|Oh no! I was about to leave when my boss called.|Eyvah! Tam çıkmak üzereydim, patronum aradı.
+D Anna|So you forgot it.|Yani unuttun.
+D Tom|Yes, sorry. I thought I would remember!|Evet, özür dilerim. Hatırlarım sanmıştım!
+K "Yapacaktım" → *was / were going to*: *I was going to call you* (seni arayacaktım). Çoğu zaman yapılmadığını anlatır.
+K "Yapmam gerekiyordu, öyle kararlaştırmıştık" → *was / were supposed to*: *You were supposed to be here at six*.
+K "Tam yapmak üzereydim" → *was / were about to*: *I was about to leave*.
+K Geçmişte düşünülen gelecek → *would*: *I thought it would rain* (yağar sanmıştım).
+X We were going to buy that house.|O evi alacaktık.
+X The train was supposed to arrive at nine.|Trenin dokuzda gelmesi gerekiyordu.
+X I knew you would come.|Geleceğini biliyordum.
+T I would call you but I forgot.|I was going to call you but I forgot.|"Arayacaktım" bir plandı. Gerçekleşmeyen planı "was going to" anlatır.
+W boss, forget, fall asleep, plan, arrive, remember, supposed to, about to
+N p|Gerçekleşmeyen plan → *was / were going to*.
+N s|Beklenen, kararlaştırılan iş → *was / were supposed to*.
+N a|"Tam … üzereydim" → *was / were about to*.
+N w|"Sanmıştım, biliyordum" ardından *would* gelir, *will* değil.
+N y|*To* ardından fiil yalın kalır.
+t I ___ going to call you, but I forgot.|was|did|would|p
+t You were supposed ___ here at six.|to be|being|be|s
+t I was ___ to leave when you called.|about|supposing|just|a
+t I thought it ___ rain.|would|will|is going|w
+t We were going to ___ a car, but it was too expensive.|buy|bought|buying|y
+t Seni arayacaktım ama uyuyakaldım.|I was going to call you, but I fell asleep.|I will call you, but I fell asleep.|I called you, but I fell asleep.|p
+t Dün gelmen gerekiyordu.|You were supposed to come yesterday.|You are supposed to come yesterday.|You supposed to come yesterday.|s
+t Tam uyumak üzereydim.|I was about to sleep.|I was about sleeping.|I am about to sleep.|a
+g She was ___ to tell you, but you left. (go)|going|Sana söyleyecekti ama sen gittin.|p
+g The bus was ___ to be here at ten. (suppose)|supposed|Otobüsün onda burada olması gerekiyordu.|s
+g I knew you ___ help me.|would|Bana yardım edeceğini biliyordum.|w
+b Seni arayacaktım.|I was going to call you.|would|p
+b Tam çıkmak üzereydik.|We were about to leave.|going|a
+b Bu sabah başlamamız gerekiyordu.|We were supposed to start this morning.|suppose|s
+b Hatırlarsın sanmıştım.|I thought you would remember.|will|w
+c O evi alacaktık.|We were going to buy that house.|p
+c Dokuzda gelmesi gerekiyordu. (Tom)|He was supposed to come at nine. / He was supposed to arrive at nine. / He was supposed to be here at nine.|s
+l I was about to call you.|I was glad to call you.|I want to call you.|a
+l She was going to stay.|She is going to stay.|She was going away.|p
+l I thought you would come.|I thought you had come.|I think you will come.|w
+e They were going to visit us.|Bizi ziyaret edeceklerdi.|y`,
+
+'a69|Artık gitsek iyi olur|Başkası için keşke: sussa, gelse': `
+D Mary|I wish they would stop talking!|Keşke konuşmayı kesseler!
+D Ali|They have been talking since the film started.|Film başladığından beri konuşuyorlar.
+D Mary|Shall I say something?|Bir şey söyleyeyim mi?
+D Ali|I'd rather you didn't. They look angry.|Söylemesen daha iyi. Kızgın görünüyorlar.
+D Mary|Then it's time we left. I can't hear anything.|O zaman artık çıksak iyi olur. Hiçbir şey duyamıyorum.
+D Ali|OK. I wish the cinema would do something about it.|Tamam. Keşke sinema buna bir çözüm bulsa.
+K Başkasının davranışı değişsin istiyorsan *I wish* + kişi + *would*: *I wish you would listen* (keşke dinlesen).
+K Kendin için *would* kullanılmaz: *I wish I could swim*, *I wish I had a car*.
+K "Artık … vakti geldi" → *It's time* + kişi + geçmiş zaman: *It's time we left*. Anlamı geçmiş değildir, şimdidir.
+K "Yapmanı istemem, yapmasan iyi olur" → *I'd rather you didn't*. Burada da geçmiş zaman gelir.
+X I wish it would stop raining.|Keşke yağmur dursa.
+X It's time you went to bed.|Artık yatsan iyi olur.
+X I'd rather you stayed here.|Burada kalmanı tercih ederim.
+T It's time we go.|It's time we went.|"It's time" ardından kişi gelirse fiil geçmiş zamanda olur. Kişi yoksa "It's time to go" denir.
+W wish, stop, noise, angry, hear, quiet, rather, stay
+N w|Başkası değişsin diye *I wish* + kişi + *would* + yalın fiil gelir.
+N k|Kendin için *I wish I would* denmez: *could* ya da geçmiş zaman gelir.
+N t|*It's time* + kişi + geçmiş zaman.
+N o|Kişi yoksa *It's time to* + yalın fiil gelir.
+N r|*I'd rather* + başka kişi + geçmiş zaman.
+t I wish it ___ raining.|would stop|will stop|stops|w
+t It's time you ___ to bed.|went|go|will go|t
+t I'd rather you ___ here.|stayed|stay|will stay|r
+t I wish I ___ swim.|could|would|can|k
+t It's time ___ home.|to go|we go|going|o
+t Keşke beni dinlesen.|I wish you would listen to me.|I wish you will listen to me.|I hope you listened to me.|w
+t Artık çıksak iyi olur.|It's time we left.|It's time we leave.|It was time we leave.|t
+t Söylemesen daha iyi.|I'd rather you didn't tell them.|I'd rather you don't tell them.|I'd rather not you tell them.|r
+g I wish they ___ be quiet.|would|Keşke sessiz olsalar.|w
+g It's time we ___ dinner. (have)|had|Artık yemek yesek iyi olur.|t
+g I'd rather you ___ smoke here.|didn't|Burada sigara içmesen daha iyi.|r
+b Keşke yağmur dursa.|I wish it would stop raining.|will|w
+b Artık bir iş bulsan iyi olur.|It's time you found a job.|find|t
+b Yarın gelmeni tercih ederim.|I'd rather you came tomorrow.|come|r
+b Keşke araba kullanabilsem.|I wish I could drive.|would|k
+c Keşke bana yardım etse. (Ali)|I wish he would help me.|w
+c Eve gitme vakti geldi.|It's time to go home. / It's time to go home now. / It is time we went home.|o
+l I wish you would call.|I wish you could call.|I wish you a good call.|w
+l It's time we left.|It's time we ate.|It's time to eat.|t
+l I'd rather you didn't.|I'd rather you did.|I wouldn't rather.|r
+e I wish they would stop.|Keşke dursalar.|w`,
+
+'a70|Eve yürürken|İki cümleyi tek cümlede toplamak': `
+D Emma|You look happy. What happened?|Mutlu görünüyorsun. Ne oldu?
+D Can|Walking home yesterday, I met an old friend.|Dün eve yürürken eski bir arkadaşıma rastladım.
+D Emma|Really? Did you talk?|Gerçekten mi? Konuştunuz mu?
+D Can|Yes. Having finished work, we had dinner together.|Evet. İşi bitirip birlikte yemek yedik.
+D Emma|Where did you eat?|Nerede yediniz?
+D Can|In a small restaurant recommended by his sister.|Kız kardeşinin tavsiye ettiği küçük bir restoranda.
+K İki cümlenin kişisi aynıysa ilkini *-ing* ile kısaltabiliriz: *Walking home, I met a friend* (eve yürürken bir arkadaşa rastladım).
+K "-diği için" anlamı da verir: *Not knowing the answer, I said nothing* (cevabı bilmediğim için bir şey demedim).
+K Önce biten iş → *Having* + üçüncü hâl: *Having finished work, we went out* (işi bitirip çıktık).
+K Edilgen anlamda üçüncü hâl tek başına gelir: *a restaurant recommended by his sister*.
+K Bu kalıp yazıda daha sıktır. *-ing* ile başlayan bölümün kişisi, ana cümlenin kişisidir.
+X Feeling tired, she went to bed early.|Yorgun hissettiği için erken yattı.
+X Having read the book, I didn't like the film.|Kitabı okuduğum için filmi beğenmedim.
+X The photos taken in Paris are beautiful.|Paris'te çekilen fotoğraflar çok güzel.
+T Walking home, the rain started.|While I was walking home, the rain started.|Yürüyen yağmur değil, sensin. Kişiler farklıysa kısaltma yapılmaz, tam cümle kurulur.
+W recommend, nothing, feel, together, early, photo, finish
+N i|Aynı anda ya da "-diği için" → *-ing* ile başlanır.
+N h|Önce biten iş → *Having* + üçüncü hâl.
+N o|Olumsuzda *not* başa gelir: *Not knowing*.
+N p|"-ilen, -ılan" → üçüncü hâl: *photos taken in Paris*.
+N k|*-ing* bölümünün kişisi ana cümleninkiyle aynı olmalıdır.
+t ___ home, I saw an accident.|Walking|Walked|I walking|i
+t ___ finished her homework, she watched a film.|Having|Has|Had|h
+t ___ the answer, he said nothing.|Not knowing|Don't knowing|No know|o
+t The car ___ in the street is my father's.|parked|parking by|was park|p
+t Walking in the park, ___.|I lost my keys|my keys were lost|the keys fell|k
+t Yorgun hissettiği için eve gitti. (Elif)|Feeling tired, she went home.|Felt tired, she went home.|She feeling tired, went home.|i
+t Paris'te çekilen fotoğraflar|the photos taken in Paris|the photos taking in Paris|the photos took in Paris|p
+t Having ___ the book, I didn't watch the film.|read|reading|to read|h
+g ___ a noise, he opened the door. (hear)|hearing|Bir ses duyunca kapıyı açtı.|i
+g ___ eaten too much, I couldn't sleep.|having|Çok fazla yediğim için uyuyamadım.|h
+g This is a book ___ by a famous doctor. (write)|written|Bu, ünlü bir doktorun yazdığı bir kitap.|p
+b Eve yürürken seni gördüm.|Walking home, I saw you.|walked|i
+b İşi bitirince dışarı çıktık.|Having finished work, we went out.|had|h
+b Ne diyeceğini bilmediği için bekledi. (Ali)|Not knowing what to say, he waited.|don't|o
+b Türkiye'de yapılan arabalar ucuz.|Cars made in Turkey are cheap.|making|p
+c Yorgun hissettiğim için erken yattım.|Feeling tired, I went to bed early. / I went to bed early, feeling tired. / Because I felt tired, I went to bed early. / I went to bed early because I felt tired.|k
+c Kitabı okuduktan sonra filmi izledim.|Having read the book, I watched the film. / After reading the book, I watched the film. / After I read the book, I watched the film. / I watched the film after reading the book. / I watched the film after I read the book.|h
+l Having eaten, we left.|Having left, we ate.|Heaven is near, we left.|h
+l Not feeling well, she stayed home.|Feeling well, she stayed home.|Not feeling well, she left home.|o
+l The bread made here is good.|The bread he made is good.|The bed made here is good.|p
+e Running for the bus, he fell.|Otobüse koşarken düştü.|i`,
+
+'a71|Nerede oturduğunu biliyor musun?|Dolaylı ve kibar sormak': `
+D Anna|Excuse me, could you tell me where the station is?|Affedersiniz, istasyonun nerede olduğunu söyler misiniz?
+D Tom|Sure. Go straight and turn left at the bank.|Tabii. Düz gidin, bankadan sola dönün.
+D Anna|Do you know if there is a train to Ankara tonight?|Bu akşam Ankara'ya tren olup olmadığını biliyor musunuz?
+D Tom|I think so, but I'm not sure what time it leaves.|Sanırım var ama kaçta kalktığından emin değilim.
+D Anna|I wonder how much a ticket costs.|Acaba bir bilet ne kadar?
+D Tom|You can ask them how much it is at the station.|Ne kadar olduğunu istasyonda sorabilirsiniz.
+K Soruyu başka bir cümlenin içine koyunca kibarlaşır: *Where is the bank?* → *Could you tell me where the bank is?*
+K İçerideki bölüm artık soru değildir. Önce kişi, sonra fiil gelir: *where he lives*, *where does he live* değil.
+K *Do, does, did* düşer: *What does she want?* → *I don't know what she wants*.
+K Soru kelimesi yoksa *if* ya da *whether* gelir: *Do you know if he is here?* (burada olup olmadığını biliyor musun?)
+X Do you know where she works?|Nerede çalıştığını biliyor musun?
+X I don't remember what he said.|Ne dediğini hatırlamıyorum.
+X I wonder if they are at home.|Acaba evdeler mi?
+T Do you know where is the bank?|Do you know where the bank is?|Soru zaten "Do you know" ile soruldu. İçeride düz cümle sırası gelir.
+W wonder, whether, cost, station, sure, straight, tell
+N s|İçeride düz sıra: önce kişi, sonra fiil.
+N d|İçeride *do, does, did* kullanılmaz.
+N e|*Does* düşünce *-s*, *did* düşünce geçmiş hâl fiile döner.
+N i|"-ip -mediği" → *if* ya da *whether*.
+N w|"Acaba" → *I wonder* ile başlar.
+t Do you know where ___?|the bank is|is the bank|does the bank|s
+t I don't know what ___.|she wants|does she want|she want|d
+t Could you tell me ___ this shop is open today?|if|that|what|i
+t I can't remember where I ___ my keys.|put|did put|putting|e
+t ___ if he is at home.|I wonder|I ask me|It wonders|w
+t Kaçta geldiğini biliyor musun? (Tom)|Do you know what time he came?|Do you know what time did he come?|Do you know what time came he?|e
+t İstasyonun nerede olduğunu söyler misiniz?|Could you tell me where the station is?|Could you tell me where is the station?|Could you say me where the station?|s
+t Acaba beni seviyor mu? (Elif)|I wonder if she loves me.|I wonder does she love me.|I wonder she loves me if.|w
+g Do you know what time it ___? (be)|is|Saatin kaç olduğunu biliyor musun?|s
+g I'm not sure ___ he will come.|if / whether|Gelip gelmeyeceğinden emin değilim.|i
+g I don't know where she ___. (live)|lives|Nerede oturduğunu bilmiyorum.|e
+b Nerede çalıştığını biliyor musun? (Ali)|Do you know where he works?|does|d
+b Bunun ne kadar olduğunu söyler misiniz?|Could you tell me how much this is?|does|s
+b Evde olup olmadıklarını bilmiyorum.|I don't know if they are at home.|do|i
+b Acaba ne istiyor? (Elif)|I wonder what she wants.|does|w
+c Nerede olduğunu biliyor musun? (Tom)|Do you know where he is?|s
+c Ne dediğini hatırlamıyorum. (Elif)|I don't remember what she said. / I can't remember what she said.|d
+l Do you know who he is?|Do you know who she is?|Do you know where he is?|s
+l I wonder if it's true.|I wonder if it's two.|I wonder what's true.|w
+l I'm not sure if he knows.|I'm sure that he knows.|I'm not sure he's nice.|i
+e Can you tell me what happened?|Ne olduğunu bana söyleyebilir misin?|e`,
+
+'a72|Öte yandan|İki düşünceyi karşılaştırmak': `
+D Elif|Should I live in the city or in a village?|Şehirde mi yaşasam, köyde mi?
+D Can|The city is exciting, whereas a village is quiet.|Şehir heyecanlı, köy ise sessiz.
+D Elif|True. On the other hand, there are more jobs in the city.|Doğru. Öte yandan şehirde daha çok iş var.
+D Can|You could work from home instead of going to an office.|Ofise gitmek yerine evden çalışabilirsin.
+D Elif|I'd rather see people than sit alone all day.|Bütün gün yalnız oturmaktansa insan görmeyi tercih ederim.
+D Can|Then the city is better for you. However, visit a village first.|O zaman şehir senin için daha iyi. Yine de önce bir köyü ziyaret et.
+K "… ise" diye karşılaştırırken *whereas* ya da *while* kullanılır: *I like tea, whereas she likes coffee*.
+K "Öte yandan" → *On the other hand*. Yeni cümlenin başına gelir ve ardından virgül konur.
+K "-mek yerine" → *instead of* + *-ing* ya da isim: *instead of going out*.
+K *Instead* tek başına cümle sonunda "onun yerine" demektir: *I didn't go out. I stayed home instead.*
+X My brother is tall, whereas I am short.|Erkek kardeşim uzun, ben ise kısayım.
+X Let's walk instead of taking the bus.|Otobüse binmek yerine yürüyelim.
+X There was no tea, so we had coffee instead.|Çay yoktu, onun yerine kahve içtik.
+T Instead of go out, I stayed home.|Instead of going out, I stayed home.|"Of" bir edattır, ardından fiil "-ing" alır.
+W whereas, instead of, on the other hand, exciting, village, short, however
+N w|"… ise" → *whereas* ya da *while*, iki cümleyi bağlar.
+N o|"Öte yandan" → *On the other hand*, yeni cümle başlatır.
+N g|*Instead of* ardından *-ing* ya da isim gelir.
+N s|"Onun yerine" → *instead*, *of* olmadan sonda durur.
+N h|*However* yeni cümle başlatır, ardından virgül gelir.
+t I love cats, ___ my wife loves dogs.|whereas|instead|because|w
+t ___ driving, we took the train.|Instead of|Instead|Whereas|g
+t There was no fish, so I had meat ___.|instead|instead of|whereas|s
+t The flat is small. On the other ___, it is cheap.|hand|side|way|o
+t Let's cook instead of ___ out.|eating|eat|to eat|g
+t The hotel was old. ___, it was very clean.|However|Whereas|Instead of|h
+t Ben çay severim, o ise kahve sever. (Elif)|I like tea, whereas she likes coffee.|I like tea, instead she likes coffee.|I like tea, however of she likes coffee.|w
+t Beklemek yerine onu aradım. (Tom)|I called him instead of waiting.|I called him instead wait.|I called him whereas waiting.|g
+g We stayed at home instead ___ going out.|of|Dışarı çıkmak yerine evde kaldık.|g
+g On the other ___, it is very expensive.|hand|Öte yandan çok pahalı.|o
+g I didn't buy the red one. I bought the blue one ___.|instead|Kırmızısını almadım. Onun yerine mavisini aldım.|s
+b Çalışmak yerine uyudu. (Ali)|He slept instead of studying.|study|g
+b Erkek kardeşim uzun, ben ise kısayım.|My brother is tall, whereas I am short.|instead|w
+b Öte yandan burada iş yok.|On the other hand, there are no jobs here.|side|o
+b Onun yerine çay içelim.|Let's drink tea instead.|of|s
+c Otobüse binmek yerine yürüdük.|We walked instead of taking the bus. / Instead of taking the bus, we walked.|g
+c Oda küçük. Ancak çok temiz.|The room is small. However, it is very clean.|h
+l I'll have tea instead.|I'll have tea and bread.|I'd have tea in bed.|s
+l He is rich, whereas she is poor.|He is rich because she is poor.|He is rich, but she is too.|w
+l On the other hand, it's close.|On the other hand, it's closed.|On the other side, it's cold.|o
+e I read a book instead of watching TV.|Televizyon izlemek yerine kitap okudum.|g`,
+
+'a73|Yapılması gereken işler|"-ilmesi gerek" demek': `
+D Mary|Look at this kitchen! It needs cleaning.|Şu mutfağa bak! Temizlenmesi gerek.
+D Ali|And the light needs to be fixed.|Işığın da tamir edilmesi gerekiyor.
+D Mary|There are a lot of things to be done before the party.|Partiden önce yapılacak çok iş var.
+D Ali|I hate being told what to do, but give me a list.|Bana ne yapacağımın söylenmesinden nefret ederim ama bir liste ver.
+D Mary|First, the cake must be ordered today.|Önce pastanın bugün sipariş edilmesi gerek.
+D Ali|OK. It can be paid for by phone.|Tamam. Telefonla ödenebilir.
+K *Must, can, should, will* ardından edilgen → *be* + üçüncü hâl: *It must be ordered today*.
+K "-ilmesi gerek" iki türlü söylenir: *The light needs to be fixed* ya da *The light needs fixing*. Anlamları aynıdır.
+K "Yapılacak iş" → *things to do* ya da *things to be done*.
+K "-ilmek" isim gibi kullanılırsa → *being* + üçüncü hâl: *I hate being told what to do*.
+X These windows need washing.|Bu camların yıkanması gerek.
+X The report has to be finished by Monday.|Raporun pazartesiye kadar bitirilmesi gerek.
+X She likes being asked questions.|Kendisine soru sorulmasını sever.
+T The car needs to fix.|The car needs to be fixed.|Araba kendini tamir etmez. "Edilmesi" anlamı için "to be fixed" ya da "fixing" gerekir.
+W fix, order, light, wash, list, must, clean, pay
+N m|*Must, can, should* ardından *be* + üçüncü hâl.
+N t|"-ilmesi gerek" → *needs to be* + üçüncü hâl.
+N g|Kısa yolu: *needs* + *-ing*. Edilgen anlam taşır.
+N b|"-ilmek" isim gibiyse *being* + üçüncü hâl.
+N v|Edilgende üçüncü hâl gerekir.
+t The car needs ___.|fixing|fix|fixed|g
+t The report must ___ today.|be finished|finish|be finish|m
+t I hate ___ what to do.|being told|telling|be told|b
+t The door needs to be ___.|painted|paint|painting|v
+t This work should ___ before Friday.|be done|do|is done|m
+t Işığın tamir edilmesi gerek.|The light needs to be fixed.|The light needs to fix.|The light needs be fixing.|t
+t Bu gömleğin yıkanması gerek.|This shirt needs washing.|This shirt needs wash.|This shirt is needing to wash.|g
+t Kendisine soru sorulmasını sever. (Elif)|She likes being asked questions.|She likes asking questions.|She likes be asked questions.|b
+g The room needs to ___ cleaned.|be|Odanın temizlenmesi gerek.|t
+g It can be ___ for by phone. (pay)|paid|Telefonla ödenebilir.|v
+g My hair needs ___. (cut)|cutting|Saçımın kesilmesi gerek.|g
+b Pencerelerin yıkanması gerek.|The windows need to be washed.|washing|t
+b Bu bugün yapılmalı.|This must be done today.|do|m
+b Kendisine yardım edilmesini sevmez. (Ali)|He doesn't like being helped.|helping|b
+b Arabanın temizlenmesi gerek.|The car needs cleaning.|be|g
+c Kapının tamir edilmesi gerek.|The door needs to be fixed. / The door needs fixing. / The door needs to be repaired. / The door needs repairing.|t
+c Bu mektup bugün gönderilmeli.|This letter must be sent today. / This letter should be sent today. / This letter has to be sent today. / This letter needs to be sent today.|v
+l It must be cleaned.|It must be clean.|It must be green.|m
+l The house needs painting.|The house needs a painting.|The horse needs painting.|g
+l I like being asked.|I like asking.|I'd like to ask.|b
+e This wall needs to be painted.|Bu duvarın boyanması gerek.|t`,
+
+'a74|Hiç böylesini görmedim|Cümleyi devirerek vurgulamak': `
+D Tom|Did you enjoy the concert?|Konseri beğendin mi?
+D Anna|Never have I heard such a beautiful voice!|Hiç bu kadar güzel bir ses duymadım!
+D Tom|Was it crowded?|Kalabalık mıydı?
+D Anna|Very. Not only was it full, but people were also standing outside.|Çok. Yalnızca dolu değildi, dışarıda da insanlar duruyordu.
+D Tom|Rarely do singers come to our city.|Şarkıcılar şehrimize nadiren gelir.
+D Anna|Only after the concert did I learn that she is from here!|Buralı olduğunu ancak konserden sonra öğrendim!
+K Güçlü vurgu için olumsuz ya da sınırlayan kelime başa gelir. Ardından cümle soru sırasına girer: *Never have I seen*.
+K Başa gelen kelimeler: *never, rarely, not only, only after, no sooner*.
+K Yardımcı fiil yoksa *do, does, did* eklenir ve fiil yalın kalır: *Rarely does he call*.
+K Daha çok yazıda ve konuşma yaparken kullanılır. Günlük dilde *I have never seen* yeter.
+X Never have I been so tired.|Hiç bu kadar yorgun olmamıştım.
+X Not only did he come late, but he also forgot the tickets.|Yalnızca geç gelmedi, biletleri de unuttu.
+X Only then did I understand.|Ancak o zaman anladım.
+T Never I have seen such a thing.|Never have I seen such a thing.|"Never" başa gelince yardımcı fiil kişinin önüne geçer.
+W rarely, voice, concert, singer, crowded, such, outside
+N d|Başta *never, rarely* gibi bir kelime varsa yardımcı fiil kişinin önüne geçer.
+N e|Yardımcı fiil yoksa *do, does, did* eklenir.
+N y|*Do, does, did* ardından fiil yalın kalır.
+N n|*Not only* başa gelince de soru sırası gerekir.
+N o|"Ancak o zaman" → *Only then*, soru sırası ana cümlede olur.
+t Never ___ such a beautiful place.|have I seen|I have seen|I saw|d
+t Rarely ___ late.|does she arrive|she arrives|arrives she|e
+t Not only ___ late, but he also forgot my book.|did he come|he came|he did come|n
+t Only then did I ___ the truth.|understand|understood|understanding|y
+t Only after the film ___ his name.|did I learn|I learned|learned I|o
+t Hiç bu kadar mutlu olmamıştım.|Never have I been so happy.|Never I have been so happy.|Never I am so happy.|d
+t Ancak o zaman anladım.|Only then did I understand.|Only then I did understood.|Then only understood I.|o
+t Rarely does he ___ us.|call|calls|called|y
+g Never ___ I heard such a story.|have|Hiç böyle bir hikâye duymadım.|d
+g Rarely ___ they go out at night.|do|Geceleri nadiren dışarı çıkarlar.|e
+g Not only ___ it cheap, but it is also good. (be)|is|Yalnızca ucuz değil, aynı zamanda iyi.|n
+b Hiç böyle bir şey görmedim.|Never have I seen such a thing.|did|d
+b Bizi nadiren ziyaret eder. (Elif)|Rarely does she visit us.|visits|y
+b Ancak o zaman gülümsedi. (Tom)|Only then did he smile.|smiled|o
+b Yalnızca şarkı söylemedi, dans da etti. (Elif)|Not only did she sing, but she also danced.|sang|n
+c Hiç bu kadar yorgun olmamıştım. (Never ile başla)|Never have I been so tired. / Never had I been so tired. / Never have I been this tired.|d
+c Nadiren geç gelir. (Ali, Rarely ile başla)|Rarely does he come late. / Rarely does he arrive late. / Rarely is he late.|e
+l Never have I been so happy.|Never have I been so hungry.|Never has he been so happy.|d
+l Only then did she leave.|Only then did she live.|Only then did he leave.|o
+l Rarely do we eat out.|Really, do we eat out?|Rarely do we meet now.|e
+e Not only did he win, but he also helped us.|Yalnızca kazanmadı, bize de yardım etti.|n`,
+
+'a75|Sanki her şeyi biliyor|Benzetmek ve izlenim anlatmak': `
+D Elif|Tom looks as if he hasn't slept.|Tom hiç uyumamış gibi görünüyor.
+D Can|He seems to be worried about something.|Bir şeye üzülüyor gibi.
+D Elif|It looks like he has lost his job.|İşini kaybetmiş gibi görünüyor.
+D Can|Really? But he talks as if nothing had happened.|Gerçekten mi? Ama hiçbir şey olmamış gibi konuşuyor.
+D Elif|He always acts as if he were fine.|Her zaman iyiymiş gibi davranır.
+D Can|You sound worried too. Let's call him.|Senin de sesin endişeli geliyor. Onu arayalım.
+K "-miş gibi" → *as if* ya da *as though* + tam cümle: *He looks as if he is tired*. Konuşmada *like* da duyulur.
+K Gerçek olmadığını biliyorsan geçmiş zaman gelir: *He acts as if he were rich* (zenginmiş gibi davranıyor, ama değil).
+K *Look, sound, feel, smell* ardından sıfat gelir: *You sound worried*. İsim gelecekse *like* eklenir: *You look like your mother*.
+K "Gibi görünüyor" → *seem to* + yalın fiil: *She seems to know him*.
+X It looks as if it is going to rain.|Yağmur yağacak gibi görünüyor.
+X She talks as if she knew everything.|Her şeyi biliyormuş gibi konuşur.
+X This smells like fish.|Bu balık gibi kokuyor.
+T You look like tired.|You look tired.|"Tired" bir sıfat. "Like" yalnızca isimden önce gelir.
+W as if, seem, sound, act, worried, smell, everything
+N a|"-miş gibi" → *as if* + tam cümle.
+N g|Gerçek değilse *as if* ardından geçmiş zaman gelir.
+N s|*Look, sound, smell* ardından sıfat tek başına gelir.
+N l|İsim gelecekse *like* gerekir.
+N e|*Seem* ardından *to* + yalın fiil gelir.
+t He looks ___ he is ill.|as if|as|like if|a
+t You look ___ today.|tired|like tired|tiredly|s
+t She looks ___ her mother.|like|as if|as|l
+t They seem ___ the answer.|to know|knowing|know|e
+t He acts as if he ___ the boss, but he isn't.|were|is being|be|g
+t Sesin endişeli geliyor.|You sound worried.|You sound like worried.|Your sound worried.|s
+t Yağmur yağacak gibi görünüyor.|It looks as if it is going to rain.|It looks as it is going to rain.|It looks if it is going to rain.|a
+t Onu tanıyor gibi. (Elif)|She seems to know him.|She seems knowing him.|She is seem to know him.|e
+g He talks as ___ he knew me.|if / though|Beni tanıyormuş gibi konuşuyor.|a
+g This tea smells ___ apples.|like|Bu çay elma gibi kokuyor.|l
+g She acts as if she ___ rich, but she is poor. (be)|were / was|Zenginmiş gibi davranıyor ama fakir.|g
+b Bugün mutlu görünüyorsun.|You look happy today.|like|s
+b Bir şey saklıyor gibi görünüyor. (Ali)|He seems to be hiding something.|if|e
+b Her şeyi biliyormuş gibi konuşur. (Elif)|She talks as if she knew everything.|like|g
+b Babana benziyorsun.|You look like your father.|as|l
+c Yorgun görünüyorsun.|You look tired. / You seem tired.|s
+c Beni tanıyor gibi görünüyor. (Tom)|He seems to know me. / He looks as if he knows me. / It looks as if he knows me. / It seems that he knows me.|e
+l You sound like your brother.|You sound like another.|You found your brother.|l
+l It looks as if they left.|It looks as if they laughed.|It looks like the left.|a
+l She seems to like it.|She seems to need it.|She seemed to like him.|e
+e He acts as if he were a king.|Kralmış gibi davranıyor.|g`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };

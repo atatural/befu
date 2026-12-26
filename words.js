@@ -810,6 +810,48 @@ maths|n|matematik|Maths is my favourite lesson.
 afraid|adj|korkan|I am afraid of dogs.
 basketball|n|basketbol|He plays basketball at school.
 earlier|adv|daha erken|You should come earlier tomorrow.
+both|adv|her ikisi de|Both of my sisters are nurses.
+either|adv|ya (… ya da)|You can have either tea or coffee.
+neither|adv|ne (… ne de)|Neither answer is right.
+orange|n|portakal, turuncu|I eat an orange every morning.
+fruit|n|meyve|Fruit is good for you.
+clever|adj|zeki|She is a clever girl.
+sooner|adv|daha erken|You should come sooner next time.
+fall asleep|v|uyuyakalmak|I always fall asleep on the bus.
+plan|n|plan|We have a plan for tomorrow.
+supposed to|ph|-mesi gereken|You are supposed to be at school.
+about to|ph|-mek üzere|The film is about to start.
+recommend|v|tavsiye etmek|Can you recommend a good hotel?
+photo|n|fotoğraf|This photo is very old.
+wonder|v|merak etmek|I wonder where he is.
+whether|adv|-ip -mediğini|I don't know whether he is at home.
+cost|v|tutmak, fiyatı olmak|How much does it cost?
+sure|adj|emin|Are you sure about that?
+straight|adv|düz, doğruca|Go straight and turn left.
+whereas|adv|oysa, … ise|He is tall, whereas his brother is short.
+instead of|prep|yerine|Drink water instead of juice.
+on the other hand|ph|öte yandan|It is small. On the other hand, it is cheap.
+exciting|adj|heyecan verici|The game was very exciting.
+short|adj|kısa|She has short hair.
+order|v|sipariş etmek|We want to order a pizza.
+list|n|liste|There is a shopping list on the table.
+voice|n|ses (insan)|He has a beautiful voice.
+concert|n|konser|The concert starts at eight.
+singer|n|şarkıcı|She is a famous singer.
+as if|adv|sanki, -miş gibi|He talks as if he knew me.
+seem|v|gibi görünmek|You seem very happy today.
+sound|v|kulağa … gelmek|You sound tired today.
+act|v|davranmak|Please don't act like a child.
+worried|adj|endişeli|My mother is worried about me.
+smell|v|kokmak|The flowers smell very good.
+boring|adj|sıkıcı|The film was long and boring.
+letter|n|mektup, harf|I got a letter from my friend.
+poor|adj|fakir|They were poor but happy.
+story|n|hikâye|Tell me a story.
+king|n|kral|The king lives in a big house.
+pizza|n|pizza|We had pizza for dinner.
+interesting|adj|ilginç|This book is very interesting.
+truth|n|gerçek, doğru|Please tell me the truth.
 `,
 C1: `
 alleviate|v|hafifletmek|This medicine should alleviate the pain.
