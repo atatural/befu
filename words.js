@@ -282,6 +282,135 @@ aunt|n|teyze, hala|My aunt is a teacher.
 guitar|n|gitar|He plays the guitar very well.
 piano|n|piyano|She can play the piano.
 radio|n|radyo|I listen to the radio in the car.
+one|adj|bir (sayı)|I have one brother.
+two|adj|iki|She has two cats.
+three|adj|üç|There are three chairs.
+four|adj|dört|We have four rooms.
+five|adj|beş|It is five o'clock.
+six|adj|altı|The shop closes at six.
+seven|adj|yedi|A week has seven days.
+nine|adj|dokuz|School starts at nine.
+eleven|adj|on bir|I go to bed at eleven.
+twelve|adj|on iki|There are twelve eggs in the box.
+twenty|adj|yirmi|He is twenty years old.
+hundred|adj|yüz (sayı)|It costs one hundred euros.
+second|adj|ikinci|This is my second coffee today.
+third|adj|üçüncü|Our flat is on the third floor.
+half|n|yarım, yarı|Do you want half of my sandwich?
+Tuesday|n|salı|The lesson is on Tuesday.
+Wednesday|n|çarşamba|I don't work on Wednesday.
+Thursday|n|perşembe|See you on Thursday!
+January|n|ocak (ay)|It is cold in January.
+February|n|şubat|February is a short month.
+March|n|mart|Her birthday is in March.
+April|n|nisan|It often rains in April.
+June|n|haziran|School finishes in June.
+July|n|temmuz|We go to the sea in July.
+August|n|ağustos|August is very hot here.
+September|n|eylül|School starts in September.
+October|n|ekim (ay)|The trees are beautiful in October.
+November|n|kasım (ay)|November is cold and wet.
+December|n|aralık (ay)|It snows in December.
+spring|n|ilkbahar|There are many flowers in spring.
+autumn|n|sonbahar|In autumn the leaves are brown.
+birthday|n|doğum günü|Happy birthday, Emma!
+date|n|tarih|What is the date today?
+red|adj|kırmızı|She has a red bag.
+green|adj|yeşil|The door is green.
+yellow|adj|sarı|I like your yellow dress.
+white|adj|beyaz|He is wearing a white shirt.
+brown|adj|kahverengi|She has brown eyes.
+grey|adj|gri|The sky is grey today.
+pink|adj|pembe|The baby has a pink hat.
+purple|adj|mor|I want the purple one.
+hand|n|el|Give me your hand.
+face|n|yüz (surat)|Wash your face, please.
+nose|n|burun|My nose is cold.
+mouth|n|ağız|Open your mouth, please.
+ear|n|kulak|My left ear hurts.
+tooth|n|diş|I have a bad tooth.
+finger|n|parmak|I cut my finger.
+back|n|sırt|My back hurts.
+body|n|vücut|Swimming is good for your body.
+banana|n|muz|I eat a banana every morning.
+potato|n|patates|Do you want one more potato?
+onion|n|soğan|I don't like onion in my salad.
+carrot|n|havuç|The rabbit is eating a carrot.
+chicken|n|tavuk|We are having chicken for dinner.
+butter|n|tereyağı|I like bread and butter.
+salt|n|tuz|Can I have the salt, please?
+vegetable|n|sebze|What is your favourite vegetable?
+chocolate|n|çikolata|Children love chocolate.
+spoon|n|kaşık|I need a spoon for my soup.
+fork|n|çatal|There is no fork on the table.
+knife|n|bıçak|Be careful with that knife!
+plate|n|tabak|Put the cake on a plate.
+clothes|n|giysiler|I need new clothes.
+dress|n|elbise|That is a beautiful dress.
+trousers|n|pantolon|These trousers are too long.
+skirt|n|etek|She is wearing a black skirt.
+jacket|n|ceket|Where is my jacket?
+hat|n|şapka|Take your hat, it's hot.
+jeans|n|kot pantolon|He wears jeans every day.
+T-shirt|n|tişört|This T-shirt is five euros.
+bedroom|n|yatak odası|There are two beds in the bedroom.
+living room|n|oturma odası|We watch TV in the living room.
+sofa|n|kanepe|The cat is sleeping on the sofa.
+desk|n|çalışma masası|There is a lamp on my desk.
+toilet|n|tuvalet|Where is the toilet, please?
+toy|n|oyuncak|The baby wants her toy.
+horse|n|at|He can ride a horse.
+cow|n|inek|The cow gives us milk.
+sheep|n|koyun|There is one black sheep.
+mouse|n|fare|The cat is looking at the mouse.
+rabbit|n|tavşan|My daughter has a white rabbit.
+lion|n|aslan|The lion is a big animal.
+monkey|n|maymun|The monkey is eating a banana.
+river|n|nehir|There is a bridge over the river.
+beach|n|plaj, sahil|We play football on the beach.
+sunny|adj|güneşli|It is sunny today.
+windy|adj|rüzgârlı|It is very windy near the sea.
+university|n|üniversite|My sister goes to university.
+police station|n|karakol|Where is the police station?
+post office|n|postane|The post office opens at nine.
+boat|n|tekne|We went to the island by boat.
+pen|n|tükenmez kalem|Can I use your pen?
+pencil|n|kurşun kalem|Write your name with a pencil.
+paper|n|kâğıt|I need some paper.
+page|n|sayfa|Open your books at page ten.
+word|n|sözcük, kelime|What does this word mean?
+computer|n|bilgisayar|I work on a computer.
+classroom|n|sınıf (oda)|Our classroom is upstairs.
+driver|n|şoför, sürücü|My uncle is a bus driver.
+waiter|n|garson|The waiter is bringing our food.
+farmer|n|çiftçi|The farmer gets up at five.
+tennis|n|tenis|We play tennis on Sunday.
+song|n|şarkı|I love this song!
+newspaper|n|gazete|My father reads the newspaper.
+colour|n|renk|What colour is your car?
+favourite|adj|en sevilen, favori|Blue is my favourite colour.
+strong|adj|güçlü|He is very strong.
+thin|adj|ince, zayıf|The book is very thin.
+fat|adj|şişman|Our cat is a little fat.
+high|adj|yüksek|That is a high mountain.
+same|adj|aynı|We are in the same class.
+funny|adj|komik|Your brother is so funny!
+ugly|adj|çirkin|That is an ugly building.
+nice|adj|hoş, güzel|Have a nice day!
+very|adv|çok|I am very happy.
+also|adv|ayrıca, de/da|She speaks English and also German.
+jump|v|zıplamak|The children jump on the bed.
+climb|v|tırmanmak|My cat can climb trees.
+show|v|göstermek|Show me your photos!
+put|v|koymak|Put your bag on the chair.
+count|v|saymak|Count from one to ten.
+spell|v|harf harf söylemek|How do you spell your name?
+ride|v|(ata ya da bisiklete) binmek|I ride my bike to school.
+please|adv|lütfen|Two teas, please.
+thank you|ph|teşekkür ederim|Thank you for your help.
+welcome|ph|hoş geldin|Welcome to our home!
+first name|n|ad, ön ad|What is your first name?
+surname|n|soyadı|My surname is Kaya.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?
@@ -578,6 +707,292 @@ lucky|adj|şanslı|You are very lucky!
 part|n|parça, bölüm|This is the best part of the film.
 wedding|n|düğün|Their wedding is in June.
 elephant|n|fil|An elephant never forgets.
+thousand|adj|bin (sayı)|Two thousand people live here.
+zero|n|sıfır|It is zero degrees outside.
+calendar|n|takvim|I wrote it on the calendar.
+during|prep|sırasında, boyunca|Don't talk during the film.
+neck|n|boyun|I have a pain in my neck.
+stomach|n|karın, mide|My stomach is empty.
+heart|n|kalp|My heart was beating fast.
+shoulder|n|omuz|He carried the bag on his shoulder.
+skin|n|cilt, deri|The sun is bad for your skin.
+blood|n|kan|There was blood on his shirt.
+toe|n|ayak parmağı|I hurt my toe on the door.
+bone|n|kemik|The dog is eating a bone.
+brain|n|beyin|Sleep is good for your brain.
+lip|n|dudak|She bit her lip.
+tongue|n|dil (organ)|The soup burned my tongue.
+pepper|n|biber, karabiber|Would you like some pepper on it?
+oil|n|sıvı yağ, petrol|Heat the oil in a pan.
+grape|n|üzüm|This grape is very sweet.
+lemon|n|limon|I drink tea with lemon.
+strawberry|n|çilek|I'd like a strawberry ice cream.
+biscuit|n|bisküvi|Have a biscuit with your tea.
+honey|n|bal|I put honey in my milk.
+jam|n|reçel|My grandmother makes strawberry jam.
+sauce|n|sos|This sauce is too spicy.
+snack|n|atıştırmalık|Let's have a snack before the film.
+dessert|n|tatlı|What would you like for dessert?
+wine|n|şarap|They ordered a bottle of wine.
+bowl|n|kâse|Put the salad in a big bowl.
+pan|n|tava|The eggs are in the pan.
+recipe|n|yemek tarifi|Can you give me the recipe?
+dish|n|yemek çeşidi, tabak|This dish is famous in Italy.
+mushroom|n|mantar|I'd like a mushroom pizza.
+sock|n|çorap|I can't find my other sock.
+sweater|n|kazak|Put on a sweater, it's cold.
+glove|n|eldiven|I lost a glove on the bus.
+boot|n|bot, çizme|There is snow in my boot.
+scarf|n|atkı, eşarp|She gave me a warm scarf.
+suit|n|takım elbise|He wears a suit to work.
+tie|n|kravat|Do I have to wear a tie?
+belt|n|kemer|These jeans need a belt.
+ring|n|yüzük|He gave her a gold ring.
+shelf|n|raf|The books are on the top shelf.
+mirror|n|ayna|Look in the mirror!
+towel|n|havlu|Don't forget your towel.
+soap|n|sabun|Wash your hands with soap.
+roof|n|çatı|The cat is on the roof.
+carpet|n|halı|I spilled coffee on the carpet.
+cupboard|n|dolap|The cups are in the cupboard.
+oven|n|fırın (ocak)|The cake is in the oven.
+washing machine|n|çamaşır makinesi|The washing machine is very old.
+pillow|n|yastık|I can't sleep without my pillow.
+candle|n|mum|There was a candle on every table.
+ceiling|n|tavan|The room has a high ceiling.
+wardrobe|n|gardırop|Your coat is in the wardrobe.
+rubbish|n|çöp|Please take out the rubbish.
+pig|n|domuz|The farmer has one pig.
+snake|n|yılan|There is a snake in the grass!
+tiger|n|kaplan|The tiger is a beautiful animal.
+bear|n|ayı|We saw a bear in the forest.
+wolf|n|kurt|A wolf looks like a big dog.
+duck|n|ördek|A duck is swimming in the lake.
+spider|n|örümcek|There is a spider in the bath.
+insect|n|böcek|What kind of insect is this?
+bee|n|arı|A bee is sitting on the flower.
+butterfly|n|kelebek|The butterfly has blue wings.
+wing|n|kanat|The bird has a broken wing.
+tail|n|kuyruk|The dog has a short tail.
+lake|n|göl|We swam in the lake.
+island|n|ada|They live on a small island.
+forest|n|orman|We walked in the forest for hours.
+rock|n|kaya, taş|He sat on a big rock.
+sand|n|kum|The sand is very hot.
+grass|n|çimen, ot|Don't walk on the grass.
+leaf|n|yaprak|A yellow leaf fell from the tree.
+wind|n|rüzgâr|The wind is strong today.
+storm|n|fırtına|There was a storm last night.
+fire|n|ateş, yangın|We sat around the fire.
+air|n|hava (soluduğumuz)|The air is clean in the mountains.
+earth|n|dünya, toprak|The earth goes round the sun.
+desert|n|çöl|It is cold in the desert at night.
+ocean|n|okyanus|They crossed the ocean in a small boat.
+field|n|tarla, alan|The cows are in the field.
+coast|n|kıyı, sahil şeridi|We drove along the coast.
+ice|n|buz|I'd like some ice in my drink.
+fog|n|sis|I can't see the road in this fog.
+temperature|n|sıcaklık, ısı derecesi|What is the temperature today?
+nature|n|doğa|I love being in nature.
+planet|n|gezegen|Which planet is the biggest?
+cloudy|adj|bulutlu|It will be cloudy tomorrow.
+swimming pool|n|yüzme havuzu|The hotel has a swimming pool.
+traffic lights|n|trafik ışıkları|Turn left at the traffic lights.
+car park|n|otopark|The car park is behind the bank.
+factory|n|fabrika|He works in a car factory.
+market|n|pazar, çarşı|We buy fruit at the market.
+bakery|n|fırın (dükkân)|The bakery sells fresh bread.
+pharmacy|n|eczane|Is there a pharmacy near here?
+church|n|kilise|The church is two hundred years old.
+mosque|n|cami|The Blue Mosque is in Istanbul.
+stadium|n|stadyum|The stadium was full.
+bookshop|n|kitapçı|I bought it at the bookshop.
+farm|n|çiftlik|My grandparents live on a farm.
+zoo|n|hayvanat bahçesi|We saw a lion at the zoo.
+castle|n|kale, şato|The castle is on a hill.
+square|n|meydan, kare|There is a café in the square.
+centre|n|merkez|I live in the city centre.
+capital|n|başkent|Ankara is the capital of Turkey.
+entrance|n|giriş|Wait for me at the entrance.
+exit|n|çıkış|Where is the exit?
+ship|n|gemi|The ship leaves at noon.
+motorbike|n|motosiklet|He came by motorbike.
+wheel|n|tekerlek, direksiyon|My bike needs a new wheel.
+petrol|n|benzin|We need petrol.
+board|n|tahta, pano|Look at the board, please.
+dictionary|n|sözlük|Look it up in a dictionary.
+scissors|n|makas|Can I borrow your scissors?
+notebook|n|defter|I write new words in my notebook.
+science|n|bilim, fen|Science is my favourite subject.
+history|n|tarih (bilim)|I love reading about history.
+geography|n|coğrafya|We have geography on Monday.
+art|n|sanat|She studies art in Paris.
+test|n|test, sınav|We have a test tomorrow.
+sentence|n|cümle|Write one sentence about your family.
+engineer|n|mühendis|My son wants to be an engineer.
+lawyer|n|avukat|You should talk to a lawyer.
+soldier|n|asker|His father was a soldier.
+artist|n|sanatçı, ressam|The artist painted this in 1920.
+musician|n|müzisyen|He is a street musician.
+pilot|n|pilot|The pilot said hello to us.
+dentist|n|diş hekimi|I'm afraid of the dentist.
+chef|n|şef aşçı|The chef made us a special dish.
+hairdresser|n|kuaför|I go to the hairdresser once a month.
+manager|n|müdür, yönetici|Can I speak to the manager?
+cleaner|n|temizlikçi|The cleaner comes on Friday.
+model|n|model, manken|This phone is an old model.
+adult|n|yetişkin|A ticket for one adult, please.
+guest|n|misafir, konuk|We have a guest tonight.
+visitor|n|ziyaretçi|Every visitor gets a map.
+teenager|n|ergen, genç|I had long hair as a teenager.
+couple|n|çift|A young couple lives next door.
+partner|n|eş, ortak|Work with a partner.
+boyfriend|n|erkek arkadaş, sevgili|Her boyfriend is from Spain.
+girlfriend|n|kız arkadaş, sevgili|He bought flowers for his girlfriend.
+twin|n|ikiz|I have a twin sister.
+weak|adj|zayıf, güçsüz|He felt weak after the illness.
+pretty|adj|hoş, sevimli|What a pretty garden!
+shy|adj|utangaç|She is shy with new people.
+cute|adj|sevimli, tatlı|Your dog is so cute!
+soft|adj|yumuşak|This pillow is very soft.
+deep|adj|derin|The lake is very deep.
+wide|adj|geniş|The river is wide here.
+low|adj|alçak, düşük|The table is too low.
+full|adj|dolu, tok|The bus is full.
+fresh|adj|taze|I bought some fresh fish.
+sweet|adj|tatlı (tadı)|This tea is too sweet.
+sour|adj|ekşi|The lemon is sour.
+spicy|adj|acılı, baharatlı|I love spicy food.
+salty|adj|tuzlu|The soup is a little salty.
+delicious|adj|lezzetli|This cake is delicious!
+cool|adj|serin, havalı|It is cool in the evening.
+dead|adj|ölü|The plant is dead.
+special|adj|özel|Today is a special day.
+normal|adj|normal, olağan|It is normal to feel tired.
+popular|adj|sevilen, popüler|Football is a popular sport.
+modern|adj|modern, çağdaş|They live in a modern house.
+huge|adj|kocaman|They have a huge garden.
+real|adj|gerçek|Is this a real diamond?
+surprised|adj|şaşkın, şaşırmış|I was surprised to see him.
+excited|adj|heyecanlı|The children are excited about the trip.
+ill|adj|hasta|She is ill today.
+single|adj|tek, bekâr|I'd like a single room.
+amazing|adj|inanılmaz, harika|The view is amazing!
+awful|adj|berbat|The weather was awful.
+round|adj|yuvarlak|We sat at a round table.
+another|adj|başka bir, bir tane daha|Can I have another coffee?
+between|prep|arasında (iki şeyin)|The bank is between the café and the school.
+through|prep|içinden, arasından|We walked through the park.
+above|prep|üstünde, yukarısında|There is a mirror above the sofa.
+inside|adv|içeride|It's raining, let's go inside.
+everywhere|adv|her yerde|I looked everywhere for my keys.
+somewhere|adv|bir yerde|I put it somewhere safe.
+finally|adv|sonunda|The bus finally came.
+even|adv|bile, hatta|He works even on Sunday.
+quite|adv|oldukça|The film was quite good.
+add|v|eklemek|Add some salt to the soup.
+hold|v|tutmak|Can you hold my bag?
+push|v|itmek|Push the door, don't pull it.
+pull|v|çekmek|Don't pull my hair!
+throw|v|atmak, fırlatmak|Throw the ball to me!
+kick|v|tekme atmak|Don't kick the door.
+hit|v|vurmak, çarpmak|Don't hit your brother!
+shout|v|bağırmak|You don't have to shout.
+kiss|v|öpmek|Kiss your grandmother goodbye.
+hug|v|sarılmak|I want to hug you!
+touch|v|dokunmak|Please don't touch the paintings.
+taste|v|tadına bakmak|Taste this soup!
+guess|v|tahmin etmek|Guess who I saw today!
+mean|v|anlamına gelmek, kastetmek|What do you mean?
+fight|v|kavga etmek, savaşmak|My brothers fight all the time.
+die|v|ölmek|Plants die without water.
+marry|v|evlenmek|Will you marry me?
+get dressed|ph|giyinmek|I get dressed after breakfast.
+brush|v|fırçalamak|Brush your teeth before bed.
+fill|v|doldurmak|Can you fill this bottle?
+feed|v|beslemek|I feed the cat twice a day.
+grow|v|büyümek, yetiştirmek|We grow tomatoes in the garden.
+pick|v|seçmek, toplamak|Pick a number from one to ten.
+collect|v|toplamak, biriktirmek|I collect old coins.
+join|v|katılmak|Would you like to join us?
+return|v|geri dönmek, geri vermek|I have to return this book.
+pass|v|geçmek, uzatmak|Can you pass the salt?
+type|v|klavyede yazmak|Type your name here.
+click|v|tıklamak|Click on the picture.
+download|v|indirmek (dosya)|You can download the app for free.
+delete|v|silmek|Don't delete that photo!
+relax|v|rahatlamak, dinlenmek|I want to relax this weekend.
+rent|v|kiralamak|We want to rent a car.
+drop|v|düşürmek|Don't drop the glass!
+pack|v|bavul hazırlamak, paketlemek|I need to pack for the trip.
+bite|v|ısırmak|Does your dog bite?
+translate|v|çevirmek (dil)|Can you translate this for me?
+repeat|v|tekrarlamak|Can you repeat that, please?
+copy|v|kopyalamak|Copy the words into your notebook.
+plant|n|bitki|This plant needs water.
+headache|n|baş ağrısı|I have a headache.
+toothache|n|diş ağrısı|He went home with a toothache.
+fever|n|ateş (hastalık)|The baby has a fever.
+cough|n|öksürük|I've had a cough for a week.
+pain|n|ağrı, acı|I have a pain in my leg.
+pill|n|hap|Take one pill every morning.
+ambulance|n|ambulans|Call an ambulance!
+flu|n|grip|Half of the class has the flu.
+laptop|n|dizüstü bilgisayar|I left my laptop on the train.
+screen|n|ekran|The screen is broken.
+keyboard|n|klavye|I need a new keyboard.
+internet|n|internet|The internet is very slow today.
+website|n|internet sitesi|Look at our website.
+email|n|e-posta|I sent you an email.
+password|n|şifre, parola|I forgot my password.
+camera|n|fotoğraf makinesi, kamera|This camera takes great photos.
+video game|n|bilgisayar oyunu|He got a new video game.
+printer|n|yazıcı|The printer has no paper.
+battery|n|pil, batarya|My battery is low.
+file|n|dosya|I can't open the file.
+button|n|düğme|Press the red button.
+player|n|oyuncu (spor)|She is the best player in the team.
+team|n|takım, ekip|Which team won?
+coach|n|antrenör|The coach was angry with us.
+volleyball|n|voleybol|We play volleyball on the beach.
+gym|n|spor salonu|I go to the gym after work.
+winner|n|kazanan|The winner gets a free holiday.
+coin|n|madenî para|I found an old coin.
+cash|n|nakit|Can I pay in cash?
+credit card|n|kredi kartı|Do you take credit card?
+bank account|n|banka hesabı|I opened a bank account.
+band|n|müzik grubu, bant|My brother plays in a band.
+festival|n|festival, şenlik|The film festival starts today.
+hobby|n|hobi|My hobby is painting.
+camping|n|kamp yapma|We went camping in the mountains.
+cartoon|n|çizgi film, karikatür|The kids are watching a cartoon.
+comedy|n|komedi|Let's watch a comedy.
+painting|n|tablo, resim|There is a painting on the wall.
+programme|n|program|It's my favourite TV programme.
+magazine|n|dergi|I read it in a magazine.
+joke|n|şaka, fıkra|He told us a funny joke.
+way|n|yol, yöntem|Is this the right way?
+side|n|yan, taraf|Our house is on the other side of the street.
+end|n|son, uç|I cried at the end of the film.
+beginning|n|başlangıç|The beginning of the book is slow.
+middle|n|orta|He stood in the middle of the room.
+top|n|tepe, üst|We walked to the top of the hill.
+line|n|çizgi, satır|Draw a line under the title.
+circle|n|daire, çember|The children sat in a circle.
+shape|n|şekil, biçim|The cake has the shape of a heart.
+piece|n|parça, dilim|Would you like a piece of cake?
+pair|n|çift (eşya)|I bought a pair of shoes.
+group|n|grup|A group of tourists came in.
+example|n|örnek|Can you give me an example?
+information|n|bilgi|I need some information about trains.
+rule|n|kural|The first rule is: be on time.
+war|n|savaş|My grandfather was in the war.
+wood|n|odun, ahşap|The table is made of wood.
+plastic|n|plastik|These cups are plastic.
+gold|n|altın|Her ring is made of gold.
+silver|n|gümüş|I bought silver earrings.
+stone|n|taş|He threw a stone into the lake.
+congratulations|ph|tebrikler|Congratulations on your new job!
 `,
 B1: `
 achieve|v|başarmak, elde etmek|You can achieve your goals with practice.
@@ -847,6 +1262,109 @@ gate|n|bahçe kapısı, büyük kapı|Please shut the gate behind you.
 invitation|n|davetiye, davet|Thank you for the invitation.
 century|n|yüzyıl|The bridge was built in the last century.
 record|n|rekor, kayıt|She broke the world record.
+chest|n|göğüs|He has a pain in his chest.
+bandage|n|sargı bezi|The nurse put a bandage on my arm.
+operation|n|ameliyat, işlem|He had an operation on his knee.
+injury|n|yaralanma, sakatlık|She can't play because of an injury.
+virus|n|virüs|The virus spread quickly.
+nephew|n|erkek yeğen|My nephew is five years old.
+niece|n|kız yeğen|My niece starts school this year.
+crowd|n|kalabalık (insan)|He disappeared into the crowd.
+member|n|üye|Are you a member of the club?
+enemy|n|düşman|He has no enemy in the world.
+hero|n|kahraman|The firefighter was a real hero.
+journalist|n|gazeteci|A journalist asked her a question.
+scientist|n|bilim insanı|The scientist won a prize.
+firefighter|n|itfaiyeci|A firefighter saved the cat.
+photographer|n|fotoğrafçı|She works as a photographer.
+author|n|yazar|Who is the author of this book?
+secretary|n|sekreter|Leave a message with my secretary.
+builder|n|inşaat işçisi|The builder repaired our roof.
+narrow|adj|dar|The street is too narrow for a bus.
+sharp|adj|keskin|Be careful, the knife is sharp.
+smooth|adj|pürüzsüz|The stone was smooth and cold.
+bitter|adj|acı (tadı)|Coffee without sugar is too bitter for me.
+alive|adj|canlı, hayatta|Is your grandmother still alive?
+useless|adj|işe yaramaz|This map is useless.
+usual|adj|her zamanki, olağan|I'll have my usual coffee.
+ancient|adj|çok eski, antik|We visited an ancient city.
+tiny|adj|minicik|They live in a tiny flat.
+cruel|adj|acımasız|Don't be cruel to animals.
+pregnant|adj|hamile|My sister is pregnant.
+foreign|adj|yabancı (dil)|Do you speak any foreign languages?
+main|adj|ana, başlıca|What is the main idea of the text?
+whole|adj|bütün, tüm|I ate the whole pizza.
+extra|adj|fazladan, ek|Do you have an extra pen?
+thick|adj|kalın|She was reading a thick book.
+loose|adj|bol, gevşek|These trousers are too loose.
+tight|adj|dar, sıkı|My shoes are too tight.
+blind|adj|kör, görme engelli|The dog helps a blind man.
+deaf|adj|sağır, işitme engelli|He is deaf in one ear.
+whisper|v|fısıldamak|You don't need to whisper.
+mix|v|karıştırmak|Mix the eggs and the sugar.
+pour|v|dökmek, (içecek) koymak|Pour the milk into a glass.
+bake|v|fırında pişirmek|I bake bread on Sundays.
+fry|v|kızartmak|Fry the onions for five minutes.
+discuss|v|tartışmak, görüşmek|We need to discuss the plan.
+own|v|sahip olmak|They own two houses.
+measure|v|ölçmek|Measure the table before you buy it.
+weigh|v|tartmak, ağırlığında olmak|How much do you weigh?
+hang|v|asmak, asılı durmak|Hang your coat behind the door.
+organise|v|düzenlemek|We want to organise a party.
+pronounce|v|telaffuz etmek|How do you pronounce this word?
+shake|v|sallamak, titremek|Shake the bottle before you open it.
+blow|v|esmek, üflemek|Blow on your soup, it's hot.
+dig|v|kazmak|The dog likes to dig in the garden.
+fold|v|katlamak|Fold the paper in half.
+wrap|v|sarmak, paketlemek|Can you wrap it as a gift?
+lead|v|yol göstermek, yönetmek|She will lead the team.
+stretch|v|esnemek, germek|Always stretch before you run.
+swallow|v|yutmak|It hurts when I swallow.
+breathe|v|nefes almak|I can't breathe in here!
+kill|v|öldürmek|Smoking can kill you.
+vote|v|oy vermek|You can vote at eighteen.
+print|v|yazdırmak, basmak|Can you print this page?
+upload|v|yüklemek (dosya)|I'll upload the photos tonight.
+software|n|yazılım|You need new software for that.
+headphones|n|kulaklık|I can't hear you with my headphones on.
+champion|n|şampiyon|She is the world champion.
+competition|n|yarışma, rekabet|He won a singing competition.
+sale|n|indirim, satış|I bought these shoes in the sale.
+discount|n|indirim|Students get a ten per cent discount.
+wage|n|ücret, maaş|The wage is low, but I like the job.
+tax|n|vergi|We pay tax on everything.
+exhibition|n|sergi|There is a new exhibition at the museum.
+advertisement|n|reklam, ilan|I saw your advertisement online.
+channel|n|kanal|What channel is the match on?
+puzzle|n|bulmaca, yapboz|I can't finish this puzzle.
+law|n|yasa, hukuk|It is against the law.
+peace|n|barış, huzur|We all want peace.
+religion|n|din|We don't talk about religion at work.
+election|n|seçim (oy verilen)|Who won the election?
+freedom|n|özgürlük|They fought for their freedom.
+pollution|n|kirlilik|Air pollution is a big problem here.
+climate|n|iklim|The climate is changing.
+energy|n|enerji|I have no energy today.
+electricity|n|elektrik|The electricity went off last night.
+metal|n|metal|The door is made of metal.
+cotton|n|pamuk|This shirt is one hundred per cent cotton.
+leather|n|deri (malzeme)|He bought a leather jacket.
+brick|n|tuğla|They live in a small brick house.
+rope|n|halat, ip|Tie the boat with a rope.
+valley|n|vadi|A river runs through the valley.
+wave|n|dalga|A big wave hit the boat.
+pavement|n|kaldırım|Don't park on the pavement.
+motorway|n|otoyol|There is a lot of traffic on the motorway.
+engine|n|motor|The engine makes a strange noise.
+pupil|n|öğrenci (okulda)|Every pupil has a locker.
+grammar|n|dil bilgisi|English grammar is not so hard.
+against|prep|karşı, -e karşı|Everyone was against the idea.
+towards|prep|-e doğru|She walked towards the door.
+among|prep|arasında (çok şeyin)|I found the letter among my books.
+within|prep|içinde (süre)|We will answer within two days.
+certainly|adv|kesinlikle, elbette|She will certainly come.
+perhaps|adv|belki|Perhaps he is at home.
+easily|adv|kolayca|You can easily find it.
 `,
 B2: `
 acknowledge|v|kabul etmek, onaylamak|He refused to acknowledge his mistake.
