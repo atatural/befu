@@ -222,6 +222,8 @@ question|n|soru|Can I ask a question?
 sit down|v|yerine oturmak|Please sit down and wait here.
 taxi|n|taksi|We need a taxi to the station.
 talk|v|konuşmak, sohbet etmek|They talk on the phone every night.
+say|v|söylemek, demek|What did he say to you?
+paint|v|boyamak, resim yapmak|We are going to paint the walls white.
 black|adj|siyah|He always wears a black coat.
 bird|n|kuş|There is a bird in the garden.
 football|n|futbol|We play football after school.
@@ -578,6 +580,24 @@ actually|adv|aslında|He looks angry, but actually he is shy.
 especially|adv|özellikle|I love fruit, especially cherries.
 immediately|adv|hemen, derhâl|Call me immediately if something happens.
 rarely|adv|nadiren|We rarely eat out during the week.
+just|adv|az önce, sadece|I have just finished my homework.
+yet|adv|henüz, daha|The bus hasn't come yet.
+steal|v|çalmak|Someone tried to steal my bag.
+wall|n|duvar|There is a picture on the wall.
+by|prep|tarafından, ile|This book was written by my teacher.
+might|v|-ebilir (belki)|It might rain tonight.
+may|v|-ebilir (belki)|She may be at home now.
+true|adj|doğru, gerçek|Is this story true?
+asleep|adj|uykuda|The baby is asleep.
+light|n|ışık|There is a light in the window.
+knock|v|kapıyı çalmak|Please knock before you come in.
+would|v|-erdi, -ardı|I would buy a house if I had money.
+lottery|n|piyango|He bought a lottery ticket.
+later|adv|daha sonra|I will call you later.
+message|n|mesaj|I got a message from my sister.
+sky|n|gökyüzü|The sky is very blue today.
+dark|adj|karanlık|It is dark outside.
+snow|v|kar yağmak|It might snow tomorrow.
 `,
 B2: `
 acknowledge|v|kabul etmek, onaylamak|He refused to acknowledge his mistake.

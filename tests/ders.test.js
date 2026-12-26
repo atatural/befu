@@ -77,6 +77,7 @@ for (let k = 0; k < 60; k++) for (const hear of [true, false]) {
 { const A1 = UNITS.filter(u => u.level === 'A1').flatMap(u => u.lessons), A2 = UNITS.filter(u => u.level === 'A2').flatMap(u => u.lessons);
   const at = (known, ids) => { const s = S(); ids.forEach(id => s.lessons.push({ id, done: 1, stage: 0, due: 0 })); return (Lesson.next(s, known) || {}).id; };
   ok('seviyesi bilinmeyen baştan başlar', at('', []) === 'a1' && at(undefined, ['a1']) === 'a2'); ok('A1 bilen A2 dersinden başlar', at('A1', []) === A2[0] && at('A1', [A2[0]]) === A2[1]);
-  ok('kendisi başladıysa sıra bozulmaz', at('A1', ['a1']) === 'a2'); ok('üst dersler bitince atlananlar gelir', at('A1', A2) === 'a1'); ok('hepsi bitince ders kalmaz', at('A1', [...A1, ...A2]) === undefined); }
+  ok('kendisi başladıysa sıra bozulmaz', at('A1', ['a1']) === 'a2'); const rest = LESSONS.map(l => l.id).filter(id => !A1.includes(id));
+  ok('üst dersler bitince atlananlar gelir', at('A1', rest) === 'a1'); ok('hepsi bitince ders kalmaz', at('A1', [...A1, ...rest]) === undefined); }
 ok('bozuk kayıt', Lesson.clean({ id: '<b>' }) === null && Lesson.clean(null) === null);
 print(`ders: ${passed} geçti, ${failed} hata`); if (failed) quit(1);

@@ -1,4 +1,4 @@
-// A1 dersleri (a1-a25) ve A2 dersleri (a26 ve sonrası). Her satır bir harfle başlar:
+// A1 dersleri (a1-a25), A2 dersleri (a26-a40) ve B1 dersleri (a41 ve sonrası). Her satır bir harfle başlar:
 // D konuşan|İngilizce|Türkçe      K kural      X örnek|Türkçe      T yanlış|doğru|neden
 // W kelimeler (words.js'te olmalı)   N harf|açıklama (soruların son sütunu bu harfi gösterir)
 // Sorular: t soru|doğru|yanlış|yanlış|N (tanı)   g boşluklu cümle|cevap|Türkçe|N (yaz)
@@ -13,7 +13,8 @@ var UNITS = [
   { id: 'u5', level: 'A1', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] },
   { id: 'u6', level: 'A2', title: 'Deneyimler ve öğütler', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] },
   { id: 'u7', level: 'A2', title: 'Eskiden, şimdi, belki', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] },
-  { id: 'u8', level: 'A2', title: 'Cümleleri zenginleştir', lessons: ['a36', 'a37', 'a38', 'a39', 'a40'] }
+  { id: 'u8', level: 'A2', title: 'Cümleleri zenginleştir', lessons: ['a36', 'a37', 'a38', 'a39', 'a40'] },
+  { id: 'u9', level: 'B1', title: 'Haberler ve hayaller', lessons: ['a41', 'a42', 'a43', 'a44', 'a45'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -1732,7 +1733,227 @@ c Çalıştığım yer burası.|This is the place where I work. / This is where 
 l the man who lives here|the man who left here|the men who live here|p
 l This is the shop that sells milk.|This is the shop that sells meat.|This is the shop where I buy milk.|t
 l This is the place where we met.|This is the place where we ate.|This is the plate that we made.|w
-e She is the woman who helped me.|O, bana yardım eden kadın.|o`
+e She is the woman who helped me.|O, bana yardım eden kadın.|o`,
+
+'a41|Az önce bitirdim|Az önce, çoktan, henüz': `
+D Anna|Have you finished your homework yet?|Ödevini bitirdin mi?
+D Can|Yes, I have already done it.|Evet, çoktan yaptım.
+D Anna|And your sister?|Peki kız kardeşin?
+D Can|She hasn't started yet. She has just come home.|O daha başlamadı. Eve yeni geldi.
+D Anna|Has she eaten?|Yemek yedi mi?
+D Can|Not yet. Dinner has just arrived!|Henüz değil. Yemek az önce geldi!
+K *Just* "az önce, yeni" demektir: *I have just finished* (az önce bitirdim).
+K *Already* "çoktan, bile" demektir: *She has already left* (çıktı bile).
+K *Yet* soruda "artık …-di mi", olumsuzda "henüz" anlamı verir ve cümlenin sonuna gelir: *Have you eaten yet? I haven't eaten yet.*
+K *Just* ve *already*, *have / has* ile fiilin arasına girer.
+K Üçüncü hâller: *do → done, go → gone, come → come, leave → left, lose → lost, pay → paid*.
+X He has just gone out.|Az önce dışarı çıktı.
+X We have already seen this film.|Bu filmi zaten gördük.
+X The bus hasn't come yet.|Otobüs henüz gelmedi.
+T I didn't finish yet.|I haven't finished yet.|"Henüz bitirmedim" şu ana bağlıdır, bu yüzden "haven't" ve üçüncü hâl gelir.
+W just, already, yet, finish, leave, lose, homework
+N j|"Az önce, yeni" → *just*.
+N a|"Çoktan, bile, zaten" → *already*.
+N y|Soruda ve olumsuzda *yet*, cümlenin sonunda.
+N o|*Just* ve *already*, *have / has* ile fiilin arasına girer.
+N v|*Have / has* ardından fiilin üçüncü hâli gelir.
+t I haven't finished ___.|yet|already|just|y
+t She isn't here. She has ___ left.|already|yet|ever|a
+t Have you eaten ___?|yet|just|never|y
+t Az önce geldim.|I have just come.|I just have come.|I have come yet.|o
+t He has just ___ his keys.|lost|lose|losing|v
+t Bu kitabı zaten okudum.|I have already read this book.|I have yet read this book.|I already have reading this book.|a
+t The film ___ started yet.|hasn't|didn't|isn't|y
+t They have already ___ home.|gone|went|go|v
+g We have ___ arrived. We are still at the door.|just|Yeni geldik. Hâlâ kapıdayız.|j
+g He hasn't called me ___.|yet|Beni henüz aramadı.|y
+g I have already ___ my homework. (do)|done|Ödevimi çoktan yaptım.|v
+b Otobüs az önce geldi.|The bus has just arrived.|yet|j
+b Henüz yemek yemedim.|I haven't eaten yet.|already|y
+b O filmi zaten gördük.|We have already seen that film.|yet|a
+b Ödevini bitirdin mi?|Have you finished your homework yet?|did|y
+c Henüz başlamadım.|I haven't started yet. / I have not begun yet.|y
+c Az önce çıktı. (Elif)|She has just left. / She just left. / She has just gone out.|j
+l She has just called.|She has just come.|He has just called.|j
+l I've already paid.|I've already played.|I haven't paid.|a
+l They haven't left yet.|They have already left.|They haven't lost yet.|y
+e The train has already left.|Tren çoktan kalktı.|a`,
+
+'a42|Bu ev ne zaman yapıldı?|Edilgen: yapılır, yapıldı': `
+D Emma|This bridge is beautiful. When was it built?|Bu köprü çok güzel. Ne zaman yapıldı?
+D Ali|It was built in 1973.|1973'te yapıldı.
+D Emma|And that old house?|Ya şu eski ev?
+D Ali|It was used as a school. Now coffee is sold there.|Okul olarak kullanılırdı. Şimdi orada kahve satılıyor.
+D Emma|Is it cleaned every day? It looks great!|Her gün temizleniyor mu? Harika görünüyor!
+D Ali|Yes, and the walls were painted last year.|Evet, duvarlar da geçen yıl boyandı.
+K Kimin yaptığı önemli değilse ya da bilinmiyorsa "-ıl, -ın" deriz: *yapıldı, satılır*. İngilizcede *be* ve fiilin üçüncü hâli gelir.
+K Geniş zaman: *am / is / are* + üçüncü hâl: *Coffee is sold here* (burada kahve satılır).
+K Geçmiş zaman: *was / were* + üçüncü hâl: *It was built in 1973*.
+K Yapan kişiyi söylemek istersen *by* gelir: *This book was written by my father*.
+K Üçüncü hâller: *make → made, build → built, sell → sold, write → written, steal → stolen, speak → spoken*.
+X English is spoken here.|Burada İngilizce konuşulur.
+X My phone was stolen.|Telefonum çalındı.
+X These shoes are made in Turkey.|Bu ayakkabılar Türkiye'de yapılıyor.
+T This house built in 1990.|This house was built in 1990.|Ev kendini yapmadı. "Yapıldı" demek için "was" gerekir.
+W build, make, steal, clean, paint, bridge, wall, by
+N b|Edilgen cümlede *be* şart: *is / are* ya da *was / were*.
+N v|*Be* ardından fiilin üçüncü hâli gelir: made, built, sold.
+N p|Geçmişte olduysa *was / were*, genelde oluyorsa *is / are*.
+N y|Yapan kişi *by* ile söylenir.
+N n|Çoğul şeyle *are / were* gelir.
+t This bridge ___ built in 1973.|was|is|did|p
+t English is ___ in many countries.|spoken|speak|spoke|v
+t My bag was ___ yesterday.|stolen|stole|steal|v
+t These cars ___ made in Germany.|are|is|do|n
+t This book was written ___ my teacher.|by|from|with|y
+t Ev geçen yıl satıldı.|The house was sold last year.|The house sold by last year.|The house is sold last year.|p
+t The rooms ___ cleaned every day.|are|did|is|n
+t Burada kahve satılır.|Coffee is sold here.|Coffee is selling here.|Coffee sells by here.|b
+g The windows ___ cleaned yesterday.|were|Pencereler dün temizlendi.|n
+g This cake was ___ by my mother. (make)|made|Bu keki annem yaptı.|v
+g The letter was written ___ a child.|by|Mektup bir çocuk tarafından yazıldı.|y
+b Telefonum çalındı.|My phone was stolen.|did|b
+b Bu ayakkabılar Türkiye'de yapılıyor.|These shoes are made in Turkey.|is|n
+b Okul ne zaman yapıldı?|When was the school built?|did|p
+b Duvarlar geçen yıl boyandı.|The walls were painted last year. / Last year the walls were painted.|was|n
+c Burada İngilizce konuşulur.|English is spoken here.|v
+c Bu ev 1990'da yapıldı.|This house was built in 1990. / This house was made in 1990.|p
+l It was sold.|It was old.|It is sold.|p
+l The car was stolen.|The car was sold.|The card was stolen.|v
+l They are made in Turkey.|They were made in Turkey.|They are paid in Turkey.|p
+e The room is cleaned every day.|Oda her gün temizlenir.|b`,
+
+'a43|Evde olabilir|Belki, kesin, olamaz': `
+D Tom|Where is Elif? She isn't answering her phone.|Elif nerede? Telefonuna cevap vermiyor.
+D Mary|She might be at work.|İşte olabilir.
+D Tom|She can't be at work. It's Sunday!|İşte olamaz. Bugün pazar!
+D Mary|Then she must be asleep. She was very tired.|O zaman uyuyordur. Çok yorgundu.
+D Tom|Look, her light is on. She must be at home.|Bak, ışığı açık. Kesin evdedir.
+D Mary|You may be right. Knock on the door!|Haklı olabilirsin. Kapıyı çal!
+K Emin değilsen *might* ya da *may*: *She might be at home* (evde olabilir).
+K Neredeyse eminsen *must*: *She must be tired* (yorgun olmalı, kesin yorgundur).
+K Olmadığından eminsen *can't*: *It can't be true* (doğru olamaz).
+K Hepsinden sonra yalın fiil gelir: *might be, must be, can't be*. "Olmayabilir" → *might not*.
+X It might rain tonight.|Bu gece yağmur yağabilir.
+X You must be hungry.|Acıkmış olmalısın.
+X He might not come.|Gelmeyebilir.
+T She mustn't be at home. The lights are off.|She can't be at home. The lights are off.|"Olamaz" derken "mustn't" değil "can't" kullanılır. "Mustn't" yasaktır.
+W might, may, must, true, light, answer, asleep, knock
+N m|Emin değilsen *might / may*: olabilir.
+N k|Neredeyse eminsen *must*: olmalı, kesin öyledir.
+N c|Olmadığından eminsen *can't*: olamaz.
+N f|Ardından yalın fiil gelir: ne *to* ne *-s*.
+N n|"-meyebilir" → *might not / may not*.
+t She worked all day. She ___ be tired.|must|can't|might not|k
+t Take an umbrella. It ___ rain.|might|can't|must to|m
+t That ___ be Tom. He is in Canada now!|can't|must|may|c
+t He might ___ late.|be|is|to be|f
+t Evde olabilir.|She might be at home.|She might is at home.|She must to be at home.|m
+t Bu doğru olamaz.|This can't be true.|This mustn't be true.|This might be true.|c
+t I'm not sure. I ___ come tomorrow.|may not|can't be|must|n
+t They have three houses. They ___ be rich.|must|can't|may not|k
+g You didn't eat lunch. You ___ be hungry.|must|Öğle yemeği yemedin. Acıkmış olmalısın.|k
+g I don't know where he is. He ___ be at school.|might / may / could|Nerede bilmiyorum. Okulda olabilir.|m
+g It ___ be nine o'clock! It is still dark.|can't / cannot|Saat dokuz olamaz! Hava hâlâ karanlık.|c
+b Yarın kar yağabilir.|It might snow tomorrow. / Tomorrow it might snow.|is|m
+b Yorgun olmalısın.|You must be tired.|are|k
+b Partiye gelmeyebilirim.|I might not come to the party.|don't|n
+b O kadın öğretmenimiz olamaz.|That woman can't be our teacher.|mustn't|c
+c Evde olabilirler.|They might be at home. / They may be at home. / They could be at home. / Maybe they are at home.|m
+c Bu doğru olamaz.|This can't be true. / That can't be true. / It can't be true.|c
+l He must be at home.|He might be at home.|He can't be at home.|k
+l It might snow.|It might not snow.|It must snow.|m
+l She can't be sick.|He can't be sick.|She must be sick.|c
+e They must be asleep.|Uyuyor olmalılar.|k`,
+
+'a44|Param olsaydı|Hayal kurmak: olsa, yapardım': `
+D Can|What would you do if you had a lot of money?|Çok paran olsa ne yapardın?
+D Emma|I would travel around the world.|Dünyayı gezerdim.
+D Can|Would you stop working?|Çalışmayı bırakır mıydın?
+D Emma|No, I wouldn't. I like my job. And you?|Hayır, bırakmazdım. İşimi seviyorum. Ya sen?
+D Can|If I were rich, I would buy a house near the sea.|Zengin olsam denize yakın bir ev alırdım.
+D Emma|If I were you, I would start saving now!|Yerinde olsam şimdiden para biriktirmeye başlardım!
+K Gerçek olmayan bir şeyi hayal ederken *if* bölümünde geçmiş zaman, öteki bölümde *would* ve yalın fiil gelir: *If I had a car, I would drive to work*.
+K Geçmiş zaman kullanılır ama anlam geçmiş değildir, şimdi ya da gelecektir.
+K *Be* fiili çoğunlukla herkesle *were* olur: *If I were rich…*
+K Öğüt verirken *If I were you* "yerinde olsam" demektir.
+K Gerçekten olabilecek şeyde *will* kalır: *If it rains, I will stay at home*.
+X If he had time, he would help us.|Vakti olsa bize yardım ederdi.
+X If I knew her name, I would tell you.|Adını bilsem sana söylerdim.
+X I wouldn't do that.|Ben onu yapmazdım.
+X Where would you live if you could choose?|Seçebilsen nerede yaşardın?
+T If I would have money, I would buy it.|If I had money, I would buy it.|"If" bölümüne "would" girmez, orada geçmiş zaman gelir.
+W would, if, choose, save, travel, money, rich, lottery
+N p|Hayal ederken *if* bölümünde geçmiş zaman gelir.
+N w|Öteki bölümde *would* ve yalın fiil gelir.
+N b|*Be* fiili burada *were* olur: If I were rich.
+N y|"Yerinde olsam" → *If I were you*.
+N r|Gerçekten olabilecek şeyde geniş zaman ve *will* gelir.
+t If I ___ a car, I would drive to work.|had|have|would have|p
+t If I were rich, I ___ buy a big house.|would|will|am|w
+t If I ___ you, I would see a doctor.|were|am|will be|y
+t If he knew the answer, he would ___ us.|tell|told|tells|w
+t Vaktim olsa sana yardım ederdim.|If I had time, I would help you.|If I have time, I would help you.|If I would have time, I helped you.|p
+t Look at the sky! If it rains, we ___ stay at home.|will|would|did|r
+t What would you ___ if you were rich?|do|did|doing|w
+t If she ___ here, she would be happy.|were|is|would be|b
+g If I had more money, I ___ travel more.|would / 'd|Daha çok param olsa daha çok gezerdim.|w
+g If I ___ you, I would wait.|were|Yerinde olsam beklerdim.|y
+g If we ___ near the sea, we would swim every day. (live)|lived|Denize yakın yaşasak her gün yüzerdik.|p
+b Zengin olsam çalışmazdım.|If I were rich, I wouldn't work. / I wouldn't work if I were rich.|don't|b
+b Ne yapardın?|What would you do?|did|w
+b Yerinde olsam onu almazdım.|If I were you, I wouldn't buy it. / I wouldn't buy it if I were you.|am|y
+b Daha çok uyusa yorgun olmazdı. (Ali)|If he slept more, he wouldn't be tired. / He wouldn't be tired if he slept more.|sleeps|p
+c Yerinde olsam giderdim.|If I were you, I would go. / I would go if I were you.|y
+c Param olsa bir araba alırdım.|If I had money, I would buy a car. / I would buy a car if I had money. / If I had the money, I would buy a car.|p
+l I would help you.|I will help you.|I wouldn't help you.|w
+l If I had a dog, I'd be happy.|If I had a dog, I'll be happy.|If I have a dog, I'm happy.|p
+l She wouldn't go.|She would go.|She won't go.|w
+e If I were you, I would stay.|Yerinde olsam kalırdım.|y`,
+
+'a45|Geleceğini söyledi|Birinin dediğini aktarmak': `
+D Mary|Did you talk to Ali?|Ali'yle konuştun mu?
+D Tom|Yes. He said that he was busy.|Evet. Meşgul olduğunu söyledi.
+D Mary|Is he coming to the party?|Partiye geliyor mu?
+D Tom|He told me that he would come later.|Bana daha sonra geleceğini söyledi.
+D Mary|Did he ask about me?|Beni sordu mu?
+D Tom|Yes, he asked where you were!|Evet, nerede olduğunu sordu!
+K Birinin sözünü aktarırken fiil çoğunlukla bir adım geçmişe gider: *"I am busy" → He said that he was busy*.
+K *is → was, have → had, will → would, can → could*. Kişi de değişir: *I → he, she*.
+K *Say* ardından doğrudan söz gelir, *tell* ardından kime söylendiği: *He said that… He told me that…*
+K *That* atılabilir: *He said he was tired*.
+K Soruyu aktarırken sıra düz cümle gibidir: *He asked where you were*. Evet ya da hayır sorusunda *if* gelir: *She asked if I was OK*.
+X She said she was tired.|Yorgun olduğunu söyledi.
+X He told us that he could swim.|Bize yüzebildiğini söyledi.
+X They asked if we were ready.|Hazır olup olmadığımızı sordular.
+T He said me that he was busy.|He told me that he was busy.|"Said" ardından kişi gelmez. Kişi varsa "told" kullanılır.
+W say, tell, ask, busy, later, ready, message
+N s|*Said* ardından kişi gelmez.
+N t|*Told* ardından kime söylendiği gelir: told me.
+N p|Aktarırken fiil geçmişe kayar: am → was, have → had.
+N w|*will → would*, *can → could*.
+N q|Aktarılan soruda sıra düzdür: where you were. Evet ya da hayır sorusunda *if*.
+t He ___ me that he was tired.|told|said|asked to|t
+t She ___ that she was hungry.|said|told|told to|s
+t "I am sick." He said that he ___ sick.|was|be|were|p
+t "I will call you." She said that she ___ call me.|would|will to|was|w
+t She asked me where I ___.|lived|do live|did I live|q
+t Meşgul olduğunu söyledi. (Tom)|He said that he was busy.|He told that he was busy.|He said me that he was busy.|s
+t "I can drive." He said that he ___ drive.|could|can to|would can|w
+t Hazır olup olmadığımı sordu. (Elif)|She asked if I was ready.|She asked was I ready if.|She asked that I was ready.|q
+g They ___ us that the shop was closed.|told|Bize dükkânın kapalı olduğunu söylediler.|t
+g He asked ___ I was OK.|if / whether|İyi olup olmadığımı sordu.|q
+g "I have a car." She said that she ___ a car.|had|Arabası olduğunu söyledi.|p
+b Bana yorgun olduğunu söyledi. (Elif)|She told me that she was tired.|said|t
+b Geç kalacağını söyledi. (Ali)|He said that he would be late.|told|w
+b Nerede olduğumuzu sordular.|They asked where we were.|did|q
+b Yüzebildiğini söyledi. (Tom)|He said that he could swim.|told|w
+c Meşgul olduğunu söyledi. (Tom)|He said that he was busy. / He said he was busy.|p
+c Bana geleceğini söyledi. (Elif)|She told me that she would come. / She told me she would come. / She said to me that she would come.|w
+l He said he was tired.|He said he was hired.|She said she was tired.|p
+l She told me to wait.|She told them to wait.|She told me the way.|t
+l They asked if I was ready.|They asked if he was ready.|They asked if I was reading.|q
+e She said that she was busy.|Meşgul olduğunu söyledi.|p`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
