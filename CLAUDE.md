@@ -10,5 +10,5 @@
 ## Kontrol
 
 - `node araclar/ders-kontrol.js` ders içeriğini ve akışını denetler. Ders değişince çalıştırılır.
-- `sh tests/run.sh` bütün testleri çalıştırır (yalnız macOS, sistemin kendi JavaScript motoruyla, kurulum istemez). Tek test: `jsc tests/ders.test.js`, `jsc` yolu `run.sh` içinde. Kod ya da içerik değişince çalıştırılır.
+- `node araclar/testler.js` bütün testleri çalıştırır, tek test için `node araclar/testler.js ders`. Kod ya da içerik değişince çalıştırılır. Node olmayan macOS'ta aynı işi `sh tests/run.sh` yapar.
 - `node araclar/sahte-sunucu.js 8790` uygulamayı bellekteki taklit hesap sunucusuyla açar. Hesap akışları gerçek Supabase yerine bununla denenir.
