@@ -3,7 +3,7 @@ load('engine.js'); load('words.js'); load('sorular.js'); load('sinav.js');
 let failed = 0, passed = 0;
 function ok(name, cond, info) { if (cond) passed++; else { failed++; print('HATA  ' + name + (info === undefined ? '' : '  ' + JSON.stringify(info))); } }
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const READY = WORDS.filter(w => Exam.LEVELS.includes(w.level));
+const READY = WORDS.filter(w => Exam.LEVELS.includes(w.level) && w.pos !== 'abbr');
 
 // Sorular
 const want = { g: [12, 1], l: [8, 1], r: [4, 2] }, all = [];

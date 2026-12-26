@@ -89,11 +89,14 @@ eq('her seviyede yeterli kelime', Engine.LEVELS.every(l => WORDS.filter(w => w.l
 // Hazır liste: biçim, tekrar, boşluklu cümle, şıklar
 eq('liste yinelemesiz', new Set(WORDS.map(w => Engine.normEn(w.en))).size, WORDS.length);
 for (const w of WORDS) {
-  if (!w.en || !w.tr || !w.ex || !['n', 'v', 'adj', 'adv', 'prep', 'ph'].includes(w.pos)) eq('biçim ' + w.en, false, true);
+  if (!w.en || !w.tr || !w.ex || !['n', 'v', 'adj', 'adv', 'prep', 'ph', 'abbr'].includes(w.pos) || (w.pos === 'abbr') !== !!(w.full && w.say)) eq('biçim ' + w.en, false, true);
   if (!Engine.cloze(w)) eq('cümlede yok: ' + w.en, false, true);
   for (const f of ['en', 'tr']) { const o = Engine.options(w, WORDS, f, rnd);
     if (o.length !== 4 || new Set(o).size !== 4 || !o.includes(w[f])) eq('şıklar ' + w.en, o, '4 farklı'); } }
-eq('paketler', [PACKS.length, PACKS.every(p => p.words.length >= 30 && p.words.every(w => Engine.LEVELS.includes(w.level)))], [3, true]);
+eq('paketler', [PACKS.length, PACKS.every(p => p.words.length >= 30 && p.words.every(w => Engine.LEVELS.includes(w.level)))], [4, true]);
+{ const btw = WORDS.find(w => w.en === 'btw');
+  eq('kısaltma dinletilmez', ['listen', 'dictate'].map(t => Engine.usable(btw, t, true)), ['en-tr', 'write']);
+  eq('kısaltma okunuşu', ['btw', 'lol', 'pls'].map(e => WORDS.find(w => w.en === e).say), ['B T W', 'lol', 'please']); }
 eq('özel karakterli kelime', Engine.cloze({ en: 'c++ (x)', ex: 'I use c++ (x) daily.' }), 'I use _____ daily.');
 
 // Günlük seri

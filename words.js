@@ -1028,10 +1028,130 @@ B2|under the weather|adj|keyifsiz, hafif hasta|I'm feeling a bit under the weath
 B2|get over|v|üstesinden gelmek, atlatmak|It took months to get over the flu.
 B2|let someone down|v|birini hayal kırıklığına uğratmak|I would never let someone down like that.
 `,
+// Burada iki alan daha var: açılımı ve okunuşu (boşsa harf harf, = ise yazıldığı gibi okunur).
+'Kısaltmalar': `
+A2|btw|abbr|bu arada|Btw, did you call your mum?|by the way
+A2|brb|abbr|hemen dönerim|The door is ringing, brb!|be right back
+A2|tbh|abbr|açıkçası, dürüst olmak gerekirse|Tbh, I didn't like the film.|to be honest
+A2|lol|abbr|sesli güldüm, çok komik|Lol, that photo is so funny!|laughing out loud|=
+A2|omg|abbr|aman Tanrım|Omg, I passed the exam!|oh my God
+A2|idk|abbr|bilmiyorum|Idk where he is.|I don't know
+A2|thx|abbr|teşekkürler, sağ ol|Thx for your help today.|thanks|thanks
+A2|ty|abbr|teşekkür ederim|Ty, you are very kind.|thank you
+A2|tysm|abbr|çok teşekkür ederim|Tysm for the lovely gift!|thank you so much
+A2|yw|abbr|rica ederim, bir şey değil|Yw, it was easy.|you're welcome
+A2|np|abbr|sorun değil, ne demek|Np, I can wait for you.|no problem
+A2|pls|abbr|lütfen|Pls call me when you are home.|please|please
+A2|sry|abbr|üzgünüm, kusura bakma|Sry, I am a bit late.|sorry|sorry
+A2|omw|abbr|yoldayım, geliyorum|I'm omw, wait for me!|on my way
+A2|asap|abbr|en kısa zamanda, bir an önce|Please answer this email asap.|as soon as possible
+A2|u|abbr|sen, siz|Are u coming tonight?|you|you
+A2|ur|abbr|senin|Is this ur bag?|your (bazen "you're")|your
+A2|r|abbr|-sin, -siniz (olmak fiili)|Where r you now?|are|are
+A2|k|abbr|tamam, olur|K, see you at seven.|OK|kay
+A2|b4|abbr|önce, -den önce|Call me b4 you leave.|before|before
+A2|gr8|abbr|harika, süper|That is a gr8 idea!|great|great
+A2|l8r|abbr|sonra, daha sonra|I am busy now, talk l8r.|later|later
+A2|cu|abbr|görüşürüz|Cu at school tomorrow!|see you
+A2|tmrw|abbr|yarın|Are we meeting tmrw?|tomorrow|tomorrow
+A2|gn|abbr|iyi geceler|I'm going to bed, gn!|good night
+A2|gm|abbr|günaydın|Gm! Did you sleep well?|good morning
+A2|hbd|abbr|doğum günün kutlu olsun|Hbd, my friend! Have a great day.|happy birthday
+A2|ppl|abbr|insanlar|There were many ppl at the concert.|people|people
+A2|msg|abbr|mesaj|Send me a msg when you arrive.|message|message
+A2|pic|abbr|fotoğraf, resim|Can you send me a pic of the house?|picture|=
+A2|bf|abbr|erkek arkadaş, sevgili|Her bf lives in London.|boyfriend
+A2|gf|abbr|kız arkadaş, sevgili|His gf is a doctor.|girlfriend
+A2|bff|abbr|en iyi arkadaş, kanka|She has been my bff since school.|best friends forever
+A2|ily|abbr|seni seviyorum|Good night mum, ily!|I love you
+A2|xoxo|abbr|öpüyorum, sarılıyorum|See you soon, xoxo.|hugs and kisses
+A2|a.m.|abbr|sabah, gece yarısından öğlene kadar|The shop opens at 9 a.m. every day.|ante meridiem (öğleden önce)|A M
+A2|p.m.|abbr|akşam, öğleden gece yarısına kadar|The film starts at 8 p.m. tonight.|post meridiem (öğleden sonra)|P M
+A2|etc.|abbr|vesaire, ve benzeri|We bought apples, bananas, etc. at the market.|et cetera|et cetera
+A2|vs|abbr|karşı|Who won the Turkey vs Italy match?|versus|versus
+A2|gonna|abbr|-ecek, -acak|I'm gonna call you later.|going to|=
+A2|wanna|abbr|istemek|I wanna go home now.|want to|=
+A2|gotta|abbr|-meli, -mek zorunda|I gotta go, it is late.|have got to|=
+B1|gtg|abbr|gitmem lazım, çıkmam gerek|Gtg, my bus is here.|got to go
+B1|g2g|abbr|kaçtım ben, gitmem gerek|G2g, talk to you tomorrow!|got to go|G T G
+B1|ttyl|abbr|sonra konuşuruz|I have a meeting now, ttyl.|talk to you later
+B1|ttys|abbr|yakında konuşuruz|Have a nice trip, ttys!|talk to you soon
+B1|cya|abbr|hadi görüşürüz, bay bay|I'm leaving now, cya!|see ya|see ya
+B1|nvm|abbr|boş ver, önemi yok|Nvm, I found my keys.|never mind
+B1|idc|abbr|umurumda değil|Idc what they say about me.|I don't care
+B1|lmk|abbr|bana haber ver|Lmk if you need any help.|let me know
+B1|hmu|abbr|bana yaz, bana ulaş|Hmu when you are in town.|hit me up
+B1|rn|abbr|şu anda, hemen şimdi|I can't talk rn.|right now
+B1|atm|abbr|şu sıralar, şu an için|I'm very busy atm.|at the moment
+B1|afk|abbr|bilgisayar başında değil|I was afk for ten minutes.|away from keyboard
+B1|imo|abbr|bence, bana göre|Imo, the book is better than the film.|in my opinion
+B1|imho|abbr|naçizane fikrimce|Imho, we should wait a little.|in my humble opinion
+B1|fyi|abbr|bilgin olsun|Fyi, the shop is closed on Sundays.|for your information
+B1|jk|abbr|şaka yapıyorum|I ate your cake. Jk, it is in the kitchen!|just kidding
+B1|ikr|abbr|değil mi ama, aynen öyle|Ikr! It is so hot today.|I know, right?
+B1|wbu|abbr|ya sen, senden naber|I'm fine, wbu?|what about you?
+B1|hbu|abbr|sen nasılsın, peki ya sen|I'm good, hbu?|how about you?
+B1|wyd|abbr|ne yapıyorsun|Hey, wyd tonight?|what (are) you doing?
+B1|wya|abbr|neredesin|I'm at the station, wya?|where (are) you at?
+B1|sup|abbr|naber, ne var ne yok|Hey, sup? Long time no see!|what's up?|=
+B1|dm|abbr|özel mesaj|Send me a dm on Instagram.|direct message
+B1|irl|abbr|gerçek hayatta|We are friends online, but we never met irl.|in real life
+B1|eta|abbr|tahmini varış saati|We are on the road. Our eta is six o'clock.|estimated time of arrival
+B1|tgif|abbr|çok şükür bugün cuma|Tgif! Let's go out tonight.|thank God it's Friday
+B1|rofl|abbr|gülmekten yerlere yattım|Rofl, this video is so funny!|rolling on the floor laughing|roffle
+B1|ofc|abbr|tabii ki, elbette|Ofc you can come with us.|of course
+B1|obv|abbr|belli ki, tabii belli|Obv he forgot my birthday again.|obviously|obviously
+B1|def|abbr|kesinlikle|I will def be there.|definitely|=
+B1|prob|abbr|muhtemelen, herhâlde|I'll prob stay at home tonight.|probably|probably
+B1|bc|abbr|çünkü|I stayed home bc it was raining.|because|because
+B1|cuz|abbr|çünkü (konuşma dili)|I'm tired cuz I worked all day.|because|=
+B1|tho|abbr|yine de, ama|It was expensive. I like it tho.|though|=
+B1|w/|abbr|ile, -li|I'd like a coffee w/ milk.|with|with
+B1|w/o|abbr|-siz, olmadan|I drink my tea w/o sugar.|without|without
+B1|n/a|abbr|geçerli değil, yok|If you don't have a car, write n/a here.|not applicable / not available|N A
+B1|e.g.|abbr|örneğin, mesela|Eat more fruit, e.g. apples and oranges.|for example (Latince: exempli gratia)|E G
+B1|aka|abbr|diğer adıyla, namıdiğer|This is Robert, aka Bob.|also known as
+B1|faq|abbr|sıkça sorulan sorular|Read the faq before you write to us.|frequently asked questions
+B1|diy|abbr|kendin yap|I love diy projects at the weekend.|do it yourself
+B1|p.s.|abbr|not, unutmadan (mektup sonunda)|See you soon! P.s. Don't forget the cake.|postscript|P S
+B1|bday|abbr|doğum günü|Are you coming to my bday party?|birthday|birthday
+B1|fave|abbr|en sevdiğim, favori|This is my fave song.|favourite|=
+B1|bro|abbr|kardeşim, kanka (erkeğe)|Hey bro, are you ready?|brother|=
+B1|sis|abbr|kız kardeş, bacım|My sis is coming tonight.|sister|=
+B1|kinda|abbr|biraz, bir nevi|I'm kinda tired today.|kind of|=
+B1|dunno|abbr|bilmem|I dunno what to say.|don't know|=
+B1|lemme|abbr|bana izin ver, bırak da|Lemme help you with that bag.|let me|=
+B1|gimme|abbr|bana ver|Gimme five minutes, please.|give me|=
+B1|c'mon|abbr|hadi, haydi|C'mon, we are going to be late!|come on|=
+B1|y'all|abbr|hepiniz, sizler|Are y'all hungry?|you all|=
+B2|ngl|abbr|yalan yok, yalan söylemeyeceğim|Ngl, I was a bit scared.|not gonna lie
+B2|afaik|abbr|bildiğim kadarıyla|Afaik, the meeting is still on Monday.|as far as I know
+B2|iirc|abbr|yanlış hatırlamıyorsam|Iirc, we met at Anna's wedding.|if I remember correctly
+B2|smh|abbr|hayret bir şey, pes doğrusu|He forgot his keys again, smh.|shaking my head
+B2|tmi|abbr|fazla detay, bu kadarını bilmesem de olurdu|That was tmi, I'm eating!|too much information
+B2|fr|abbr|cidden, gerçekten|That exam was hard, fr.|for real
+B2|icymi|abbr|gözünden kaçtıysa|Icymi, the new video is online.|in case you missed it
+B2|tl;dr|abbr|kısacası, uzun lafın kısası|Tl;dr: we are moving to a new office.|too long; didn't read|T L D R
+B2|fomo|abbr|bir şeyleri kaçırma korkusu|I went to the party because I had fomo.|fear of missing out|=
+B2|yolo|abbr|hayata bir kez geliyoruz|I bought the ticket, yolo!|you only live once|=
+B2|goat|abbr|gelmiş geçmiş en iyisi|For me, Messi is the goat.|greatest of all time|=
+B2|lmao|abbr|gülmekten öldüm (biraz kaba)|Lmao, look at his face!|laughing my ass off
+B2|wtf|abbr|bu ne be, ne oluyor ya (kaba)|Wtf is this noise?|what the f***
+B2|rsvp|abbr|lütfen geleceğini bildir|Please rsvp before Friday.|répondez s'il vous plaît
+B2|tba|abbr|daha sonra duyurulacak|The date of the concert is tba.|to be announced
+B2|tbd|abbr|henüz belli değil, kararlaştırılacak|The place is still tbd.|to be determined
+B2|tbc|abbr|teyit edilecek|The time of the meeting is tbc.|to be confirmed
+B2|wfh|abbr|evden çalışma|I wfh on Mondays and Fridays.|work from home
+B2|ooo|abbr|ofis dışında, izinde|I will be ooo until Monday.|out of office
+B2|eod|abbr|gün sonu, mesai bitimi|Please send me the report by eod.|end of day
+B2|i.e.|abbr|yani, başka bir deyişle|We meet at the weekend, i.e. on Saturday.|that is (Latince: id est)|I E
+`,
 }).map(([name, text]) => {
   const words = text.trim().split('\n').map(line => {
-    const [level, en, pos, tr, ex] = line.split('|');
-    return { en, pos, tr, ex, level, pack: name };
+    const [level, en, pos, tr, ex, full, voice] = line.split('|');
+    const w = { en, pos, tr, ex, level, pack: name };
+    if (full) { w.full = full; w.say = voice === '=' ? en : voice || en.toUpperCase().split('').join(' '); }
+    return w;
   });
   WORDS.push(...words);
   return { name, words };

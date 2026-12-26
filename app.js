@@ -57,7 +57,8 @@ function say(text, rate, { pitch = 1, more } = {}) {
   if (!synth) return;
   if (!voice) pickVoice();
   if (!more) synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const ready = READY.get(E.normEn(text));
+  const u = new SpeechSynthesisUtterance(ready && ready.say || text);
   u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice; u.rate = rate || .9; u.pitch = pitch;
   synth.speak(u);
 }
@@ -123,6 +124,10 @@ function panel() {
 
 // Hazır listede yapılan seçimler, en yenisi üstte. Sıra bu cihazda tutulur; kaydı olmayan eski seçimler sona eklenir.
 const PICKS_SHOWN = 10, READY = new Map(WORDS.map(w => [E.normEn(w.en), w])), putAside = new Map();
+// Kısaltmanın açılımı: btw → by the way
+const fullOf = w => (READY.get(E.normEn(w.en)) || {}).full || '';
+const fullTail = w => fullOf(w) ? ` (${fullOf(w)})` : '';
+const fullLine = w => fullOf(w) ? `<p class="small">Açılımı: <span lang="en">${esc(fullOf(w))}</span></p>` : '';
 const picksKey = () => store() + '.secim';
 function pickLog() { try { const l = JSON.parse(keep(picksKey())); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
 function logPick(en) { keep(picksKey(), JSON.stringify([en, ...pickLog().filter(x => x !== en)].slice(0, WORDS.length))); }
@@ -142,7 +147,7 @@ function pickRows() {
   if (!all.length) return '';
   const choice = (p, known, name, text) => `<button data-act="pick-set" data-en="${esc(p.en)}" data-known="${known ? 1 : ''}" aria-pressed="${p.known === known}" aria-label="${esc(p.en)}: ${text}" title="${text}">${icon(name)}</button>`;
   return `<h2>Son seçtiklerin</h2><p class="soft small">Fikrin değişirse ${icon('tamam')} biliyorum, ${icon('calis')} bilmiyorum.</p>
-    <ul class="picks">${(allPicks ? all : all.slice(0, PICKS_SHOWN)).map(p => `<li><span><strong>${esc(p.en)}</strong>${esc(p.tr)}</span><div>${choice(p, true, 'tamam', 'Biliyorum')}${choice(p, false, 'calis', 'Bilmiyorum')}</div></li>`).join('')}</ul>
+    <ul class="picks">${(allPicks ? all : all.slice(0, PICKS_SHOWN)).map(p => `<li><span><strong>${esc(p.en)}</strong>${esc(p.tr + fullTail(p))}</span><div>${choice(p, true, 'tamam', 'Biliyorum')}${choice(p, false, 'calis', 'Bilmiyorum')}</div></li>`).join('')}</ul>
     ${!allPicks && all.length > PICKS_SHOWN ? `<button class="btn quiet" data-act="picks-all">Hepsini göster (${all.length})</button>` : ''}`;
 }
 function setPick(b) {
@@ -438,7 +443,7 @@ function finishExam() {
 /* Seviye sınavı */
 const runKey = () => store() + '.sinav';
 const exams = () => Exam.sorted(state.exams), lastExam = () => exams().pop();
-const readyWords = WORDS.filter(w => E.LEVELS.includes(w.level));
+const readyWords = WORDS.filter(w => E.LEVELS.includes(w.level) && w.pos !== 'abbr'); // kısaltma seviye göstermez
 function readRun() { try { const r = JSON.parse(keep(runKey())); return r && Array.isArray(r.answers) && Array.isArray(r.pending) && !r.done && today() - r.day < 7 ? r : null; } catch (e) { return null; } }
 function dropRun() { try { localStorage.removeItem(runKey()); } catch (e) {} }
 const examDue = () => { const e = lastExam(); return !e || today() - e.day >= Exam.EVERY; };
@@ -722,7 +727,7 @@ function show() {
   if (!item) return finish();
   const w = wordOf(item);
   if (item.intro) {
-    frame(`${card('Yeni kelime', w.en, `<p>${esc(w.tr)}</p>${hear(w)}`)}${w.ex ? `<p>${esc(w.ex)}</p>` : ''}<div class="end"><button class="btn" data-act="next">Anladım</button></div>`);
+    frame(`${card(fullOf(w) ? 'Yeni kısaltma' : 'Yeni kelime', w.en, `<p>${esc(w.tr)}</p>${fullLine(w)}${hear(w)}`)}${w.ex ? `<p>${esc(w.ex)}</p>` : ''}<div class="end"><button class="btn" data-act="next">Anladım</button></div>`);
     return say(w.en);
   }
   const canHear = !!voice && !item.mute, type = item.kind ? E.usable(w, item.kind, canHear) : E.kind(w, canHear);
@@ -730,7 +735,7 @@ function show() {
   if (type === 'spell' || type === 'build') return showTiles(q);
   if (type === 'write' || type === 'dictate') {
     const gap = E.cloze(w);
-    frame(`${type === 'dictate' ? card('Duyduğunu yaz', '', hear(w)) : card('İngilizcesini yaz', w.tr, gap ? `<p>${esc(gap)}</p>` : `<p>${esc(w.en[0])} ile başlıyor</p>`)}
+    frame(`${type === 'dictate' ? card('Duyduğunu yaz', '', hear(w)) : card(fullOf(w) ? 'Kısaltmasını yaz' : 'İngilizcesini yaz', w.tr, gap ? `<p>${esc(gap)}</p>` : `<p>${esc(w.en[0])} ile başlıyor</p>`)}
       <form id="typed"><input id="answer" aria-label="Cevabın" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
       <p id="hint" role="status" hidden></p>
       <div id="act"><button class="btn">Kontrol et</button><button type="button" class="btn quiet" data-act="give-up">Bilmiyorum</button>${type === 'dictate' ? MUTE : ''}</div></form><div id="out"></div>`);
@@ -739,7 +744,7 @@ function show() {
   }
   const pool = WORDS.concat(state.words), field = q.answer === w.tr ? 'tr' : 'en';
   q.opts = item.opts || E.options(w, pool, field, Math.random); q.from = performance.now();
-  const top = { 'en-tr': () => card('Anlamı hangisi?', w.en, voice ? hear(w) : ''), 'tr-en': () => card('İngilizcesi hangisi?', w.tr),
+  const top = { 'en-tr': () => card('Anlamı hangisi?', w.en, voice ? hear(w) : ''), 'tr-en': () => card(fullOf(w) ? 'Kısaltması hangisi?' : 'İngilizcesi hangisi?', w.tr),
     cloze: () => card('Boşluğa hangisi gelir?', E.cloze(w)), listen: () => card('Dinle, anlamını bul', '', hear(w)) }[type]();
   frame(`${top}<div class="opts">${q.opts.map((o, i) => `<button data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
     ${type === 'listen' ? MUTE : ''}<div id="out"></div>`);
@@ -759,7 +764,7 @@ function settle(ok) {
     : r.learned ? 'Yedinci adım: bu kelimeyi öğrendin!'
     : r.review ? (ok ? 'Hâlâ aklında.' : `Tekrar çalışılacaklara döndü, ${r.to}. adımdan devam.`)
     : r.from === r.to ? 'Merdivenin başında, birazdan yine sorulacak.' : `${r.from}. adımdan ${r.to}. adıma ${ok ? 'çıktı' : 'indi'}.`;
-  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}" role="status"><strong>${ok ? 'Doğru' : 'Yanlış'}: ${esc(w.en)}</strong><p>${esc(w.tr)}</p>${w.ex ? `<p class="small">${esc(w.ex)}</p>` : ''}${w.note ? `<p class="small">Notun: ${esc(w.note)}</p>` : ''}${own ? '' : steps(w, true) + `<p class="small">${note}</p>`}</div>
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}" role="status"><strong>${ok ? 'Doğru' : 'Yanlış'}: ${esc(w.en)}</strong><p>${esc(w.tr)}</p>${fullLine(w)}${w.ex ? `<p class="small">${esc(w.ex)}</p>` : ''}${w.note ? `<p class="small">Notun: ${esc(w.note)}</p>` : ''}${own ? '' : steps(w, true) + `<p class="small">${note}</p>`}</div>
     <button class="btn" data-act="next">Devam</button>`;
   say(w.en);
   const b = $('#out .btn'); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
@@ -787,6 +792,7 @@ function submitTyped() {
   const q = quiz.q; if (q.done) return;
   const input = $('#answer'), hint = $('#hint');
   if (!input.value.trim()) return input.focus();
+  if (fullOf(q.w) && [fullOf(q.w), fullOf(q.w).split(' (')[0]].some(x => E.normEn(x) === E.normEn(input.value))) { hint.hidden = false; hint.textContent = 'Açılımı bu, doğru. Şimdi kısaltmasını yaz.'; return input.select(); }
   let res = E.check(q.w, input.value, WORDS.concat(state.words));
   if (res === 'synonym' && q.type === 'dictate') res = 'wrong';
   if (res === 'synonym' || (res === 'close' && !q.tried)) {
@@ -801,7 +807,7 @@ function endTyped(ok) { $('#answer').disabled = true; $('#act').remove(); $('#hi
 
 /* Düzenleme */
 function edit(w) {
-  dlg.innerHTML = `<h2>${esc(w.en)}</h2><form id="edit" data-id="${w.id}">
+  dlg.innerHTML = `<h2>${esc(w.en)}</h2>${fullLine(w)}<form id="edit" data-id="${w.id}">
     <label>İngilizce kelime<input id="e-en" name="en" lang="en" autocapitalize="none" autocorrect="off" required maxlength="80" value="${esc(w.en)}"></label>
     <label>Türkçe anlamı<input id="e-tr" name="tr" required maxlength="120" value="${esc(w.tr)}"></label>
     <label>Örnek cümle<input id="e-ex" name="ex" lang="en" maxlength="240" value="${esc(w.ex)}"></label>
@@ -1528,8 +1534,8 @@ const acts = {
   pack: b => { setPack(b.dataset.pack); render(); },
   'list-mode': b => { listMode = b.dataset.mode; render(); },
   say: b => say(b.dataset.text),
-  know: () => { const w = scanNext(); if (!w) return; state.known.push(w.en); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}`, true); },
-  'dont-know': () => { const w = scanNext(); if (!w) return; E.add(state, w, new Date()); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}`, true); },
+  know: () => { const w = scanNext(); if (!w) return; state.known.push(w.en); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}${fullTail(w)}`, true); },
+  'dont-know': () => { const w = scanNext(); if (!w) return; E.add(state, w, new Date()); logPick(w.en); save(); render(); toast(`${w.en}: ${w.tr}${fullTail(w)}`, true); },
   ...lookActs,
   'pick-set': setPick,
   'picks-all': () => { allPicks = true; $('#picks').innerHTML = pickRows(); },

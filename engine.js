@@ -129,7 +129,9 @@ var Engine = (function () {
   }
 
   // İstenen tür bu kelimeye uymuyorsa (ses yok, örnek cümle yok) en yakın türe geçer.
+  // Kısaltma dinletilmez: harf harf okunur ya da açılımı gibi duyulur.
   function usable(w, type, canHear) {
+    if (w.pos === 'abbr') canHear = false;
     if (type === 'listen' && !canHear) return 'en-tr';
     if (type === 'dictate' && !canHear) return 'write';
     if (type === 'cloze' && !cloze(w)) return 'en-tr';
