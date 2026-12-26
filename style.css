@@ -158,3 +158,4 @@ details{margin:14px 0}summary{font-weight:700;min-height:44px;padding:10px 0;cur
 .talk em{display:block;font-style:normal;font-weight:400;font-size:16px;color:var(--soft)}
 .trap{background:var(--badbg);border-radius:18px;padding:12px 18px}.trap p{margin:4px 0}.trap+.trap{margin-top:10px}
 .words .pal>button:first-child{display:flex;align-items:center;justify-content:center;width:46px;padding:6px 0}
+#full [data-act^=konus-]+.btn,#full [data-act=konus-kayit]+#out>*{margin-top:10px}

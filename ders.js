@@ -133,7 +133,7 @@ var Lesson = (function () {
   }
 
   function clean(r) {
-    if (!r || typeof r.id !== 'string' || !/^[aur]\d+$/.test(r.id)) return null;
+    if (!r || typeof r.id !== 'string' || !/^[aurdk]\d+$/.test(r.id)) return null;
     const n = v => Number.isInteger(v) && v >= 0 ? v : 0;
     return { id: r.id, done: n(r.done), stage: Math.min(GAPS.length, n(r.stage)), due: n(r.due) };
   }

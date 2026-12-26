@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co https://en.wiktionary.org https://tr.wiktionary.org https://api.datamuse.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co https://en.wiktionary.org https://tr.wiktionary.org https://api.datamuse.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Befu</title>
 <meta name="description" content="Bilmediğin İngilizce kelimeleri ekle, test ol, yedinci adımda öğren.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -25,6 +25,7 @@
   <symbol id="i-add" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></symbol>
   <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5 4.500h14v10L14 19.500H5zM14 19.500v-5h5M8.500 9h7"/></symbol>
+  <symbol id="i-mikrofon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></symbol>
   <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></symbol>
 </svg>
 <main id="view"></main>
@@ -46,6 +47,7 @@
 <script src="dersler.js"></script>
 <script src="ders.js"></script>
 <script src="okuma.js"></script>
+<script src="dinleme.js"></script>
 <script src="sync.js"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
