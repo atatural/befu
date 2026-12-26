@@ -222,6 +222,10 @@ question|n|soru|Can I ask a question?
 sit down|v|yerine oturmak|Please sit down and wait here.
 taxi|n|taksi|We need a taxi to the station.
 talk|v|konuşmak, sohbet etmek|They talk on the phone every night.
+black|adj|siyah|He always wears a black coat.
+bird|n|kuş|There is a bird in the garden.
+football|n|futbol|We play football after school.
+girl|n|kız|That girl is my sister.
 `,
 A2: `
 borrow|v|ödünç almak|Can I borrow your pen for a minute?
@@ -380,6 +384,38 @@ keep|v|sürdürmek, tutmak|Keep walking, we are almost there.
 stop|v|durmak, bırakmak|The bus doesn't stop here.
 life|n|hayat, yaşam|Life in a big city is expensive.
 without|prep|-sız, olmadan|I can't read without my glasses.
+sun|n|güneş|The sun is very hot today.
+moon|n|ay (gökyüzünde)|The moon is beautiful tonight.
+ball|n|top|The children are playing with a red ball.
+actor|n|oyuncu, aktör|My favourite actor is in this film.
+and|adv|ve|I have a brother and a sister.
+but|adv|ama, fakat|I like tea, but I don't like coffee.
+or|adv|ya da, veya|Do you want tea or coffee?
+so|adv|bu yüzden, o kadar|I was tired, so I went to bed.
+why|adv|neden, niçin|Why are you sad today?
+salad|n|salata|I eat a salad with my dinner.
+someone|n|biri|There is someone at the door.
+something|n|bir şey|I want to tell you something.
+anyone|n|kimse, biri|I don't know anyone in this city.
+anything|n|hiçbir şey, bir şey|I didn't eat anything today.
+nobody|n|hiç kimse|There is nobody at home now.
+nothing|n|hiçbir şey|There is nothing in the box.
+everyone|n|herkes|Does everyone in your family speak English?
+everything|n|her şey|Is everything ready for the party?
+careful|adj|dikkatli|Be careful, the road is dangerous.
+loud|adj|gürültülü, yüksek sesli|The music is too loud.
+hard|adv|çok, sıkı; zor|They work hard every day.
+who|adv|kim, -en kişi|I have a friend who lives in Canada.
+that|adj|şu, o; -en şey|Who is that man at the door?
+where|adv|nerede, -dığı yer|This is the place where I work.
+man|n|adam, erkek|That man is my English teacher.
+woman|n|kadın|The woman next to me is my mother.
+place|n|yer|This is a good place for a picnic.
+flower|n|çiçek|She has a flower in her hand.
+idea|n|fikir|That is a very good idea.
+baby|n|bebek|The baby is sleeping now.
+rich|adj|zengin|He is rich, but he isn't happy.
+hear|v|duymak|I can't hear you, speak louder.
 `,
 B1: `
 achieve|v|başarmak, elde etmek|You can achieve your goals with practice.

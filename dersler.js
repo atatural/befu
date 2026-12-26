@@ -12,7 +12,8 @@ var UNITS = [
   { id: 'u4', level: 'A1', title: 'Dün ve yarın', lessons: ['a16', 'a17', 'a18', 'a19', 'a20'] },
   { id: 'u5', level: 'A1', title: 'İnsanlarla ve yolda', lessons: ['a21', 'a22', 'a23', 'a24', 'a25'] },
   { id: 'u6', level: 'A2', title: 'Deneyimler ve öğütler', lessons: ['a26', 'a27', 'a28', 'a29', 'a30'] },
-  { id: 'u7', level: 'A2', title: 'Eskiden, şimdi, belki', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] }
+  { id: 'u7', level: 'A2', title: 'Eskiden, şimdi, belki', lessons: ['a31', 'a32', 'a33', 'a34', 'a35'] },
+  { id: 'u8', level: 'A2', title: 'Cümleleri zenginleştir', lessons: ['a36', 'a37', 'a38', 'a39', 'a40'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -1512,7 +1513,226 @@ c Okumaktan hoşlanırım.|I enjoy reading. / I like reading. / I love reading. 
 l I want to go.|I want to know.|He wants to go.|t
 l She stopped working.|She started working.|She stopped walking.|g
 l We like cooking.|We like cookies.|They like cooking.|b
-e I hope to see you soon.|Umarım yakında görüşürüz.|t`
+e I hope to see you soon.|Umarım yakında görüşürüz.|t`,
+
+'a36|Bir köpek, o köpek|"a" ve "the" farkı': `
+D Elif|I saw a dog in the garden this morning.|Bu sabah bahçede bir köpek gördüm.
+D Tom|Was the dog big?|Köpek büyük müydü?
+D Elif|No, it was small. It had a red ball.|Hayır, küçüktü. Kırmızı bir topu vardı.
+D Tom|Where is the ball now?|Top şimdi nerede?
+D Elif|The dog took it home!|Köpek onu eve götürdü!
+D Tom|I love dogs!|Köpeklere bayılırım!
+K Bir şeyden ilk kez söz ederken *a* ya da *an* gelir: *I saw a dog*. Hangi köpek olduğu henüz belli değildir.
+K İkinci kez söz ederken ya da hangisi olduğu belliyse *the* gelir: *The dog was small*.
+K Dünyada tek olan şeylerde de *the* gelir: *the sun, the moon*.
+K Genel konuşurken çoğul kelimenin önü boş kalır: *I love dogs* (köpekleri severim, hepsini).
+K Meslek söylerken *a / an* gerekir: *She is a doctor*.
+X Can you close the door?|Kapıyı kapatır mısın?
+X He is an actor.|O bir oyuncu.
+X Cats sleep a lot.|Kediler çok uyur.
+T She is doctor.|She is a doctor.|Türkçede "doktor" yeter, İngilizcede meslekten önce "a" ya da "an" gelir.
+W sun, moon, ball, actor, close, door, black, bird
+N a|İlk kez söz edilen, herhangi bir şey: *a / an*.
+N t|Hangisi olduğu belli ya da daha önce söylendi: *the*.
+N u|Dünyada tek olan şey: *the sun, the moon*.
+N g|Genel konuşurken çoğul kelime tek başına durur: I love dogs.
+N j|Meslekten önce *a / an* gelir.
+t I bought a shirt and a coat. ___ shirt was cheap.|The|A|An|t
+t My brother is ___ teacher.|a|the|an|j
+t ___ sun is very hot today.|The|A|An|u
+t Köpekleri severim. (hepsini)|I like dogs.|I like the dog.|I like a dog.|g
+t I have ___ idea! Let's go to the park.|an|the|a|a
+t There is a man at the door. ___ man wants to see you.|The|A|An|t
+t Kitaplar pahalıdır. (genel olarak)|Books are expensive.|The books are expensive.|A books are expensive.|g
+t He is ___ actor.|an|a|the|j
+g We have a cat and a dog. ___ cat is black.|The|Bir kedimiz ve bir köpeğimiz var. Kedi siyah.|t
+g She is ___ nurse.|a|O bir hemşire.|j
+g Look at ___ moon! It is beautiful.|the|Aya bak! Çok güzel.|u
+b Babam bir şoför.|My father is a driver.|the|j
+b Kediler süt sever.|Cats like milk.|the|g
+b Pencereyi kapat lütfen.|Close the window, please. / Please close the window.|a|t
+b Dün bir film izledim.|I watched a film yesterday. / Yesterday I watched a film.|an|a
+c Ben bir doktorum.|I am a doctor.|j
+c Kapıyı aç.|Open the door.|t
+l I saw a bird.|I saw the bird.|I saw two birds.|a
+l The door is open.|The door is old.|The doors are open.|t
+l She is a teacher.|She is the teacher.|She was a teacher.|j
+e The sun is hot.|Güneş sıcak.|u`,
+
+'a37|Çünkü, ama, bu yüzden|Cümleleri birbirine bağlamak': `
+D Anna|Why didn't you come to the party?|Partiye neden gelmedin?
+D Can|I wanted to come, but I was sick.|Gelmek istedim ama hastaydım.
+D Anna|Did you see a doctor?|Doktora göründün mü?
+D Can|Yes, because my head hurt a lot.|Evet, çünkü başım çok ağrıyordu.
+D Anna|Are you OK now?|Şimdi iyi misin?
+D Can|Yes. I slept all day, so I feel better.|Evet. Bütün gün uyudum, bu yüzden daha iyiyim.
+K *And* "ve", *but* "ama", *or* "ya da" demektir: *tea or coffee?*
+K *Because* nedeni söyler: *I stayed at home because I was sick* (hastaydım diye evde kaldım).
+K *So* sonucu söyler: *I was sick, so I stayed at home* (hastaydım, bu yüzden evde kaldım).
+K *Because* ile *so* aynı cümlede birlikte kullanılmaz, biri yeter.
+X I like tea, but I don't like coffee.|Çayı severim ama kahveyi sevmem.
+X Do you want soup or salad?|Çorba mı istersin, salata mı?
+X It was late, so we went home.|Geç olmuştu, bu yüzden eve gittik.
+X I found my keys, so I'm happy.|Anahtarlarımı buldum, bu yüzden mutluyum.
+T Because it rained, so we stayed at home.|It rained, so we stayed at home.|Neden "because" ile, sonuç "so" ile söylenir. İkisi bir arada olmaz.
+W and, but, or, because, so, why, salad, umbrella
+N c|*Because* ardından neden gelir.
+N s|*So* ardından sonuç gelir.
+N b|*But* zıt iki şeyi bağlar.
+N o|*Or* seçenek sunar, *and* ekler.
+N x|*Because* ile *so* aynı cümlede birlikte olmaz.
+t I was tired, ___ I went to bed.|so|because|but|s
+t I went to bed ___ I was tired.|because|so|or|c
+t She is rich, ___ she isn't happy.|but|so|or|b
+t Do you want tea ___ coffee?|or|but|so|o
+t We didn't go out ___ it was cold.|because|so|but|c
+t Yağmur yağdı, bu yüzden evde kaldık.|It rained, so we stayed at home.|Because it rained, so we stayed at home.|It rained, because we stayed at home.|x
+t I have a sister ___ two brothers.|and|but|or|o
+t It is raining, ___ take your umbrella.|so|because|or|s
+g I like fish, ___ I don't like meat.|but|Balığı severim ama eti sevmem.|b
+g He is happy ___ he found his keys.|because|Mutlu, çünkü anahtarlarını buldu.|c
+g I missed the bus, ___ I was late.|so|Otobüsü kaçırdım, bu yüzden geç kaldım.|s
+b Açım çünkü kahvaltı yapmadım.|I am hungry because I didn't have breakfast.|so|c
+b Küçük ama pahalı.|It is small but expensive.|or|b
+b Kalmak mı istersin, gitmek mi?|Do you want to stay or go? / Do you want to go or stay?|but|o
+b Hastaydım, bu yüzden evde kaldım.|I was sick, so I stayed at home.|because|s
+c Yorgunum ama mutluyum.|I am tired but happy. / I am tired but I am happy.|b
+c Çay ya da kahve|tea or coffee|o
+l I was late because I missed the bus.|I was late, so I missed the bus.|I was late, but I took the bus.|c
+l It's old but good.|It's old and good.|It's cold but good.|b
+l It was hot, so we swam.|It was hot, but we swam.|It was hot because we swam.|s
+e I stayed at home because it rained.|Evde kaldım çünkü yağmur yağdı.|c`,
+
+'a38|Biri kapıda|Biri, bir şey, hiç kimse': `
+D Mary|Did you hear something?|Bir şey duydun mu?
+D Ali|No, I didn't hear anything.|Hayır, hiçbir şey duymadım.
+D Mary|I think someone is at the door.|Galiba kapıda biri var.
+D Ali|There is nobody there. Everyone is asleep.|Orada kimse yok. Herkes uyuyor.
+D Mary|Then what is that? Look, something is moving!|O zaman şu ne? Bak, bir şey hareket ediyor!
+D Ali|It's nothing. It's only the cat!|Bir şey değil. Sadece kedi!
+K *Someone* "biri", *something* "bir şey" demektir.
+K Olumsuz cümlede ve çoğu soruda *any* ile başlar: *I didn't see anyone. Do you need anything?*
+K *Nobody* "hiç kimse", *nothing* "hiçbir şey" zaten olumsuzdur, yanına *not* gelmez: *Nobody came*.
+K *Everyone* "herkes", *everything* "her şey" anlamına gelir ama tekil sayılır: *Everyone is here*.
+X Someone called you.|Biri seni aradı.
+X I don't know anyone here.|Burada kimseyi tanımıyorum.
+X Everything is ready.|Her şey hazır.
+T Nobody didn't come.|Nobody came.|Türkçede "kimse gelmedi" deriz. İngilizcede "nobody" olumsuzu tek başına taşır.
+W someone, something, anyone, anything, nobody, nothing, everyone, everything
+N s|Olumlu cümlede *someone, something*.
+N a|Olumsuz cümlede ve soruda *anyone, anything*.
+N n|*Nobody, nothing* olumsuzdur, yanına ikinci bir *not* gelmez.
+N e|*Everyone, everything* tekil sayılır: Everyone is here.
+N k|*-one* ve *-body* kişi, *-thing* eşya içindir.
+t ___ called me, but I don't know his name.|Someone|Something|Anything|k
+t I'm not hungry. I don't want ___.|anything|nothing|something|a
+t Everyone ___ here.|is|are|be|e
+t Kimse gelmedi.|Nobody came.|Nobody didn't come.|Anybody came.|n
+t I have ___ for you. Open the box!|something|someone|anyone|k
+t There is ___ in the box. It is empty.|nothing|anything|nobody|n
+t Do you know ___ in this city?|anyone|nobody|everything|a
+t She is very kind. ___ loves her.|Everyone|Everything|Anything|k
+g I didn't see ___ at school. It was Sunday.|anyone / anybody|Okulda kimseyi görmedim. Pazardı.|a
+g There is ___ in my shoe!|something|Ayakkabımda bir şey var!|s
+g Don't worry, ___ is ready.|everything|Merak etme, her şey hazır.|e
+b Biri telefonumu aldı.|Someone took my phone.|anyone|s
+b Hiçbir şey görmedim.|I didn't see anything.|nothing|a
+b Herkes mutlu.|Everyone is happy.|are|e
+b Evde kimse yok.|There is nobody at home.|not|n
+c Kimse bilmiyor.|Nobody knows. / No one knows.|n
+c Bir şey yemek istiyorum.|I want to eat something. / I would like to eat something.|s
+l Someone called you.|Nobody called you.|Someone told you.|s
+l Everything is OK.|Everyone is OK.|Nothing is OK.|k
+l I don't need anything.|I don't need anyone.|I need everything.|a
+e Nobody is at home.|Evde kimse yok.|n`,
+
+'a39|Dikkatli sür|Bir işi nasıl yaptığını söylemek': `
+D Elif|Please drive slowly. The road is dangerous.|Lütfen yavaş sür. Yol tehlikeli.
+D Tom|Don't worry, I always drive carefully.|Merak etme, hep dikkatli sürerim.
+D Elif|You drive well, but too fast!|İyi sürüyorsun ama fazla hızlı!
+D Tom|OK, OK. Now speak quietly, the baby is sleeping.|Tamam, tamam. Şimdi sessiz konuş, bebek uyuyor.
+D Elif|She sleeps so easily!|Ne kadar kolay uyuyor!
+D Tom|Yes, but she wakes up quickly too.|Evet ama çabuk da uyanıyor.
+K Bir eşyayı ya da kişiyi anlatan kelime sıfattır: *a slow bus*. İşin nasıl yapıldığını anlatırken çoğuna *-ly* eklenir: *drive slowly*.
+K Yazım: *easy → easily*, *happy → happily*. Sondaki *-y*, *-i* olur.
+K Bazıları değişmez: *fast → fast*, *hard → hard*. *Good* ise *well* olur: *She sings well*.
+K *Be* fiilinden sonra sıfat kalır: *He is quiet*, ama *He speaks quietly*.
+X She sings beautifully.|Çok güzel şarkı söyler.
+X They worked hard.|Çok çalıştılar.
+X He ran fast and found us easily.|Hızlı koştu ve bizi kolayca buldu.
+X Read the question carefully.|Soruyu dikkatlice oku.
+T She speaks English good.|She speaks English well.|Bir işin nasıl yapıldığını "good" değil "well" anlatır.
+W slowly, quickly, careful, quiet, loud, hard, well, road, football
+N l|İşin nasıl yapıldığını söylerken *-ly* eklenir: drive slowly.
+N y|Yazım: *easy → easily*, *happy → happily*.
+N i|*Fast* ve *hard* değişmez.
+N w|*Good* sıfattır, işi anlatırken *well* gelir.
+N b|*Be* fiilinden sonra sıfat gelir: He is quiet.
+t He drives very ___.|slowly|slow|slower|l
+t She plays football ___.|well|good|goodly|w
+t My father works ___.|hard|hardly|good|i
+t The children are ___.|quiet|quietly|more quietly|b
+t We found the house ___.|easily|easyly|easy|y
+t Yavaş konuş lütfen.|Speak slowly, please.|Speak slow, please.|Slowly speaks, please.|l
+t He runs very ___.|fast|fastly|faster|i
+t This cake is ___.|good|well|goodly|b
+g Please read it ___. (careful)|carefully|Lütfen onu dikkatlice oku.|l
+g She sings very ___. (good)|well|Çok iyi şarkı söyler.|w
+g They live ___. (happy)|happily|Mutlu yaşıyorlar.|y
+b İngilizceyi iyi konuşuyorsun.|You speak English well.|good|w
+b Bebek sessizce uyuyor.|The baby is sleeping quietly.|quiet|l
+b Bu otobüs yavaş.|This bus is slow.|slowly|b
+b Çok hızlı koştu. (Tom)|He ran very fast.|quickly|i
+c Dikkatli sür.|Drive carefully.|l
+c Çok çalışıyorum.|I work hard. / I work very hard. / I work a lot. / I am working hard.|i
+l He speaks quietly.|He speaks quickly.|She speaks quietly.|l
+l She cooks well.|She cooks a lot.|He cooks well.|w
+l They walked slowly.|They worked slowly.|They walk slowly.|l
+e She did it easily.|Bunu kolayca yaptı.|y`,
+
+'a40|Yan evde oturan kadın|İnsanları ve eşyaları tarif etmek': `
+D Can|Who is that man?|Şu adam kim?
+D Emma|He is the man who lives next door.|Yan evde oturan adam.
+D Can|And the woman who is talking to him?|Peki onunla konuşan kadın?
+D Emma|She works in the shop that sells flowers.|Çiçek satan dükkânda çalışıyor.
+D Can|Is that the place where you bought the roses?|Gülleri aldığın yer orası mı?
+D Emma|Yes! It's the best shop in the street.|Evet! Sokaktaki en iyi dükkân.
+K Türkçede "yan evde oturan adam" deriz, açıklama önce gelir. İngilizcede önce *the man*, sonra açıklama gelir: *the man who lives next door*.
+K Kişi için *who*, eşya için *which* ya da *that* kullanılır: *the shop that sells flowers*. *That* kişi için de olur.
+K Yer için *where*: *the place where I work* (çalıştığım yer).
+K *Who* ya da *that* işi yapanın yerine geçer, ardından bir de *he, she, it* gelmez.
+X I have a friend who lives in Canada.|Kanada'da yaşayan bir arkadaşım var.
+X This is the book that I read.|Okuduğum kitap bu.
+X This is the school where we met.|Tanıştığımız okul bu.
+X That is the city where I was born.|Doğduğum şehir orası.
+T the man who he lives next door|the man who lives next door|"Who" zaten "he" yerine geçer, ikisi birlikte olmaz.
+W who, which, that, where, man, woman, girl, place, sell, flower
+N p|Kişi için *who* (ya da *that*).
+N t|Eşya için *which* ya da *that*, *who* değil.
+N w|Yer için *where*.
+N d|*Who, that* ardından ikinci bir *he, she, it* gelmez.
+N o|Önce kişi ya da eşya, sonra açıklaması gelir.
+t I know a man ___ makes shoes.|who|which|where|p
+t This is the house ___ I was born.|where|who|which|w
+t I want a phone ___ is cheap.|that|who|where|t
+t Yan evde oturan kadın|the woman who lives next door|the woman who she lives next door|lives next door the woman|d
+t The bus ___ goes to the city is late.|which|who|where|t
+t Çalıştığım yer|the place where I work|the place who I work|where I work the place|w
+t The girl ___ called you is my sister.|who|which|where|p
+t Kitap satan dükkân|the shop that sells books|the shop that it sells books|sells books the shop|d
+g I have a friend ___ speaks German.|who / that|Almanca konuşan bir arkadaşım var.|p
+g It is a shop ___ sells old books.|that / which|Eski kitaplar satan bir dükkân.|t
+g This is the park ___ we play football.|where|Futbol oynadığımız park bu.|w
+b Beni arayan adam|the man who called me|he|d
+b Yemek yediğimiz restoran|the restaurant where we ate|who|w
+b Bankada çalışan bir arkadaşım var.|I have a friend who works in a bank.|which|p
+b Çiçek satan dükkân nerede?|Where is the shop that sells flowers?|who|t
+c Kanada'da yaşayan bir arkadaşım var.|I have a friend who lives in Canada. / I have a friend that lives in Canada. / I have got a friend who lives in Canada.|p
+c Çalıştığım yer burası.|This is the place where I work. / This is where I work.|w
+l the man who lives here|the man who left here|the men who live here|p
+l This is the shop that sells milk.|This is the shop that sells meat.|This is the shop where I buy milk.|t
+l This is the place where we met.|This is the place where we ate.|This is the plate that we made.|w
+e She is the woman who helped me.|O, bana yardım eden kadın.|o`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
