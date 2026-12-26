@@ -911,7 +911,7 @@ function gate() {
   const text = u ? 'Arkadaşların seni bu adla bulacak.' : invite ? 'Arkadaş olmak için üye ol ya da giriş yap.' : up ? 'İngilizce kelimeleri yedi adımda öğren, dersleri bitir, arkadaşlarınla yarış.' : 'Kaldığın yerden devam et.';
   return `<div id="gate"><header class="top home"><h1>${title}</h1><p>${text}</p><div class="stairs" aria-hidden="true">${Array.from({ length: E.GOAL + 1 }, (_, i) => `<div style="--h:${i}"></div>`).join('')}</div></header>
     <div class="body">${u ? `${nameForm()}<button class="link" data-act="sign-out-now">Çıkış yap</button>` : `${authSeg(up)}${mine ? '<p class="soft small">Bu cihazdaki kelimelerin ve ilerlemen hesabına aktarılır.</p>' : ''}${authForm(up)}
-      ${mine ? '<button class="link" data-act="as-guest">Şimdilik üye olmadan devam et</button>' : ''}`}</div></div>`;
+      ${mine ? '<button class="link" data-act="as-guest">Şimdilik üye olmadan devam et</button>' : ''}<p class="soft small"><a href="gizlilik.html">Gizlilik</a></p>`}</div></div>`;
 }
 
 function profile() {
