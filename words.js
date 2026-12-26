@@ -778,6 +778,25 @@ hardly|adv|hemen hemen hiç|I could hardly sleep last night.
 merely|adv|yalnızca, sadece|It was merely a suggestion.
 otherwise|adv|aksi hâlde|Leave now, otherwise you will miss it.
 therefore|adv|bu yüzden|It was raining, therefore we stayed home.
+wrong|adj|yanlış|You have the wrong number.
+prepare|v|hazırlamak|I need to prepare dinner.
+lock|v|kilitlemek|Don't forget to lock the door.
+rest|v|dinlenmek|You should rest today.
+restart|v|yeniden başlatmak|Try to restart your computer.
+lift|v|kaldırmak|I can't lift this box.
+slow|adj|yavaş|My phone is very slow.
+problem|n|sorun, problem|We have a small problem.
+unless|adv|-medikçe, -mezse|I won't go unless you come.
+as long as|ph|-diği sürece|You can stay as long as you are quiet.
+in case|ph|ne olur ne olmaz diye|Take a coat in case it gets cold.
+even if|ph|-se bile|I will go even if it rains.
+whose|adj|kimin, -i olan|Whose bag is this?
+police|n|polis|The police found my car.
+writer|n|yazar|She is a famous writer.
+person|n|kişi|He is a very kind person.
+broken|adj|kırık, bozuk|This chair is broken.
+pity|n|yazık, üzücü şey|It is a pity that you can't come.
+midnight|n|gece yarısı|We came home at midnight.
 `,
 C1: `
 alleviate|v|hafifletmek|This medicine should alleviate the pain.

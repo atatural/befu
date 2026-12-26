@@ -1,4 +1,4 @@
-// A1 dersleri (a1-a25), A2 dersleri (a26-a40) ve B1 dersleri (a41 ve sonrası). Her satır bir harfle başlar:
+// A1 dersleri (a1-a25), A2 dersleri (a26-a40), B1 dersleri (a41-a55) ve B2 dersleri (a56 ve sonrası). Her satır bir harfle başlar:
 // D konuşan|İngilizce|Türkçe      K kural      X örnek|Türkçe      T yanlış|doğru|neden
 // W kelimeler (words.js'te olmalı)   N harf|açıklama (soruların son sütunu bu harfi gösterir)
 // Sorular: t soru|doğru|yanlış|yanlış|N (tanı)   g boşluklu cümle|cevap|Türkçe|N (yaz)
@@ -16,7 +16,8 @@ var UNITS = [
   { id: 'u8', level: 'A2', title: 'Cümleleri zenginleştir', lessons: ['a36', 'a37', 'a38', 'a39', 'a40'] },
   { id: 'u9', level: 'B1', title: 'Haberler ve hayaller', lessons: ['a41', 'a42', 'a43', 'a44', 'a45'] },
   { id: 'u10', level: 'B1', title: 'Hikâyeni anlat', lessons: ['a46', 'a47', 'a48', 'a49', 'a50'] },
-  { id: 'u11', level: 'B1', title: 'Keşke ve belki', lessons: ['a51', 'a52', 'a53', 'a54', 'a55'] }
+  { id: 'u11', level: 'B1', title: 'Keşke ve belki', lessons: ['a51', 'a52', 'a53', 'a54', 'a55'] },
+  { id: 'u12', level: 'B2', title: 'Ne olmuş olabilir?', lessons: ['a56', 'a57', 'a58', 'a59', 'a60'] }
 ];
 var LESSONS = Object.entries({
 'a1|Merhaba, ben…|Kendini tanıtmak': `
@@ -2395,7 +2396,229 @@ c Seni aramalıydım.|I should have called you. / I should have phoned you.|s
 l I would have come.|I would come.|I wouldn't have come.|w
 l You should have called.|You shouldn't have called.|You should call.|s
 l If I had seen you, I would have stopped.|If I see you, I will stop.|If I had seen you, I wouldn't have stopped.|h
-e If I had had time, I would have gone.|Vaktim olsaydı giderdim.|h`
+e If I had had time, I would have gone.|Vaktim olsaydı giderdim.|h`,
+
+'a56|Telefonunu unutmuş olmalı|Geçmiş için tahmin yürütmek': `
+D Anna|Tom didn't answer my message last night.|Tom dün gece mesajıma cevap vermedi.
+D Can|He must have been asleep.|Uyuyordu herhâlde.
+D Anna|He can't have been asleep at eight o'clock!|Saat sekizde uyuyor olamaz!
+D Can|Then he might have left his phone at work.|O zaman telefonunu işte bırakmış olabilir.
+D Anna|You're right. He must have forgotten it.|Haklısın. Unutmuş olmalı.
+D Can|Or he may have lost it again!|Ya da yine kaybetmiş olabilir!
+K Geçmişte ne olduğunu tahmin ederken *might, may, must, can't* ardından *have* ve fiilin üçüncü hâli gelir.
+K Neredeyse eminsen *must have*: *He must have forgotten* (unutmuş olmalı).
+K Emin değilsen *might have* ya da *may have*: *She might have left* (çıkmış olabilir).
+K Olmadığından eminsen *can't have*: *They can't have seen us* (bizi görmüş olamazlar).
+K *Have* kişiye göre değişmez: *he must have*, *he must has* değil.
+X She must have missed the bus.|Otobüsü kaçırmış olmalı.
+X I may have made a mistake.|Bir hata yapmış olabilirim.
+X He can't have eaten all the cake!|Bütün keki yemiş olamaz!
+T He must forgot his keys.|He must have forgotten his keys.|Geçmişe dair tahminde "have" ve üçüncü hâl gerekir.
+W might, may, must, asleep, forget, lose, mistake, miss
+N m|Neredeyse eminsen *must have*: yapmış olmalı.
+N i|Emin değilsen *might / may have*: yapmış olabilir.
+N c|Olmadığından eminsen *can't have*: yapmış olamaz.
+N h|*Have* herkesle aynı kalır, *has* ya da *had* olmaz.
+N v|*Have* ardından fiilin üçüncü hâli gelir.
+t The street is wet. It ___ rained last night.|must have|can't have|must|m
+t She isn't here yet. She ___ missed the bus.|might have|might|might has|i
+t He ___ have seen us. He was at home all day!|can't|must|may|c
+t They must have ___ the wrong train.|taken|took|take|v
+t Ali must ___ forgotten the meeting.|have|has|had|h
+t Çıkmış olabilir. (Elif)|She might have left.|She might left.|She must leave.|i
+t Unutmuş olmalı. (Tom)|He must have forgotten.|He must forgot.|He can't have forgotten.|m
+t Bizi görmüş olamazlar.|They can't have seen us.|They mustn't have seen us.|They can't have saw us.|c
+g I can't find my phone. I must have ___ it at work. (leave)|left|Telefonumu bulamıyorum. İşte bırakmış olmalıyım.|v
+g She might ___ gone home.|have|Eve gitmiş olabilir.|h
+g He ___ have finished already! He started five minutes ago.|can't / cannot / couldn't|Çoktan bitirmiş olamaz! Beş dakika önce başladı.|c
+b Otobüsü kaçırmış olmalı. (Elif)|She must have missed the bus.|has|m
+b Bir hata yapmış olabilirim.|I may have made a mistake.|did|i
+b Bütün keki yemiş olamaz! (Ali)|He can't have eaten all the cake!|ate|c
+b Bizi unutmuş olabilirler.|They might have forgotten us.|had|i
+c Telefonunu kaybetmiş olmalı. (Tom)|He must have lost his phone.|m
+c Eve gitmiş olabilirler.|They might have gone home. / They may have gone home. / They could have gone home.|i
+l He must have known.|He might have known.|He can't have known.|m
+l She may have left.|She must have left.|She may leave.|i
+l They can't have forgotten.|They must have forgotten.|They haven't forgotten.|c
+e She must have been tired.|Yorgundu herhâlde.|m`,
+
+'a57|Yol yapılıyor|Edilgenin öteki zamanları': `
+D Ali|Why is the road closed?|Yol neden kapalı?
+D Emma|It is being repaired.|Tamir ediliyor.
+D Ali|Again? It was being repaired last month too!|Yine mi? Geçen ay da tamir ediliyordu!
+D Emma|I know. The bridge has been finished, but the road hasn't.|Biliyorum. Köprü bitirildi ama yol bitirilmedi.
+D Ali|When will it be opened?|Ne zaman açılacak?
+D Emma|It must be finished before winter.|Kıştan önce bitirilmesi gerekiyor.
+K Edilgende her zaman *be* ve fiilin üçüncü hâli vardır. Zamanı *be* gösterir.
+K Şu an yapılıyor: *is being* + üçüncü hâl: *The road is being repaired*.
+K Yapıldı, sonucu ortada: *has been* + üçüncü hâl: *The bridge has been finished*.
+K Yapılacak: *will be* + üçüncü hâl: *It will be opened*.
+K *Can, must, should* ile yalın *be* gelir: *It must be finished* (bitirilmeli).
+X Dinner is being prepared.|Akşam yemeği hazırlanıyor.
+X My car has been stolen!|Arabam çalınmış!
+X The letter should be sent today.|Mektup bugün gönderilmeli.
+T The road is repairing.|The road is being repaired.|Yol kendisi tamir etmiyor. "Tamir ediliyor" demek için "being" ve üçüncü hâl gerekir.
+W road, bridge, repair, prepare, steal, send, open, winter
+N b|Şu an yapılıyorsa *is / are being* ve üçüncü hâl gelir.
+N p|Yapılmış ve sonucu ortadaysa *has / have been* gelir.
+N w|Yapılacaksa *will be* gelir.
+N m|*Can, must, should* ardından yalın *be* gelir.
+N v|Edilgende hep fiilin üçüncü hâli kullanılır.
+t The road is ___ repaired now.|being|been|be|b
+t My bag has ___ stolen!|been|being|be|p
+t The new school will ___ opened in May.|be|been|being|w
+t This letter must ___ sent today.|be|been|to be|m
+t Two houses are being ___ here.|built|building|build|v
+t Akşam yemeği hazırlanıyor.|Dinner is being prepared.|Dinner is preparing.|Dinner has been prepared.|b
+t Köprü bitirildi.|The bridge has been finished.|The bridge has finished been.|The bridge is been finished.|p
+t The rooms ___ being cleaned now.|are|have|will|b
+g The windows have ___ cleaned.|been|Pencereler temizlendi.|p
+g The house is being ___. (paint)|painted|Ev boyanıyor.|v
+g The answers ___ be sent tomorrow.|will|Cevaplar yarın gönderilecek.|w
+b Arabam tamir ediliyor.|My car is being repaired.|been|b
+b Yeni bir hastane yapılacak.|A new hospital will be built.|being|w
+b Telefonum çalındı!|My phone has been stolen!|being|p
+b Bu bugün bitirilmeli.|This must be finished today.|been|m
+c Yol tamir ediliyor.|The road is being repaired. / The road is being fixed.|b
+c Mektup gönderildi.|The letter has been sent. / The letter was sent.|p
+l It is being cleaned.|It has been cleaned.|It will be cleaned.|b
+l It has been sold.|It is being sold.|It will be sold.|p
+l It must be finished.|It must have finished.|It might be finished.|m
+e The work has been finished.|İş bitirildi.|p`,
+
+'a58|Durdu ve baktı, bakmayı bıraktı|Anlamı değişen fiiller': `
+D Mary|Did you remember to lock the door?|Kapıyı kilitlemeyi unutmadın, değil mi?
+D Tom|Yes. I remember locking it.|Evet. Kilitlediğimi hatırlıyorum.
+D Mary|Good. You look tired. You should stop working so late.|İyi. Yorgun görünüyorsun. Bu kadar geç çalışmayı bırakmalısın.
+D Tom|I know. I stopped to have a coffee, but it didn't help.|Biliyorum. Kahve içmek için ara verdim ama işe yaramadı.
+D Mary|Have you tried going to bed early?|Erken yatmayı denedin mi?
+D Tom|I tried to sleep, but I couldn't!|Uyumaya çalıştım ama uyuyamadım!
+K Bazı fiillerin anlamı, ardından *-ing* ya da *to* gelmesine göre değişir.
+K *Stop doing* "yapmayı bırakmak", *stop to do* "yapmak için durmak" demektir: *I stopped smoking. I stopped to rest.*
+K *Remember doing* "yaptığını hatırlamak", *remember to do* "yapmayı unutmamak" demektir.
+K *Forget* aynı kurala uyar: *I'll never forget meeting you. Don't forget to call.*
+K *Try doing* "bir de şunu denemek", *try to do* "yapmaya çalışmak" demektir.
+X He stopped talking and looked at me.|Konuşmayı kesip bana baktı.
+X Remember to send the letter.|Mektubu göndermeyi unutma.
+X Try restarting your phone.|Telefonunu yeniden başlatmayı dene.
+T It's late. Stop to work!|It's late. Stop working!|"Çalışmayı bırak" demek için "-ing" gelir. "Stop to work" "çalışmak için dur" demektir.
+W stop, remember, forget, try, lock, rest, restart, smoke
+N s|"Yapmayı bırakmak" → *stop* + *-ing*.
+N p|"Yapmak için durmak" → *stop to* + yalın fiil.
+N r|"Yaptığını hatırlamak" → *remember* + *-ing*.
+N d|"Yapmayı unutmamak" → *remember to / don't forget to*.
+N t|"Yapmaya çalışmak" → *try to*.
+N e|"Bir de şunu denemek" → *try* + *-ing*.
+t Please stop ___. I can't hear the film.|talking|to talk|talk|s
+t We were tired, so we stopped ___.|to rest|resting|rest|p
+t Don't forget ___ the door when you leave.|to lock|locking|lock|d
+t I remember ___ him at a party last year.|meeting|to meet|meet|r
+t I tried ___ the box, but it was too heavy.|to lift|lifting to|lift|t
+t Your phone is slow? Try ___ it.|restarting|restart to|restarted|e
+t Sigarayı bıraktı. (Ali)|He stopped smoking.|He stopped to smoke.|He stopped smoke.|s
+t Kapıyı kilitlediğimi hatırlıyorum.|I remember locking the door.|I remember to lock the door.|I remember lock the door.|r
+g He stopped ___ and looked at me. (talk)|talking|Konuşmayı kesip bana baktı.|s
+g Remember ___ send the letter tomorrow.|to|Yarın mektubu göndermeyi unutma.|d
+g I tried ___ sleep, but I couldn't.|to|Uyumaya çalıştım ama uyuyamadım.|t
+b Kahve içmek için durduk.|We stopped to have a coffee.|having|p
+b Beni aramayı unutma.|Don't forget to call me.|calling|d
+b Onunla tanıştığımı hatırlıyorum. (Elif)|I remember meeting her.|to|r
+b Erken yatmayı dene.|Try going to bed early.|go|e
+c Çalışmayı bıraktım.|I stopped working. / I have stopped working. / I quit working.|s
+c Kapıyı kilitlemeyi unutma.|Don't forget to lock the door. / Remember to lock the door.|d
+l He stopped to eat.|He stopped eating.|He started to eat.|p
+l I remember calling her.|I remembered to call her.|I don't remember calling her.|r
+l She tried to help me.|She tried helping me.|She cried for help.|t
+e I will never forget meeting you.|Seninle tanıştığımı hiç unutmayacağım.|r`,
+
+'a59|Yağmur yağmadıkça|Koşulun başka yolları': `
+D Can|Can I use your car tonight?|Bu gece arabanı kullanabilir miyim?
+D Emma|Yes, as long as you drive carefully.|Evet, dikkatli kullandığın sürece.
+D Can|Thanks! I'll be back at ten unless there is a problem.|Sağ ol! Bir sorun olmazsa onda dönerim.
+D Emma|Take my phone number in case you need me.|Bana ihtiyacın olur diye numaramı al.
+D Can|Even if I need help, I won't call after midnight!|Yardıma ihtiyacım olsa bile gece yarısından sonra aramam!
+D Emma|You can call unless I'm asleep.|Uyumuyorsam arayabilirsin.
+K *Unless* "-medikçe, -mezse" demektir ve *if … not* yerine geçer: *Unless it rains, we'll go* (yağmur yağmazsa gideriz).
+K *Unless* zaten olumsuzdur, yanına *not* gelmez.
+K *As long as* "-diği sürece, şartıyla" demektir: *You can stay as long as you are quiet*.
+K *In case* "-ir diye, ne olur ne olmaz" demektir, önceden önlem anlatır: *Take a coat in case it gets cold*.
+K *Even if* "-se bile" demektir. Hepsinden sonra gelecek için bile geniş zaman gelir, *will* gelmez.
+X I won't go unless you come with me.|Sen gelmedikçe gitmem.
+X Take some water in case you get thirsty.|Susarsın diye biraz su al.
+X We'll play even if it rains.|Yağmur yağsa bile oynayacağız.
+T I won't go unless you don't come.|I won't go unless you come.|"Unless" zaten "-medikçe" demektir, ikinci bir olumsuz gerekmez.
+W unless, as long as, in case, even if, careful, umbrella, thirsty, problem
+N u|"-medikçe, -mezse" → *unless*.
+N n|*Unless* zaten olumsuzdur, yanına *not* gelmez.
+N l|"-diği sürece, şartıyla" → *as long as*.
+N c|"-ir diye, ne olur ne olmaz" → *in case*.
+N e|"-se bile" → *even if*.
+N g|Bu bağlaçlardan sonra *will* gelmez, geniş zaman gelir.
+t I won't go ___ you come with me.|unless|in case|as long as|u
+t Take an umbrella ___ it rains.|in case|unless|even if|c
+t You can use my car ___ you drive carefully.|as long as|unless|even if|l
+t We will play ___ it rains. We love football!|even if|unless|in case|e
+t Unless you ___, you will be late.|hurry|don't hurry|will hurry|n
+t I'll take some food in case we ___ hungry.|get|will get|got to|g
+t Sessiz olduğun sürece kalabilirsin.|You can stay as long as you are quiet.|You can stay unless you are quiet.|You can stay in case you are quiet.|l
+t Yorgun olsam bile gelirim.|I will come even if I am tired.|I will come unless I am tired.|I will come even if I will be tired.|e
+g ___ you study, you won't pass the exam.|unless|Çalışmazsan sınavı geçemezsin.|u
+g Take a coat in ___ it gets cold.|case|Hava soğur diye bir mont al.|c
+g You can go out as ___ as you come back early.|long|Erken dönmen şartıyla dışarı çıkabilirsin.|l
+b Sen gelmedikçe gitmem.|I won't go unless you come.|don't|n
+b Acıkırız diye biraz ekmek al.|Take some bread in case we get hungry.|will|c
+b Yağmur yağsa bile yürüyeceğiz.|We will walk even if it rains.|unless|e
+b Dikkatli olduğun sürece onu kullanabilirsin.|You can use it as long as you are careful.|unless|l
+c Acele etmezsen geç kalırsın.|Unless you hurry, you will be late. / You will be late unless you hurry. / If you don't hurry, you will be late. / You will be late if you don't hurry.|u
+c Yağmur yağsa bile gideceğim.|I will go even if it rains. / Even if it rains, I will go. / I am going to go even if it rains.|e
+l I'll go unless it rains.|I'll go even if it rains.|I'll go when it rains.|u
+l Take it in case you need it.|Take it if you need it.|Take it because you need it.|c
+l You can stay as long as you like.|You can stay if you like.|You can't stay as long as you like.|l
+e I won't call unless there is a problem.|Bir sorun olmadıkça aramam.|u`,
+
+'a60|Arabası çalınan adam|İnsanları ve olayları daha ayrıntılı tarif': `
+D Anna|Do you know the man whose car was stolen?|Arabası çalınan adamı tanıyor musun?
+D Ali|Yes, he is the neighbour who lives upstairs.|Evet, yukarıda oturan komşu.
+D Anna|The police found it today, which is great news.|Polis bugün bulmuş, bu da harika bir haber.
+D Ali|Really? Mary, who works with him, didn't tell me.|Gerçekten mi? Onunla çalışan Mary bana söylemedi.
+D Anna|She has just heard. The person I spoke to was his wife.|O da yeni duydu. Konuştuğum kişi karısıydı.
+D Ali|He must be very happy!|Çok mutlu olmalı!
+K *Whose* sahipliği anlatır: *the man whose car was stolen* (arabası çalınan adam). Ardından isim gelir, *his* gelmez.
+K Virgülden sonraki *which* bütün cümleyi anlatabilir: *He passed, which made us happy* (geçti, bu da bizi mutlu etti).
+K Ek bilgi veren bölüm iki virgül arasında yazılır: *Mary, who works with him, is ill*. Burada *that* kullanılmaz.
+K *Who, which, that* cümlenin nesnesiyse atılabilir: *the person (who) I spoke to*.
+K Edat sonda kalır: *the house I live in* (yaşadığım ev).
+X She is the writer whose books I love.|Kitaplarını sevdiğim yazar o.
+X It rained all day, which was a pity.|Bütün gün yağmur yağdı, bu da üzücüydü.
+X The chair I'm sitting on is broken.|Üzerinde oturduğum sandalye kırık.
+T the girl who her brother is my friend|the girl whose brother is my friend|"Kardeşi arkadaşım olan kız" derken sahiplik "whose" ile söylenir, "her" gelmez.
+W whose, which, neighbour, police, news, writer, person, broken
+N w|Sahiplik → *whose*, ardından isim gelir.
+N h|Virgülden sonra bütün cümleyi *which* anlatır.
+N x|Virgülle ayrılan ek bilgide *that* kullanılmaz.
+N o|Nesneyi gösteren *who, which, that* atılabilir.
+N p|Edat sonda kalır: the house I live in.
+t That's the man ___ car was stolen.|whose|who|who his|w
+t He passed the exam, ___ made us very happy.|which|that|what|h
+t My brother, ___ lives in Ankara, is a doctor.|who|that|which|x
+t The house I live ___ is very old.|in|at it|in it|p
+t The film ___ yesterday was great.|we saw|we saw it|saw we|o
+t Kitaplarını sevdiğim yazar o. (kadın)|She is the writer whose books I love.|She is the writer who her books I love.|She is the writer which books I love.|w
+t Konuştuğum kişi çok kibardı.|The person I spoke to was very kind.|The person I spoke was very kind.|The person I spoke to him was very kind.|p
+t This car, ___ is very old, was my father's.|which|that|who|x
+g I met a girl ___ father is a famous writer.|whose|Babası ünlü bir yazar olan bir kızla tanıştım.|w
+g It rained all day, ___ was a pity.|which|Bütün gün yağmur yağdı, bu da üzücüydü.|h
+g The chair I'm sitting ___ is broken.|on|Üzerinde oturduğum sandalye kırık.|p
+b Kardeşi arkadaşım olan kızı gördüm.|I saw the girl whose brother is my friend.|her|w
+b Dün aldığım telefon kırık.|The phone I bought yesterday is broken.|it|o
+b Geç geldi, bu da annemi kızdırdı. (Tom)|He came late, which made my mother angry.|that|h
+b Çalıştığım şirket çok büyük.|The company I work for is very big.|it|p
+c Bu, arabası çalınan adam.|This is the man whose car was stolen. / He is the man whose car was stolen. / That is the man whose car was stolen.|w
+c Yaşadığım ev eski.|The house I live in is old. / The house that I live in is old. / The house which I live in is old. / The house where I live is old.|p
+l That's the man whose son I know.|That's the man who I know.|That's the man whose sister I know.|w
+l The book I bought was cheap.|The book I brought was cheap.|The books I bought were cheap.|o
+l He came, which was great news.|He came with great news.|He came, but it wasn't great news.|h
+e The hotel we stayed in was lovely.|Kaldığımız otel çok hoştu.|p`
 }).map(([head, text]) => {
   const [id, title, goal] = head.split('|');
   const l = { id, title, goal, talk: [], rule: [], samples: [], traps: [], words: [], notes: {}, asks: [] };
