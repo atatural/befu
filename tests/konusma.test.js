@@ -46,7 +46,7 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   eq('bozuk puan', [Lesson.clean({ id: 'pr' }), Lesson.clean({ id: 'pz', score: 3 }), Lesson.clean({ id: 'pv', done: 1, score: 99 }).score], [null, null, 10]); }
 
 // Günün konuşması
-{ const s = Engine.empty(), m = Drill.memo(null), all = LESSONS.flatMap(l => l.asks).filter(q => q.type === 'c' || q.type === 'b');
+{ const s = Engine.empty(), m = Drill.memo(null, s), all = LESSONS.flatMap(l => l.asks).filter(q => q.type === 'c' || q.type === 'b');
   eq('bütün cümleler kendi cevabıyla geçer', all.filter(q => q.accept.some(a => !Drill.right(q, [a.toLowerCase().replace(/[.,?!]/g, '')]))).map(q => q.id), []);
   eq('boş ve alakasız geçmez', all.filter(q => Drill.right(q, []) || Drill.right(q, ['']) || Drill.right(q, ['blah blah'])).map(q => q.id), []);
   eq('rakam', [Drill.right({ accept: ['They will have finished by seven.'] }, ['they will have finished by 7']), Drill.right({ accept: ['I have two cats.'] }, ['I have 3 cats'])], [true, false]);
@@ -60,7 +60,9 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   eq('ikinci geliş puana sayılmaz, listeden silmez', [run.right, run.at, m.miss], [7, 9, [bad]]);
   const again = Drill.start(s, m, '', Math.random); eq('eski yanlış yeniden gelir', [again.items.includes(bad), again.items.filter(id => run.items.includes(id))], [true, [bad]]);
   again.items = [bad]; again.size = 1; Drill.answer(again, m, true); eq('doğru söylenince listeden çıkar', m.miss, []);
-  eq('bozuk kayıt', Drill.memo({ miss: ['yok-1', 5, 'a1-14'], seen: 3 }), { miss: ['a1-14'], seen: [] });
+  { const x = Engine.empty(); x.lessons.push({ id: 'ma999-1', done: 1 }, { id: 'ma1-14', done: 2 }); Drill.mark(x, 'a1-15', false, 1);
+    eq('bozuk kayıt', Drill.memo({ seen: 3 }, x), { miss: ['a1-15', 'a1-14'], seen: [] }); Drill.mark(x, 'a1-15', false, 3); eq('yeniden kaçan sona geçer, çoğalmaz', Drill.memo(null, x).miss, ['a1-14', 'a1-15']);
+    eq('kayıt biçimi', [!!Lesson.clean({ id: 'ma1-14' }), Lesson.clean({ id: 'm1' }), Lesson.clean({ id: 'ma1-x' })], [true, null, null]); }
   for (const l of LESSONS.slice(40, 50)) s.lessons.push({ id: l.id, done: 1, stage: 0, due: 2 });
   eq('biten derslerden seçer', Drill.start(s, m, '', Math.random).items.every(id => +id.slice(1).split('-')[0] > 40 && +id.slice(1).split('-')[0] < 51), true); }
 

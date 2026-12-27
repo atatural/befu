@@ -1,5 +1,5 @@
 // Çalıştırmak için: tests/run.sh
-load('engine.js'); load('words.js'); load('sinav.js'); load('dersler.js'); load('ders.js'); load('sync.js');
+load('engine.js'); load('words.js'); load('sinav.js'); load('dersler.js'); load('ders.js'); load('konusma.js'); load('sync.js');
 let failed = 0, passed = 0;
 function eq(name, got, want) {
   const g = JSON.stringify(got), w = JSON.stringify(want);
@@ -72,7 +72,15 @@ const view = d => d.state.words.map(w => [w.en, w.streak]).sort();
   a.state.exams.push(e); a.save(); a.sync(); b.sync(); eq('sınav ikinci cihaza gelir', b.state.exams, [e]);
   const guest = Engine.empty(); guest.exams.push({ ...e, id: 'e2' }, e); Sync.join(b.state, guest); eq('misafir sınavı', b.state.exams.map(x => x.id), ['e1', 'e2']);
   eq('yedekten döner', Engine.restore(JSON.parse(JSON.stringify(a.state))).exams, [e]);
-  eq('eski kutu baştan çeker', [Sync.clean({ cursor: 'T1', meta: { x: 1 } }).cursor, Sync.clean({ v: 3, cursor: 'T1' }).cursor], ['', 'T1']);
+  eq('eski kutu baştan çeker', [Sync.clean({ cursor: 'T1', meta: { x: 1 } }).cursor, Sync.clean({ v: 4, cursor: 'T1' }).cursor], ['', 'T1']);
+}
+{ // yanlış söylenen cümleler cihazlar arasında gezer
+  const s = server(), a = device(s), b = device(s), of = d => Drill.memo(null, d.state).miss;
+  Drill.mark(a.state, 'a1-14', false, D); a.save(); a.sync(); b.sync(); eq('yanlış cümle ikinci cihaza gelir', of(b), ['a1-14']);
+  Drill.mark(a.state, 'a1-15', false, D); a.save(); Drill.mark(b.state, 'a2-14', false, D); b.save(); a.sync(); b.sync(); a.sync();
+  eq('iki cihazın listesi birleşir', [of(a).sort(), of(b).sort()], [['a1-14', 'a1-15', 'a2-14'], ['a1-14', 'a1-15', 'a2-14']]);
+  Drill.mark(b.state, 'a1-14', true, D); b.save(); b.sync(); a.sync(); eq('doğru söylenen öteki cihazdan da kalkar', of(a).sort(), ['a1-15', 'a2-14']);
+  eq('yedekten döner', Drill.memo(null, Engine.restore(JSON.parse(JSON.stringify(a.state)))).miss.length, 2);
 }
 { // hesaptan gelen bozuk kayıt uygulamayı bozmaz
   const a = device(server());

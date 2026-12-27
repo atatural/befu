@@ -1890,6 +1890,69 @@ B2|reschedule|v|başka zamana almak|Can we reschedule our meeting?
 B2|delegate|v|görev devretmek|A good manager knows how to delegate.
 B2|stakeholder|n|paydaş|Every stakeholder agreed with the plan.
 B2|in charge of|adj|sorumlu|Who is in charge of this project?
+B1|client|n|müşteri|We have a new client in Berlin.
+A2|project|n|proje|The project will take six months.
+A2|part-time|adj|yarı zamanlı|She has a part-time job at a café.
+A2|full-time|adj|tam zamanlı|It is a full-time job with good pay.
+A2|receptionist|n|resepsiyonist|The receptionist gave me a visitor pass.
+A2|business card|n|kartvizit|Here is my business card.
+A2|business trip|n|iş gezisi|I'm going on a business trip to London.
+A2|work from home|v|evden çalışmak|I work from home on Fridays.
+A2|sign|v|imzalamak|Please sign here.
+B1|to-do list|n|yapılacaklar listesi|There are ten things on my to-do list.
+B1|staff|n|personel|All the staff got a small bonus.
+B1|CV|n|özgeçmiş|Please send us your CV by email.
+B1|career|n|kariyer|She started her career as a teacher.
+B1|position|n|pozisyon, görev|He applied for the position of manager.
+B1|trainee|n|stajyer|The trainee learns very fast.
+B1|training|n|eğitim (iş için)|New staff get two weeks of training.
+B1|retire|v|emekli olmak|My father will retire next year.
+B1|unemployed|adj|işsiz|He was unemployed for six months.
+B1|sick leave|n|hastalık izni|Emma is on sick leave this week.
+B1|annual leave|n|yıllık izin|I have five days of annual leave left.
+B1|customer service|n|müşteri hizmetleri|I called customer service about my bill.
+B1|human resources|n|insan kaynakları|Human resources will contact you soon.
+B1|head office|n|genel merkez|Our head office is in Ankara.
+B1|presentation|n|sunum|Her presentation was short and clear.
+B1|slide|n|slayt|Can you go back to the last slide?
+B1|chart|n|grafik, çizelge|This chart shows our sales.
+B1|sales|n|satışlar|Sales are better than last year.
+B1|payment|n|ödeme|We received your payment yesterday.
+B1|deliver|v|teslim etmek|They will deliver the goods on Monday.
+B1|delivery|n|teslimat|Delivery takes three working days.
+B1|refund|n|para iadesi|I would like a refund, please.
+B1|complaint|n|şikâyet|We had a complaint from a customer.
+B1|schedule|n|program, takvim|We are two weeks behind schedule.
+B1|confirm|v|teyit etmek|Could you confirm the date, please?
+B1|attach|v|eklemek (dosya)|I forgot to attach the file.
+B1|signature|n|imza|The contract needs your signature.
+B1|task|n|iş, görev|This task will take about an hour.
+B1|in advance|adv|önceden|Please book the room in advance.
+B1|hand in|v|teslim etmek (ödev, rapor)|You must hand in the report by Friday.
+B1|brand|n|marka|It is a well-known sports brand.
+B1|conference|n|konferans|Over 300 people came to the conference.
+B2|candidate|n|aday|She is the best candidate for the job.
+B2|recruit|v|işe eleman almak|We need to recruit more engineers.
+B2|proposal|n|teklif, öneri|They accepted our proposal.
+B2|quote|n|fiyat teklifi|Could you send us a quote for fifty chairs?
+B2|deal|n|anlaşma|We closed the deal last night.
+B2|competitor|n|rakip firma|Our main competitor has cut its prices.
+B2|launch|v|piyasaya sürmek|They will launch the new phone in May.
+B2|strategy|n|strateji|We need a new sales strategy.
+B2|target|n|hedef|We reached our sales target in June.
+B2|estimate|v|tahmin etmek|We estimate that it will cost 5,000 euros.
+B2|expense|n|gider, masraf|Travel is our biggest expense.
+B2|loss|n|zarar|The company made a loss last year.
+B2|loan|n|kredi|They took out a loan to buy the shop.
+B2|turnover|n|ciro|The company has an annual turnover of two million pounds.
+B2|cash flow|n|nakit akışı|Late payments hurt our cash flow.
+B2|investor|n|yatırımcı|The startup is looking for an investor.
+B2|warehouse|n|depo|The goods are still in the warehouse.
+B2|take over|v|devralmak|Sara will take over the project next month.
+B2|carry out|v|yürütmek, gerçekleştirmek|We will carry out a survey in March.
+B2|on behalf of|prep|adına|I'm calling on behalf of Ms Grant.
+B2|outsource|v|dışarıya yaptırmak|Many firms outsource their cleaning.
+B2|guideline|n|yönerge|This guideline explains how to deal with complaints.
 `,
 'Günlük konuşma': `
 A1|of course|ph|tabii ki|Yes, of course you can come.

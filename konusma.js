@@ -119,11 +119,16 @@ var Form = (function () {
 })();
 
 // Günün konuşması: derslerdeki Türkçe cümleler şıksız söylenir. Yanlış cümle hem o gün sonda hem sonraki günlerde yeniden gelir.
-// memo bu cihazda durur: miss yanlış söylenenler, seen son sorulanlar.
+// Yanlış cümle state.lessons içinde 'm' + soru kimliğiyle durur ve hesapla eşitlenir. seen (son sorulanlar) yalnızca bu cihazdadır.
 var Drill = (function () {
   const SIZE = 8, OLD = 4, SEEN = 200;   // OLD: bir günde en fazla bu kadar eski yanlış gelir
   const fits = q => !!q && (q.type === 'c' || q.type === 'b') && !!q.tr;
-  const memo = m => ({ miss: m && Array.isArray(m.miss) ? m.miss.filter(id => typeof id === 'string' && fits(Lesson.ask(id))) : [], seen: m && Array.isArray(m.seen) ? m.seen.filter(x => typeof x === 'string').slice(-SEEN) : [] });
+  function mark(state, id, ok, today) {
+    state.lessons = state.lessons.filter(l => l.id !== 'm' + id);
+    if (!ok) state.lessons.push({ id: 'm' + id, done: today, stage: 0, due: 0 });
+  }
+  const missed = state => state.lessons.filter(l => l.id[0] === 'm' && fits(Lesson.ask(l.id.slice(1)))).sort((a, b) => a.done - b.done).map(l => l.id.slice(1));
+  const memo = (m, state) => ({ miss: missed(state), seen: m && Array.isArray(m.seen) ? m.seen.filter(x => typeof x === 'string').slice(-SEEN) : [] });
   // Biten derslerin cümleleri; henüz az ders bittiyse kişinin seviyesindeki dersler.
   function pool(state, level) {
     const of = list => list.flatMap(l => l.asks.filter(fits).map(q => q.id)), done = of(LESSONS.filter(l => Lesson.record(state, l.id)));
@@ -148,5 +153,5 @@ var Drill = (function () {
     if (first) { m.seen.push(id); if (m.seen.length > SEEN) m.seen.shift(); m.miss = m.miss.filter(x => x !== id); if (ok) run.right++; else { m.miss.push(id); run.items.push(id); } }
     run.at++;
   }
-  return { SIZE, memo, pool, start, right, near, answer };
+  return { SIZE, memo, mark, pool, start, right, near, answer };
 })();

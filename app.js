@@ -123,7 +123,7 @@ function home() {
 }
 
 // Puan kaydı ders sayılmaz.
-const begun = () => state.lessons.some(l => l.id[0] !== 'p');
+const begun = () => state.lessons.some(l => !'pm'.includes(l.id[0]));
 const points = x => String(x).replace('.', ',');
 // Çalışma bitince puanı bir kez işler ve sonucu yazar.
 function bump(id, result) {
@@ -1027,7 +1027,7 @@ function listenMe({ begin, done, fail }) {
 }
 
 /* Günün konuşması */
-const drillMemo = () => { try { return Drill.memo(JSON.parse(keep(store() + '.konus'))); } catch (e) { return Drill.memo(null); } };
+const drillMemo = () => { let m = null; try { m = JSON.parse(keep(store() + '.konus')); } catch (e) { } return Drill.memo(m, state); };
 function drillOpen() {
   dropTake(); const memo = drillMemo(), run = Drill.start(state, memo, grammarLevel(), Math.random);
   openFull('gunluk', { items: Array(run.size), run, memo, typed: !canTalk });
@@ -1066,8 +1066,8 @@ function drillHeard(texts) {
 function drillSettle(ok, x) {
   const s = quiz.q, run = quiz.run; if (s.done) return; s.done = true; stopEar();
   const goal = x && x.part ? x.goal : s.q.accept[0], first = run.at < run.size;
-  Drill.answer(run, quiz.memo, ok); keep(store() + '.konus', JSON.stringify(quiz.memo));
-  if (first) { const d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 }; d[ok ? 'right' : 'wrong']++; save(); }
+  Drill.answer(run, quiz.memo, ok); keep(store() + '.konus', JSON.stringify({ seen: quiz.memo.seen }));
+  if (first) { Drill.mark(state, s.q.id, ok, today()); const d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 }; d[ok ? 'right' : 'wrong']++; save(); }
   const lesson = Lesson.get(s.q.id.split('-')[0]);
   $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}"><p>${ok ? 'Doğru' : 'Doğrusu'}</p><strong lang="en">${esc(goal)}</strong>${!ok && x && x.said ? `<p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p>` : ''}${ok ? '' : `<p>${fmt(lesson.notes[s.q.note])}</p>`}</div>`;
   $('#act').innerHTML = `${ok || quiz.typed ? '' : `<button class="btn quiet" data-act="gunluk-mic">${icon('mikrofon')} <span>Doğrusunu sesli tekrar et</span></button><div id="again" role="status"></div>`}<button class="btn" data-act="gunluk-sonra" style="margin-top:10px">Devam</button>`;
