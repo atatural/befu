@@ -116,7 +116,7 @@ function home() {
        <div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>
        ${scoreCard()}${lessonsHome()}
        <div id="panel">${panel()}</div>${lastNote()}
-       <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ['gunluk', 'Günün konuşması', 'Derslerdeki cümleleri sesli söyle'], ['talk', 'Konuşma testi', 'Şık yok, cümleyi sen söylersin'], ['is', 'İş İngilizcesi', 'Telefon, toplantı, e-posta, sunum'], ['ielts', 'IELTS alıştırmaları', 'Okuma, dinleme ve konuşma'], ...(state.exams.length ? [['growth', 'Gelişimim', `Genel seviyen ${myLevel()}`]] : [])]
+       <h2>Başka testler</h2><ul class="rows">${[['exam-open', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle'], ['gunluk', 'Günün konuşması', 'Derslerdeki cümleleri sesli söyle'], ['talk', 'Konuşma testi', 'Şık yok, cümleyi sen söylersin'], ['is', 'İş İngilizcesi', 'Telefon, toplantı, e-posta, sunum'], ['yazma', 'Yazma', 'Kısa metin yaz, hatalarını gör'], ['ielts', 'IELTS alıştırmaları', 'Okuma, dinleme ve konuşma'], ...(state.exams.length ? [['growth', 'Gelişimim', `Genel seviyen ${myLevel()}`]] : [])]
          .map(([a, t, d]) => `<li><button data-act="${a}"><span><strong>${t}</strong>${d}</span></button></li>`).join('')}</ul>
        <p class="soft small">Testler alıştırma içindir, kelimelerin adımını değiştirmez.</p>`}
   </div>`;
@@ -628,6 +628,7 @@ function lessons() {
     ${half ? `<button class="btn" data-act="ders-resume">Devam et: ${esc(runName(half))}</button>` : ''}
     ${level && !begun() ? `<p class="warn">Son testinde seviyen ${level} çıktı. Sana ${lessonNo(next)}. dersten başlamanı öneriyorum. Bildiğin üniteleri testle geçebilirsin.</p>` : ''}
     <h2>Özel konular</h2><ul class="rows"><li><button data-act="is"><span><strong>İş İngilizcesi</strong>Telefon, toplantı, e-posta, sunum, A2 ve üstü için</span></button></li>
+      <li><button data-act="yazma"><span><strong>Yazma</strong>Kısa mesajdan köşe yazısına, her seviyeye</span></button></li>
       <li><button data-act="ielts"><span><strong>IELTS alıştırmaları</strong>Okuma, dinleme ve konuşma, B1 ve üstü için</span></button></li></ul>
     ${UNITS.map((u, i) => {
       const all = u.lessons.map(Lesson.get), open = all.some(l => !Lesson.record(state, l.id)), won = Lesson.record(state, u.id);
@@ -940,6 +941,47 @@ function speakCheck(b) {
   });
 }
 
+/* Yazma: taslak bu cihazda durur, kişi notlarına kaydederse eşitlenir. */
+const drafted = () => { try { return JSON.parse(keep(store() + '.yazi')) || {}; } catch (e) { return {}; } };
+const draftKeep = (id, text) => { const d = drafted(); if (text.trim()) d[id] = text; else delete d[id]; keep(store() + '.yazi', JSON.stringify(d)); };
+const lengthLine = (w, n) => `${n} kelime. ${n < w.words[0] ? `En az ${w.words[0]} kelime yaz.` : n > w.words[1] ? `Hedef en çok ${w.words[1]} kelime, kısaltmayı dene.` : 'Uzunluğu uygun.'}`;
+function writeHome() {
+  dropTake(); if (synth) synth.cancel(); openFull('yazma', { items: Array(2) }); const mine = drafted();
+  frame(`<h1 class="ask">Yazma</h1><p>Bir görev seç ve İngilizce yaz. Befu sık yapılan hataları gösterir, sonra örnek metni açar.</p>
+    ${Engine.LEVELS.filter(l => WRITES.some(w => w.level === l)).map(l => `<h2>${l}</h2><ul class="rows ders">${WRITES.filter(w => w.level === l).map(w => { const done = Lesson.record(state, w.id);
+      return `<li><button data-act="yaz-ac" data-id="${w.id}"><i class="${done ? 'on' : ''}">${icon(done ? 'tamam' : 'notes')}</i><span><strong>${esc(w.title)}</strong>${w.words[0]}-${w.words[1]} kelime${!done && mine[w.id] ? ', yarım kaldı' : ''}</span><small>${done ? '<span class="vh">Tamam</span>' : ''}</small></button></li>`; }).join('')}</ul>`).join('')}
+    <div class="end"><button class="btn quiet" data-act="close">Kapat</button></div>`);
+}
+function writeOpen(id) {
+  const w = Writing.get(id), text = drafted()[id] || ''; openFull('yazma', { items: Array(2), w });
+  frame(`<p class="soft small part">Yazma, ${w.level}</p><h1 class="ask">${esc(w.title)}</h1><p>${esc(w.ask)}</p><ul class="plainlist">${w.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    <details><summary>İşine yarayacak kalıplar</summary><ul class="plainlist" lang="en">${w.use.map(u => `<li>${esc(u)}</li>`).join('')}</ul></details>
+    <form id="write-form"><textarea id="yazi" lang="en" aria-label="Metnin" aria-describedby="sayac" maxlength="4000" rows="9" autocorrect="off" spellcheck="false">${esc(text)}</textarea>
+      <p id="sayac" class="soft small">${lengthLine(w, Writing.count(text))}</p><div id="out" role="status"></div><button class="btn">Kontrol et</button></form>
+    <button class="btn quiet" data-act="yaz-ornek" id="ornek" style="margin-top:10px" hidden>Bitirdim, örneği göster</button>
+    <p class="soft small">Metnin bu cihazda kalır. Sonunda notlarına kaydedersen hesabına da eklenir.</p>`);
+}
+function writeCheck() {
+  const w = quiz.w, text = $('#yazi').value; if (!text.trim()) return $('#yazi').focus();
+  draftKeep(w.id, text);
+  const n = Writing.count(text), list = Writing.check(text), used = Writing.used(w, text);
+  $('#out').innerHTML = `<div class="result ${list.length ? '' : 'ok'}"><strong>${list.length ? `Bakman gereken ${list.length} yer var` : 'Sık yapılan hatalardan birini bulmadım'}</strong>
+    ${list.map(x => `<p>${x.found.length ? `<b lang="en">${x.found.map(esc).join(', ')}</b><br>` : ''}${x.why}</p>`).join('')}<p>${lengthLine(w, n)}${used.length ? ` Kullandığın kalıplar: <span lang="en">${used.map(esc).join(', ')}</span>.` : ''}</p></div>
+    <p class="soft small">Bu denetim yalnızca bilinen hataları arar, her yanlışı göremez. ${list.length ? 'Düzeltip yeniden kontrol edebilirsin.' : 'Metnini bir de sen baştan oku.'}</p>`;
+  $('#ornek').hidden = n < Math.ceil(w.words[0] / 2);
+}
+function writeSample() {
+  const w = quiz.w, text = $('#yazi').value; draftKeep(w.id, text); quiz.text = text; extraDone(w.id); quiz.at = 2;
+  const paras = s => s.split(/\n+/).filter(Boolean).map(p => `<p class="oku" lang="en">${esc(p)}</p>`).join('');
+  frame(`<h1 class="ask">Karşılaştır</h1><h2>Senin metnin</h2>${paras(text)}<h2>Örnek metin</h2>${voice ? `<button class="btn quiet" data-act="yaz-dinle">${icon('ses')} Örneği dinle</button>` : ''}${paras(w.sample)}
+    <h2>Kendine sor</h2><ul class="plainlist">${w.points.map(p => `<li>${esc(p)}: yazdın mı?</li>`).join('')}<li>Örnekten alıp kendi metninde kullanabileceğin bir cümle var mı?</li></ul><p id="hint" role="status"></p>
+    <div class="end"><button class="btn" data-act="yaz-not">Metnimi notlarıma kaydet</button><button class="btn quiet" data-act="yaz-ac" data-id="${w.id}">Metnimi düzelt</button><button class="btn quiet" data-act="yazma">Öteki görevler</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
+}
+function writeNote(b) {
+  state.notes.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), title: `Yazma: ${quiz.w.title}`, text: quiz.text, at: Date.now() }); save();
+  b.remove(); $('#hint').textContent = 'Notlarına kaydedildi.';
+}
+
 /* IELTS tarzı alıştırmalar */
 const PRACTICE = [['read', 'Okuma', 'notes', x => `${x.asks.length} ifade, ${x.mins} dakika`], ['listen', 'Dinleme', 'ses', () => '5 boşluk doldurma'], ['speak', 'Konuşma', 'mikrofon', () => '1 dakika hazırlık, 2 dakika konuşma']];
 const TFN = [['T', 'True'], ['F', 'False'], ['N', 'Not given']];
@@ -1138,6 +1180,7 @@ function talkEnd() {
 }
 const readActs = {
   gunluk: drillOpen, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
+  yazma: writeHome, 'yaz-ac': b => writeOpen(b.dataset.id), 'yaz-ornek': writeSample, 'yaz-not': writeNote, 'yaz-dinle': () => say(quiz.w.sample, .9),
   is: workHome, ielts: ieltsHome, 'ielts-ac': b => ieltsOpen(b.dataset.id), 'ielts-tfn': b => b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)), 'ielts-bitir': ieltsCheck, 'ielts-dinle': ieltsPlay,
   'ielts-hazirlan': b => { b.remove(); ieltsClock(60, 'Hazırlık bitti, konuşmaya geç.'); }, 'ielts-konus': ieltsTalk, 'ielts-sure': b => { b.remove(); ieltsClock(120, 'Süre doldu.'); }, 'ielts-ornek': ieltsSample, 'ielts-oku': () => say(quiz.x.sample, .9),
   talk: talkIntro, 'talk-go': () => talkGo(!canTalk), 'talk-type': () => talkGo(true), 'talk-mic': talkMic, 'talk-skip': () => { stopEar(); talkAnswer([]); }, 'talk-next': () => talkAnswer(quiz.q.texts),
@@ -2038,6 +2081,7 @@ document.addEventListener('submit', e => {
   if (friendForms[f.id]) return busy(f, () => friendForms[f.id](d, f));
   if (accountForms[f.id]) return busy(f, () => accountForms[f.id](d));
   if (f.id === 'typed') return submitTyped();
+  if (f.id === 'write-form') return writeCheck();
   if (f.id === 'drill-form') { const v = $('#answer').value.trim(); return v ? drillHeard([v]) : undefined; }
   if (f.id === 'ielts-form') return ieltsCheck();
   if (f.id === 'warm-form') return warmDone();
@@ -2058,6 +2102,7 @@ document.addEventListener('input', e => { if (e.target.id === 'search') { query 
   if (e.target.id === 'en') lookSoon();
   if (e.target.id === 'tr' && look && look.r && options().length) paintLook();
   if (e.target.id === 'msg') growMsg();
+  if (e.target.id === 'yazi' && quiz && quiz.w) { draftKeep(quiz.w.id, e.target.value); $('#sayac').textContent = lengthLine(quiz.w, Writing.count(e.target.value)); }
   if (e.target.id === 'note-search') { noteQuery = e.target.value; $('#note-rows').innerHTML = noteRows(); }
   if (e.target.id === 'n-title' || e.target.id === 'n-text') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 600); }
 });
