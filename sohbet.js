@@ -1,6 +1,7 @@
 // Yapay zekâ ile sohbet: konular ve konuşma kuralları. Cevapları sunucudaki "sohbet" işlevi verir.
 // Kimlikler ve ilk cümleler o işlevdekiyle aynı olmalıdır. Konuşma ekran kapanınca silinir, yalnızca düzeltilen kısa cümleler tekrar için kayda geçer (konusma.js, Drill.keepFixes).
 var CHATS = [
+  { id: 'serbest', level: 'A2', title: 'Serbest sohbet', about: 'Konu yok, aklına geleni konuş', first: "Hey, good to see you! I've just burnt my lunch, so I'm having toast. How's your day going?", tr: 'Selam, seni görmek güzel! Az önce öğle yemeğimi yaktım, tost yiyorum. Senin günün nasıl geçiyor?', hint: "Not bad, thanks. I've had a busy morning." },
   { id: 'tanisma', level: 'A1', title: 'Yeni biriyle tanış', about: 'Emma ile hobiler ve günlük hayat', first: "Hi! I'm Emma. Nice to meet you. How are you today?", tr: 'Merhaba! Ben Emma. Tanıştığımıza memnun oldum. Bugün nasılsın?', hint: "I'm fine, thanks. My name is …" },
   { id: 'kafe', level: 'A1', title: 'Kafede sipariş ver', about: 'Siparişini ver, fiyatı sor', first: 'Hi there! What can I get for you?', tr: 'Merhaba! Size ne verebilirim?', hint: "I'd like a coffee, please." },
   { id: 'otel', level: 'A2', title: 'Otele giriş yap', about: 'Rezervasyon, oda ve kahvaltı', first: 'Good evening, and welcome. Do you have a booking with us?', tr: 'İyi akşamlar, hoş geldiniz. Bizde rezervasyonunuz var mı?', hint: 'Yes, I booked a room for two nights.' },
@@ -10,14 +11,17 @@ var CHATS = [
   { id: 'gorusme', level: 'B1', title: 'İş görüşmesi', about: 'Kendini anlat, soruları cevapla', first: 'Thank you for coming in today. Could you start by telling me a little about yourself?', tr: 'Bugün geldiğiniz için teşekkürler. Biraz kendinizden bahsederek başlar mısınız?', hint: 'I have worked in sales for three years.' },
   { id: 'fikir', level: 'B2', title: 'Fikrini savun', about: 'Karşı görüşe cevap ver', first: "Here's something I've been thinking about: should everyone work from home? What do you think?", tr: 'Bir süredir şunu düşünüyorum: Herkes evden mi çalışmalı? Sen ne dersin?', hint: 'It depends on the job, in my opinion.' }
 ];
+// Sohbet ederek seviye tespiti. Kimlik, cevap sayısı ve ilk cümle sunucudaki PLACE ile aynıdır.
+var PLACE = { id: 'seviye', turns: 10, title: 'Seviye sohbeti', first: "Hi, I'm Emma! No test questions today, let's just chat for a few minutes. So, how's your day going?", tr: 'Merhaba, ben Emma! Bugün test sorusu yok, birkaç dakika sohbet edelim. Günün nasıl geçiyor?' };
 var Sohbet = (function () {
-  const TURNS = 12, LONG = 500, ENOUGH = 2;
+  const TURNS = 12, LONG = 500, ENOUGH = 2, PLACE_ENOUGH = 6;
   const start = (topic, level) => ({ topic, level, list: [], busy: false });
+  const placing = c => c.topic === PLACE.id, turns = c => placing(c) ? PLACE.turns : TURNS;
   const mine = c => c.list.filter(m => m.me).length;
   // Cevap beklerken, boş yazıyla ya da hak bitince söz eklenmez
   function say(c, text) {
     text = String(text || '').trim().slice(0, LONG);
-    if (!text || c.busy || mine(c) >= TURNS || (c.list.length && c.list[c.list.length - 1].me)) return false;
+    if (!text || c.busy || mine(c) >= turns(c) || (c.list.length && c.list[c.list.length - 1].me)) return false;
     c.list.push({ me: true, text }); return true;
   }
   const word = x => typeof x === 'string' ? x.trim().slice(0, 1500) : '';
@@ -30,9 +34,16 @@ var Sohbet = (function () {
     if (!r || !word(r.good)) return null;
     return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most) };
   }
+  // Seviye kararı: dört alanın ortalaması, sınavdaki puan ölçeğine çevrilir (Exam.levelOf ile aynı seviyeyi verir).
+  const BANDS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'], PARTS = [['vocabulary', 'Kelime'], ['grammar', 'Dil bilgisi'], ['fluency', 'Akıcılık'], ['interaction', 'Karşılıklı konuşma']];
+  function verdict(r) {
+    const base = report(r); if (!base || !PARTS.every(([k]) => BANDS.includes(r[k]))) return null;
+    const parts = {}; for (const [k] of PARTS) parts[k] = BANDS.indexOf(r[k]) - .16; // tam ortada kalan, alttaki seviyeyi alır
+    return { ...base, enough: r.enough === true, parts, score: Math.round(PARTS.reduce((s, [k]) => s + parts[k], 0) / PARTS.length * 100) / 100 };
+  }
   const WHY = { limit: 'Bugünkü sohbet hakkın bitti, yarın devam edebilirsin.', full: 'Bugün sohbet çok yoğun, yarın yeniden dene.', network: 'İnternet bağlantısı yok. Bağlanınca yeniden dene.', refused: 'Buna cevap veremedi. Başka bir cümleyle dene.', expired: 'Oturumun kapanmış. Profilden yeniden giriş yap.', no_user: 'Oturumun kapanmış. Profilden yeniden giriş yap.' };
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, full: c => mine(c) >= TURNS, enough: c => mine(c) >= ENOUGH, get: id => CHATS.find(x => x.id === id) };
+  return { TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();

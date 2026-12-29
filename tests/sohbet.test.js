@@ -1,5 +1,5 @@
 // Yapay zekâ ile sohbet: konular ve konuşma kuralları
-load('engine.js'); load('sohbet.js');
+load('engine.js'); load('sorular.js'); load('sinav.js'); load('sohbet.js');
 let passed = 0, failed = 0;
 function eq(name, got, want) { if (JSON.stringify(got) === JSON.stringify(want)) passed++; else { failed++; print('HATA  ' + name + '  ' + JSON.stringify(got) + '  beklenen ' + JSON.stringify(want)); } }
 eq('kimlikler tek', new Set(CHATS.map(c => c.id)).size, CHATS.length);
@@ -17,5 +17,11 @@ eq('hak biter', [Sohbet.mine(c), Sohbet.say(c, 'more'), c.list[2].text.length, S
 eq('özet', Sohbet.report({ good: 'İyi', next: 'Şunu çalış', fixes: [{ said: 'I go', better: 'I went', why: 'Geçmiş' }, { said: 'ok', better: 'ok', why: '' }, null] }), { good: 'İyi', next: 'Şunu çalış', fixes: [{ said: 'I go', better: 'I went', why: 'Geçmiş' }] });
 eq('bozuk özet', [Sohbet.report(null), Sohbet.report({ fixes: [] })], [null, null]);
 eq('hata sözleri', [Sohbet.why('limit') !== Sohbet.why('x'), Sohbet.why('toString').startsWith && Sohbet.why('zzz')], [true, 'Şu an cevap gelmedi, birazdan yeniden dene.']);
+const p = Sohbet.start(PLACE.id, 'B1'); while (!Sohbet.full(p)) { Sohbet.say(p, 'a'); Sohbet.heard(p, { level: 'B1', reply: 'ok' }); if (Sohbet.mine(p) === 5) eq('seviye için az', Sohbet.enough(p), false); }
+eq('seviye sohbeti biter', [Sohbet.mine(p), Sohbet.enough(p)], [10, true]);
+const V = (a, b, d, e) => ({ enough: true, vocabulary: a, grammar: b, fluency: d, interaction: e, good: 'İyi', fixes: [], next: '' });
+for (const l of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) { const v = Sohbet.verdict(V(l, l, l, l)); eq('puan ' + l, [Exam.levelOf(v.score), Exam.levelOf(v.parts.grammar)], [l, l]); eq('kayıt ' + l, Exam.clean({ id: 'a1', day: 1, scores: { s: v.score }, seen: [] }).scores.s, v.score); }
+eq('puan karışık', [Exam.levelOf(Sohbet.verdict(V('A0', 'A0', 'A0', 'A0')).score), Exam.levelOf(Sohbet.verdict(V('C1', 'B2', 'B2', 'C1')).score), Exam.levelOf(Sohbet.verdict(V('C1', 'B2', 'B2', 'B2')).score)], ['Başlangıç', 'B2', 'B2']);
+eq('bozuk karar', [Sohbet.verdict({ ...V('B1', 'B1', 'B1', 'B1'), grammar: 'D9' }), Sohbet.verdict(null)], [null, null]);
 print(`sohbet: ${passed} geçti, ${failed} hata`);
 if (failed) throw new Error('test başarısız');

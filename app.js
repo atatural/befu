@@ -72,8 +72,13 @@ function toast(text, up) {
 const synth = window.speechSynthesis;
 let voice = null;
 function pickVoice() {
-  const v = synth ? synth.getVoices().filter(x => /^en/i.test(x.lang)) : [];
-  voice = v.find(x => /en.US/i.test(x.lang) && x.default) || v.find(x => /Samantha/.test(x.name)) || v.find(x => /en.US/i.test(x.lang)) || v[0] || null;
+  const v = voices(); voice = v.find(x => x.voiceURI === keep('befu.ses')) || v[0] || null;
+}
+// En doğal ses başa gelir. Şaka sesleri ve eski robotik sesler ancak başka ses yoksa kullanılır.
+const ROBOT = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo\b|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|eSpeak/i;
+function voices() {
+  const rank = x => { const n = x.name + ' ' + x.voiceURI; return (/premium/i.test(n) ? 50 : /enhanced|natural|neural/i.test(n) ? 40 : 0) + (/en.US/i.test(x.lang) ? 10 : /en.GB/i.test(x.lang) ? 5 : 0) + (x.default ? 4 : 0) + (/Samantha/.test(n) ? 3 : 0) - (ROBOT.test(x.name) ? 100 : 0); };
+  return (synth ? synth.getVoices() : []).filter(x => /^en/i.test(x.lang)).map((x, i) => [rank(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
 }
 if (synth) { pickVoice(); if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice); }
 function say(text, rate, { pitch = 1, more } = {}) {
@@ -114,7 +119,7 @@ function home() {
       : 'Kelimeler akılda kalsın diye adımlar günlere yayılıyor. Yarın devam.'}</p>
     <div class="stairs">${goat(ask || none || due ? 'selam' : 'sevinc')}${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div></header>
   <div class="body">${ask
-    ? `<button class="btn goal" data-act="talk">Günlük hayat ve iş için<small>Konuşma testi, 3-5 dakika</small></button><button class="btn goal dark" data-act="level">${half ? 'Sınava devam et' : 'Sınava hazırlanıyorum'}<small>Şıklı seviye sınavı, 15-20 dakika</small></button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
+    ? `${askChat() ? '<button class="btn goal" data-act="seviye">Sohbet ederek seviyemi bul<small>Yapay zekâyla doğaçlama konuşma, 5 dakika</small></button>' : ''}<button class="btn goal${askChat() ? ' dark' : ''}" data-act="talk">Günlük hayat ve iş için<small>Konuşma testi, 3-5 dakika</small></button><button class="btn goal dark" data-act="level-full">${half ? 'Sınava devam et' : 'Sınava hazırlanıyorum'}<small>Şıklı seviye sınavı, 15-20 dakika</small></button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
     : none
     ? `${going && readLesson() ? `<button class="btn" data-act="ders-resume">Devam et: ${esc(runName(readLesson()))}</button>` : step ? `<button class="btn" data-act="ders" data-id="${step.id}">Sıradaki ders: ${esc(step.title)}</button>` : ''}<button class="btn ${going && (readLesson() || step) ? 'quiet' : ''}" data-act="go-add" data-mode="scan">Hazır listeden seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button><button class="btn quiet" data-act="${state.exams.length ? 'growth' : 'level'}">${state.exams.length ? 'Gelişimim' : 'Seviye sınavına gir'}</button>${state.exams.length ? '' : '<button class="btn quiet" data-act="talk">Konuşma testine gir</button>'}${scoreCard()}${lessonsHome()}`
     : `${due ? '<button class="btn" data-act="start">Teste başla</button>' : '<button class="btn" data-act="go-add" data-mode="scan">Yeni kelime ekle</button>'}
@@ -505,6 +510,17 @@ const longDay = d => new Date(d * 864e5).toLocaleDateString('tr-TR', { day: 'num
 const skillName = k => Exam.SKILLS.find(s => s[0] === k)[1];
 function openFull(mode, more) { quiz = { mode, items: Array(Exam.TOTAL), at: 0, missed: [], ...more }; full.hidden = false; document.body.style.overflow = 'hidden'; }
 
+// Seviye üç yolla ölçülür. Sohbet kapalıysa ya da sınav yarım kaldıysa doğrudan şıklı sınav açılır.
+function levelChoose() {
+  if (!askChat() || readRun()) return levelIntro();
+  openFull('level');
+  frame(`${goat('selam')}<h1 class="ask">Seviyeni nasıl ölçelim?</h1><ul class="rows">
+    <li><button data-act="seviye"><span><strong>Sohbet ederek</strong>Yapay zekâyla doğaçlama konuş, 5 dakika</span></button></li>
+    <li><button data-act="talk"><span><strong>Cümle kurarak</strong>Türkçe cümleyi İngilizce söyle, 3-5 dakika</span></button></li>
+    <li><button data-act="level-full"><span><strong>Şıklı sınavla</strong>Kelime, dil bilgisi, okuma ve dinleme, 15-20 dakika</span></button></li></ul>
+    <p class="soft small">Sohbet, konuşurken neler yapabildiğini gösterir. Okuma ve dinlemeni de ölçmek istersen şıklı sınava da gir.</p>
+    <div class="end"><button class="btn quiet" data-act="close">Kapat</button></div>`);
+}
 function levelIntro() {
   const run = readRun();
   openFull('level');
@@ -563,10 +579,10 @@ function skillBars(e, before, skills = Exam.SKILLS) {
 function growth() {
   const all = exams(), e = all[all.length - 1], before = all[all.length - 2];
   openFull('view'); quiz.at = quiz.items.length;
-  const said = talks(), talk = said[said.length - 1], talkPart = talk ? `<h2>Konuşma testin, ${longDay(talk.day)}</h2>${skillBars(talk, said[said.length - 2], [['s', 'Konuşma']])}` : '';
+  const said = talks(), talk = said[said.length - 1], talkPart = talk ? `<h2>Konuşman, ${longDay(talk.day)}</h2>${skillBars(talk, said[said.length - 2], [['s', 'Konuşma']])}` : '';
   if (!e && !talk) return levelIntro();
-  if (!e) return frame(`${card('Genel seviyen', myLevel(), '<p>Konuşma testine göre</p>')}${talkPart}
-    <div class="end"><button class="btn quiet" data-act="talk">Konuşma testini yinele</button><button class="btn quiet" data-act="level">Şıklı seviye sınavına gir</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
+  if (!e) return frame(`${card('Genel seviyen', myLevel(), '<p>Son konuşmana göre</p>')}${talkPart}
+    <div class="end">${askChat() ? '<button class="btn quiet" data-act="seviye">Sohbetle yeniden ölç</button>' : ''}<button class="btn quiet" data-act="talk">Konuşma testine gir</button><button class="btn quiet" data-act="level-full">Şıklı seviye sınavına gir</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
   const up = before ? Exam.change(e.scores, before.scores) : 0, cols = all.slice(-4), left = e.day + Exam.EVERY - today();
   const text = !before ? 'Bir sonraki sınavdan sonra değişimi burada göreceksin.' : up > .25 ? `${longDay(before.day)} sınavından beri ilerledin.` : up < -.25 ? `${longDay(before.day)} sınavına göre biraz geridesin. Tek sınavda böyle oynamalar olabilir.` : `${longDay(before.day)} sınavıyla aşağı yukarı aynı yerdesin.`;
   frame(`${card('Genel seviyen', myLevel(), `<p>${text}</p>`)}${talkPart}
@@ -574,7 +590,7 @@ function growth() {
     ${before ? `<h2>Sınavların yan yana</h2><table><thead><tr><th scope="col"><span class="vh">Beceri</span></th>${cols.map(x => `<th scope="col">${new Date(x.day * 864e5).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</th>`).join('')}</tr></thead>
       <tbody>${[...Exam.SKILLS, ['all', 'Genel']].map(([k, name]) => `<tr><th scope="row">${name}</th>${cols.map(x => { const s = k === 'all' ? Exam.overall(x.scores) : x.scores[k]; return `<td>${s === undefined ? '–' : Exam.levelOf(s).replace('Başlangıç', 'Baş.')}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : ''}
     <p class="soft small">${left > 0 ? `Yeni sınav için önerilen gün: ${longDay(e.day + Exam.EVERY)}. Daha erken de girebilirsin ama fark küçük olacağı için sonuç yanıltabilir.` : 'Yeni sınavın zamanı geldi.'}</p>
-    <div class="end"><button class="btn ${left > 0 ? 'quiet' : ''}" data-act="level">${readRun() ? 'Sınava devam et' : 'Yeniden sınava gir'}</button><button class="btn quiet" data-act="talk">${talk ? 'Konuşma testini yinele' : 'Konuşma testine gir'}</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
+    <div class="end"><button class="btn ${left > 0 ? 'quiet' : ''}" data-act="level">${readRun() ? 'Sınava devam et' : 'Seviyeni yeniden ölç'}</button><button class="btn quiet" data-act="talk">${talk ? 'Konuşma testini yinele' : 'Konuşma testine gir'}</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
 }
 
 /* Eşleştirme */
@@ -993,32 +1009,66 @@ function writeNote(b) {
 
 /* Yapay zekâ ile sohbet: yalnızca giriş yapmış kişiye, sunucu hazırsa görünür. Konuşma saklanmaz. */
 let chatOn = null, readOn = false; // null: sorulmadı, false: kapalı, true: açık. readOn: yazma görevlerini de okur
+let placeOn = false;
+function chatAsk() {
+  if (chatOn !== null || !CONFIG.sohbet || !signedIn()) return;
+  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; placeOn = chatOn && !!r.level; if (chatOn && full.hidden && (tab === 'home' || tab === 'lessons')) render(); }, () => { chatOn = null; });
+}
+// Sohbetle seviye tespiti açık mı?
+function askChat() { chatAsk(); return placeOn && signedIn(); }
 function chatRow() {
   if (!CONFIG.sohbet || !signedIn()) return '';
-  if (chatOn === null) { chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; if (chatOn && full.hidden && $('#ozel')) render(); }, () => { chatOn = null; }); }
+  chatAsk();
   return chatOn ? '<li id="ozel"><button data-act="yz"><span><strong>Yapay zekâ ile konuş</strong>Cevabına göre soru sorar, sonunda hatalarını açıklar</span></button></li>' : '<li id="ozel" hidden></li>';
 }
 function aiHome() {
   dropTake(); if (synth) synth.cancel(); openFull('yz', { items: Array(Sohbet.TURNS) });
   const row = c => `<li><button data-act="yz-ac" data-id="${c.id}"><span><strong>${esc(c.title)}</strong>${esc(c.about)}</span><small>${c.level}+</small></button></li>`;
   frame(`${goat('selam')}<h1 class="ask">Yapay zekâ ile konuş</h1><p>Bir konu seç. Karşındaki ${grammarLevel() || 'A1'} seviyesine göre konuşur ve cevabına göre soru sorar. En fazla ${Sohbet.TURNS} cevap verirsin, sonunda hatalarını Türkçe açıklar.</p>
-    <ul class="rows">${CHATS.map(row).join('')}</ul>
+    <ul class="rows">${askChat() ? '<li><button data-act="seviye"><span><strong>Seviyeni ölç</strong>Emma ile doğaçlama sohbet, sonunda seviyeni söyler</span></button></li>' : ''}${CHATS.map(row).join('')}</ul>${voicePick()}
     <p class="soft small">Karşındaki bir insan değil, yapay zekâdır ve yanılabilir. Yazdıkların cevap için Anthropic şirketine gönderilir, Befu konuşmayı saklamaz, yalnızca düzelttiği kısa cümleleri tekrar için hesabına kaydeder. Adres, telefon ve şifre gibi özel bilgiler yazma.${canTalk ? ' Sesini yazıya tarayıcın çevirir.' : ''}</p>
     <div class="end"><button class="btn quiet" data-act="close">Kapat</button></div>`);
 }
-function aiOpen(id) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, grammarLevel() || 'A1') }); aiShow(); say(t.first, .9); }
+function voicePick() {
+  const v = voices().filter(x => !ROBOT.test(x.name)).slice(0, 12); if (v.length < 2) return '';
+  return `<label>Konuşan ses<select id="ses">${v.map(x => `<option value="${esc(x.voiceURI)}"${voice && x.voiceURI === voice.voiceURI ? ' selected' : ''}>${esc(x.name.replace(/^Microsoft | ?Multilingual| Online \(Natural\)| - .*$/g, ''))}, ${/GB/i.test(x.lang) ? 'İngiliz' : /US/i.test(x.lang) ? 'Amerikan' : esc(x.lang)}</option>`).join('')}</select></label>`;
+}
+function voiceSet(uri) { keep('befu.ses', uri); pickVoice(); say("Hi there! This is how I'll sound when we talk.", 1); }
+function aiOpen(id) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, grammarLevel() || 'A1') }); aiShow(); aiVoice(); }
+// Başlangıçta biraz yavaş, B1'den sonra doğal hızda konuşur.
+const aiVoice = () => say(aiLast().text, /^A/.test(quiz.c.level) && !Sohbet.placing(quiz.c) ? .9 : 1);
+function placeIntro() {
+  dropTake(); if (synth) synth.cancel(); openFull('yz', { items: Array(PLACE.turns) });
+  frame(`${goat('selam')}<h1 class="ask">Sohbet ederek seviyeni bul</h1><p>Emma ile havadan sudan konuş. Hazır soru yok, söylediklerine göre konuyu derinleştirir ya da kolaylaştırır.</p>
+    <ul class="plainlist"><li>En fazla ${PLACE.turns} cevap, yaklaşık 5 dakika. ${canTalk ? 'Konuşabilir ya da yazabilirsin.' : ''}</li><li>Tek kelimeyle geçme. Ne kadar anlatırsan sonuç o kadar doğru çıkar.</li><li>Çeviri kullanma, takıldığın yerde bildiğin kelimelerle anlat.</li></ul>
+    <p class="soft small">Emma bir insan değil, yapay zekâdır. Söylediklerin cevap ve seviye için Anthropic şirketine gönderilir. Befu konuşmayı saklamaz, seviyeni ve düzeltilen kısa cümleleri kaydeder. Özel bilgi verme.${canTalk ? ' Sesini yazıya tarayıcın çevirir.' : ''}</p>
+    <div class="end"><button class="btn" data-act="seviye-basla">Sohbete başla</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
+}
+function placeOpen() { openFull('yz', { items: Array(PLACE.turns), t: PLACE, c: Sohbet.start(PLACE.id, 'B1') }); aiShow(); aiVoice(); }
+function placeEnd(r) {
+  const c = quiz.c, before = lastTalk();
+  if (!r.enough) return frame(`${goat('dusun')}<h1 class="ask">Seviyeni söylemem için az konuştuk</h1><p>Yanlış bir sonuç vermek istemem. ${Sohbet.full(c) ? 'Yeniden başla ve cevaplarını biraz uzat.' : 'Birkaç cevap daha ver ve biraz ayrıntı anlat.'}</p>
+    <div class="end">${Sohbet.full(c) ? '<button class="btn" data-act="seviye-basla">Yeniden başla</button>' : '<button class="btn" data-act="yz-don">Sohbete dön</button>'}<button class="btn quiet" data-act="level-full">Şıklı sınava gir</button><button class="btn quiet" data-act="close">Kapat</button></div>`);
+  const l = Exam.levelOf(r.score);
+  state.exams.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), day: today(), scores: { s: r.score }, seen: [] }); setLevel(E.LEVELS.includes(l) ? l : 'A1'); save();
+  quiz.at = quiz.items.length; const next = Lesson.next(state, grammarLevel());
+  frame(`${card(goat('sevinc') + 'Konuşma seviyen', l, `<p>${esc(r.good)}</p>${before ? `<p>Önceki konuşmanda ${Exam.levelOf(before.scores.s)}</p>` : ''}`)}
+    ${skillBars({ scores: r.parts }, null, Sohbet.PARTS)}
+    ${aiFixes(r)}<p class="soft small">Bu, yapay zekânın tahminidir ve yanılabilir. Telaffuzunu ölçmez. Kapatınca konuşma silinir.</p>
+    <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">${begun() ? 'Sıradaki ders' : 'Sana uygun ilk ders'}: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="close">Bitir</button></div>`);
+}
 const aiLast = () => { const c = quiz.c; for (let i = c.list.length; i--;) if (!c.list[i].me) return c.list[i]; return { text: quiz.t.first, tr: quiz.t.tr, hint: quiz.t.hint }; };
 function aiShow(note, draft = '') {
   const { t, c } = quiz, done = Sohbet.full(c), all = [{ me: false, text: t.first, tr: t.tr }, ...c.list], last = aiLast(); quiz.at = Sohbet.mine(c);
   const wait = c.busy || (c.list.length && c.list[c.list.length - 1].me);
-  frame(`<p class="soft small part">${esc(t.title)}, ${Sohbet.mine(c)} / ${Sohbet.TURNS} cevap</p><div class="talk" role="log" aria-label="Konuşma">${all.map((m, i) => m.me ? `<div class="msg mine"><span lang="en">${esc(m.text)}</span></div>`
+  frame(`<p class="soft small part">${esc(t.title)}, ${Sohbet.mine(c)} / ${Sohbet.turns(c)} cevap</p><div class="talk" role="log" aria-label="Konuşma">${all.map((m, i) => m.me ? `<div class="msg mine"><span lang="en">${esc(m.text)}</span></div>`
       : `<div class="msg"><span lang="en">${esc(m.text)}</span>${m.tr ? `<em hidden>${esc(m.tr)}</em>` : ''}<p><button class="link" data-act="say" data-text="${esc(m.text)}">Dinle</button>${m.tr ? '<button class="link" data-act="yz-tr" aria-expanded="false">Türkçesi</button>' : ''}</p></div>`).join('')}
       ${c.busy ? '<p class="soft" role="status">Cevap yazıyor…</p>' : ''}</div>
     ${note ? `<p class="warn" role="alert">${note}</p>` : ''}
-    ${c.busy ? '' : wait ? '<button class="btn" data-act="yz-yine">Yeniden dene</button>' : done ? '<p>Bu konuşma için cevap hakkın bitti.</p>' : `<div id="out" role="status"></div>${canTalk ? `<button class="btn" data-act="yz-mic">${icon('mikrofon')} <span>Konuş</span></button>` : ''}
+    ${c.busy ? '' : wait ? '<button class="btn" data-act="yz-yine">Yeniden dene</button>' : done ? `<p>${Sohbet.placing(c) ? 'Sohbet tamam, seviyene bakabiliriz.' : 'Bu konuşma için cevap hakkın bitti.'}</p>` : `<div id="out" role="status"></div>${canTalk ? `<button class="btn" data-act="yz-mic">${icon('mikrofon')} <span>Konuş</span></button>` : ''}
       <form id="yz-form"><input id="answer" aria-label="Cevabın" placeholder="${canTalk ? 'ya da yaz' : onPhone() ? 'Klavyedeki mikrofonla söyle ya da yaz' : 'Cevabını yaz'}" lang="en" autocomplete="off" maxlength="${Sohbet.LONG}" enterkeyhint="send" value="${esc(draft)}"><button class="btn${canTalk ? ' quiet' : ''}">Gönder</button></form>
       ${last.hint ? '<button class="link" data-act="yz-ipucu">Ne diyebilirim?</button>' : ''}`}
-    ${c.busy ? '' : `<div class="end">${Sohbet.enough(c) ? `<button class="btn${done ? '' : ' quiet'}" data-act="yz-bitir">Bitir, hatalarımı göster</button>` : ''}</div>`}`);
+    ${c.busy ? '' : `<div class="end">${Sohbet.enough(c) ? `<button class="btn${done ? '' : ' quiet'}" data-act="yz-bitir">${Sohbet.placing(c) ? 'Bitir, seviyemi göster' : 'Bitir, hatalarımı göster'}</button>` : ''}</div>`}`);
   const rows = full.querySelectorAll('.msg'); if (c.list.length) rows[rows.length - 1].scrollIntoView({ block: 'center' });
 }
 function aiMic(b) {
@@ -1037,7 +1087,7 @@ async function aiAsk() {
   let r = null, code = '';
   try { r = await Api.chat(Sohbet.body(c)); } catch (e) { code = e.code; }
   c.busy = false; if (quiz !== me || full.hidden) return;
-  if (Sohbet.heard(c, r)) { aiShow(); return say(aiLast().text, .9); }
+  if (Sohbet.heard(c, r)) { aiShow(); return aiVoice(); }
   // Reddedilen söz geri alınır, kişi başka türlü söyler. Öteki hatalarda aynı söz yeniden denenir.
   if (code === 'refused') { const x = c.list.pop(); return aiShow(Sohbet.why(code), x.text); }
   aiShow(Sohbet.why(code));
@@ -1064,9 +1114,10 @@ async function aiEnd() {
   const me = quiz, c = me.c; if (c.busy) return; stopEar(); if (synth) synth.cancel();
   c.busy = true; frame('<p role="status">Konuşmana bakıyor, birkaç saniye sürer…</p>');
   let r = null, code = '';
-  try { r = Sohbet.report(await Api.chat(Sohbet.body(c, true))); } catch (e) { code = e.code; }
+  try { const x = await Api.chat(Sohbet.body(c, true)); r = Sohbet.placing(c) ? Sohbet.verdict(x) : Sohbet.report(x); } catch (e) { code = e.code; }
   c.busy = false; if (quiz !== me || full.hidden) return;
   if (!r) return aiShow(Sohbet.why(code));
+  if (Sohbet.placing(c)) return placeEnd(r);
   me.at = me.items.length;
   frame(`${card(goat('sevinc') + 'Bitti', `${Sohbet.mine(c)} cevap verdin`, `<p>${esc(r.good)}</p>`)}
     ${aiFixes(r)}<p class="soft small">Bunları yapay zekâ yazdı, yanılabilir. Kapatınca konuşma silinir.</p>
@@ -1314,7 +1365,7 @@ function talkEnd() {
 }
 const readActs = {
   gunluk: drillOpen, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
-  yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
+  seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
   'yz-tr': b => { const m = b.closest('.msg').querySelector('em'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }, 'yz-ipucu': b => { b.outerHTML = `<p>Örneğin: <span lang="en">${esc(aiLast().hint)}</span></p>`; },
   yazma: writeHome, 'yaz-ac': b => writeOpen(b.dataset.id), 'yaz-ornek': writeSample, 'yaz-not': writeNote, 'yaz-dinle': () => say(quiz.w.sample, .9),
   is: workHome, ielts: ieltsHome, 'ielts-ac': b => ieltsOpen(b.dataset.id), 'ielts-tfn': b => b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)), 'ielts-bitir': ieltsCheck, 'ielts-dinle': ieltsPlay,
@@ -2183,7 +2234,7 @@ const acts = {
   'start-missed': () => begin(E.shuffle(missed(), Math.random).map(w => ({ id: w.id }))),
   'exam-open': openExam, match: startMatch, 'match-tap': matchTap,
   'exam-again': () => begin(quiz.missed.map(w => ({ word: w, kind: (quiz.items.find(i => i.word === w) || {}).kind })), { mode: 'exam' }),
-  level: levelIntro, 'level-go': () => levelStart(), 'level-fresh': () => levelStart(true), 'level-play': levelPlay, 'level-pick': b => levelPick(+b.dataset.i), growth,
+  level: levelChoose, 'level-full': levelIntro, 'level-go': () => levelStart(), 'level-fresh': () => levelStart(true), 'level-play': levelPlay, 'level-pick': b => levelPick(+b.dataset.i), growth,
   'level-mute': () => { Exam.mute(quiz.run); levelShow(); },
   'level-later': () => { keep('befu.sinav-sonra', '1'); render(); },
   'add-missed': b => {
@@ -2244,6 +2295,7 @@ document.addEventListener('input', e => { if (e.target.id === 'search') { query 
   if (e.target.id === 'n-title' || e.target.id === 'n-text') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 600); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'ses') return voiceSet(e.target.value);
   if (e.target.id === 'pw-show') $('#password').type = e.target.checked ? 'text' : 'password';
   if (e.target.id === 'push-toggle') setPush(e.target);
   if (e.target.id === 'share-progress') setSharing(e.target);
