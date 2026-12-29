@@ -7,18 +7,26 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const today = () => E.dayOf(new Date());
 const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // Befu'nun maskotu, merdiven çıkan dağ keçisi. Yüzü duruma göre değişir: selam, sevinc, dusun, destek.
+const EYE = (x, y, dx = 0, dy = 0) => `<ellipse cx="${x}" cy="${y}" rx="5.6" ry="7" fill="#2a1238"/><circle cx="${x + 1.8 + dx}" cy="${y - 2.6 + dy}" r="2.1" fill="#fff"/><circle cx="${x - 1.8 + dx}" cy="${y + 2.6 + dy}" r="1" fill="#fff"/>`;
+const LINE = 'fill="none" stroke="#2a1238" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
 const FACES = {
-  selam: '<circle cx="39" cy="50" r="4.5" fill="#2a1238"/><circle cx="61" cy="50" r="4.5" fill="#2a1238"/><circle cx="40.5" cy="48.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="48.5" r="1.4" fill="#fff"/><path d="M44 70q6 5 12 0"/>',
-  sevinc: '<path d="M33 52q6-8 12 0M55 52q6-8 12 0"/><path d="M42 68q8 11 16 0z" fill="#d81e5b"/>',
-  dusun: '<circle cx="41" cy="48" r="4.5" fill="#2a1238"/><circle cx="63" cy="48" r="4.5" fill="#2a1238"/><circle cx="43" cy="46" r="1.4" fill="#fff"/><circle cx="65" cy="46" r="1.4" fill="#fff"/><path d="M56 37q6-4 11 0M46 71h9"/>',
-  destek: '<circle cx="39" cy="52" r="4.5" fill="#2a1238"/><circle cx="61" cy="52" r="4.5" fill="#2a1238"/><path d="M32 45l10-4M68 45l-10-4M45 71q5 3 10 0"/>'
+  selam: EYE(46, 61) + EYE(74, 61) + `<path d="M60 84v3M53 87.5q3.5 4 7 0 3.5 4 7 0" ${LINE}/>`,
+  sevinc: `<path d="M40 63q6-9 12 0M68 63q6-9 12 0" ${LINE.replace('2.6', '3.4')}/><path d="M51.5 86.5h17c0 7-4 10.5-8.5 10.5s-8.5-3.5-8.5-10.5z" fill="#2a1238"/><path d="M55 94.5c2-3 8-3 10 0-1.300 1.700-3 2.5-5 2.5s-3.700-.8-5-2.5z" fill="#ff6f91"/>`,
+  dusun: EYE(46, 61, 1, -1) + EYE(74, 61, 1, -1) + `<path d="M40 50.5q5-2 10 0M69 47q6-4 11 .5M56 89q5-2 9 .5" ${LINE}/>`,
+  destek: EYE(46, 62) + EYE(74, 62) + `<path d="M39 52.5q5-4 10-4M81 52.5q-5-4-10-4M60 84v2.5M54 87q6 5 12 0" ${LINE}/>`
 };
-const goat = mood => `<svg class="goat" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2a1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
-  <path d="M39 27C37 12 26 3 11 7c9 3 14 11 16 25zM61 27C63 12 74 3 89 7c-9 3-14 11-16 25z" fill="#7a5a8c"/>
-  <path d="M27 40C15 33 6 37 3 45c8 6 17 6 25 2zM73 40c12-7 21-3 24 5-8 6-17 6-25 2z" fill="#fff"/>
-  <path d="M44 82q6 17 12 0z" fill="#fff"/>
-  <path d="M50 22c17 0 25 11 25 25 0 9-4 14-7 22-3 9-9 15-18 15s-15-6-18-15c-3-8-7-13-7-22 0-14 8-25 25-25z" fill="#fff"/>
-  <path d="M42 24q3 9 8 3 5 6 8-3-8-6-16 0z" fill="#7a5a8c"/><path d="M46 61q4-3 8 0l-4 4z" fill="#d81e5b"/>${FACES[mood]}</g></svg>`;
+const HORN = '<path d="M55 42C55 25 45 11 27 8c-6-1-9 4-5 7.5C33 20 39 30 40 46z" fill="#ffcb1f"/><path d="M55 42C55 25 45 11 27 8c13 6 21 18 22 35z" fill="#eeb000"/><path d="M28 17.5l5-6M35 24l7-6M39 32.5l10-5" fill="none" stroke="#c98a00" stroke-width="2" stroke-linecap="round"/>';
+const EAR = '<path d="M39 51C29 43 15 44 8 53c6 10 21 13 32 7z" fill="#f1dcc3"/><path d="M36 54c-7-4-15-4-21-.5 6 4.5 14 5.5 21 2.5z" fill="#f08ba6"/>';
+const both = part => `${part}<g transform="matrix(-1 0 0 1 120 0)">${part}</g>`;
+const goat = mood => `<svg class="goat" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="67" r="50" fill="#6b4687"/>
+  <path d="M25 102.700a50 50 0 0 0 70 0C90 95 77 91 60 91s-30 4-35 11.700z" fill="#cf1b56"/>
+  ${both(EAR)}${both(HORN)}
+  <path d="M60 33c17 0 26 11 25 25-.7 10-5 15-6.5 25C77 94 70 101 60 101s-17-7-18.5-18C40 73 35.700 68 35 58c-1-14 8-25 25-25z" fill="#fff6ea"/>
+  <path d="M52 99c1 9 4 13.5 9 17 4-4 7-9 7-17z" fill="#f1dcc3"/>
+  <ellipse cx="60" cy="86" rx="16" ry="13.5" fill="#f8e3cb"/>
+  <path d="M46 36c1 8 6 10 9 6 1 8 8 9 10 1 4 4 9 1 9-7-4-5-9-6-14-6s-10 1-14 6z" fill="#e6c7a1"/>
+  <circle cx="41" cy="73" r="4.5" fill="#f9b3c0"/><circle cx="79" cy="73" r="4.5" fill="#f9b3c0"/>
+  <path d="M54 77.5c2-1.700 10-1.700 12 0 1 2.5-3 6.5-6 6.5s-7-4-6-6.5z" fill="#2a1238"/>${FACES[mood]}</svg>`;
 const byId = id => state.words.find(w => w.id === id);
 // Görüntü alınmadan önce çağrılır: yenilenen metin "değişti" sayılıp başka cihazdaki ilerlemeyi ezmesin.
 const renew = s => E.renew(s, WORDS, OLD_WORDS);
