@@ -168,7 +168,8 @@ var Drill = (function () {
     return done.length >= SIZE * 2 ? done : [...new Set([...done, ...of(UNITS.filter(u => u.level === (level || 'A1')).slice(0, 2).flatMap(u => u.lessons.map(Lesson.get)))])];
   }
   function start(state, m, level, rnd) {
-    const old = m.miss.slice(0, OLD), last = id => m.seen.lastIndexOf(id);
+    // Eski yanlışların yarısı yapay zekânın düzelttiklerine ayrılır, ders cümleleri çoksa da sıra gelsin
+    const mine = m.miss.filter(isFix).slice(0, OLD / 2), old = [...mine, ...m.miss.filter(id => !mine.includes(id))].slice(0, OLD), last = id => m.seen.lastIndexOf(id);
     const rest = Engine.shuffle(pool(state, level).filter(id => !m.miss.includes(id)), rnd).sort((a, b) => last(a) - last(b));
     // Aynı dersten art arda çok cümle gelmesin
     const by = {}, fresh = rest.filter(id => { const l = id.split('-')[0]; by[l] = (by[l] || 0) + 1; return by[l] <= 2; });

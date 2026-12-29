@@ -88,6 +88,7 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   const m = Drill.memo(null, s), run = Drill.start(s, m, '', Math.random), q = Drill.ask(run, ids[0]);
   eq('turda sorulur', [m.miss, run.items.includes(ids[0]), run.size, q.fix, q.tr], [ids, true, 8, true, a.said]);
   eq('düzeltilen yer önemli', ['I have worked here for five years', "I've worked here for 5 years", 'I have worked there for five years', 'I work here since five years', 'I have worked here since five years', 'I have not worked here for five years', 'I worked here for five years'].map(h => Drill.right(q, [h])), [true, true, true, false, false, false, false]);
+  { const x = Engine.empty(); for (let i = 10; i < 16; i++) Drill.mark(x, 'a1-' + i, false, 1); const f = Drill.keepFixes(x, [a], 9); eq('düzeltmeye sıra gelir', Drill.start(x, Drill.memo(null, x), '', Math.random).items.includes(f[0]), true); }
   Drill.mark(s, ids[0], false, 9); eq('yanlışta kalır', s.lessons[0].done, 9); Drill.mark(s, ids[0], true, 9); eq('doğruda çıkar', s.lessons.length, 0);
   eq('silinse de tur sürer', !!Drill.ask(run, ids[0]), true);
   Drill.keepFixes(s, Array.from({ length: 50 }, (_, i) => F('no', 'This is sentence number ' + i)), 1); eq('en çok 40', s.lessons.length, 40);
