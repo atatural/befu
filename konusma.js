@@ -137,10 +137,30 @@ var Drill = (function () {
   const SIZE = 8, OLD = 4, SEEN = 200;   // OLD: bir günde en fazla bu kadar eski yanlış gelir
   const fits = q => !!q && (q.type === 'c' || q.type === 'b') && !!q.tr;
   function mark(state, id, ok, today) {
+    if (isFix(id)) { if (ok) forget(state, [id]); else { const l = state.lessons.find(x => x.id === id); if (l) l.done = today; } return; }
     state.lessons = state.lessons.filter(l => l.id !== 'm' + id);
     if (!ok) state.lessons.push({ id: 'm' + id, done: today, stage: 0, due: 0 });
   }
-  const missed = state => state.lessons.filter(l => l.id[0] === 'm' && fits(Lesson.ask(l.id.slice(1)))).sort((a, b) => a.done - b.done).map(l => l.id.slice(1));
+  // Yapay zekânın düzelttiği cümleler: { id: 'h' + özet, said: kişinin sözü, better: doğrusu, why }. Kısa ve tek cümle olanlar alınır.
+  const FIXES = 40;
+  const isFix = id => id[0] === 'h';
+  function keepFixes(state, list, today) {
+    const ids = [];
+    for (const f of list) {
+      const n = f.better.trim().split(/\s+/).length;
+      if (n < 2 || n > 14 || /[.!?]\s+\S/.test(f.better) || Lesson.plain(f.said) === Lesson.plain(f.better)) continue;
+      let h = 5381; for (const c of Lesson.plain(f.better)) h = (h * 33 + c.codePointAt(0)) >>> 0;
+      const l = Lesson.clean({ id: 'h' + h.toString(36), done: today, said: f.said, better: f.better, why: f.why });
+      state.lessons = state.lessons.filter(x => x.id !== l.id); state.lessons.push(l); ids.push(l.id);
+    }
+    const all = state.lessons.filter(l => isFix(l.id)).sort((a, b) => a.done - b.done), old = all.slice(0, Math.max(0, all.length - FIXES)).map(l => l.id);
+    state.lessons = state.lessons.filter(l => !old.includes(l.id));
+    return ids;
+  }
+  const forget = (state, ids) => { state.lessons = state.lessons.filter(l => !(isFix(l.id) && ids.includes(l.id))); };
+  const fixAsk = l => ({ id: l.id, fix: true, tr: l.said, accept: [l.better], why: l.why });
+  const missed = state => state.lessons.filter(l => isFix(l.id) || (l.id[0] === 'm' && fits(Lesson.ask(l.id.slice(1))))).sort((a, b) => a.done - b.done).map(l => isFix(l.id) ? l.id : l.id.slice(1));
+  const ask = (run, id) => run.fixes[id] || Lesson.ask(id);
   const memo = (m, state) => ({ miss: missed(state), seen: m && Array.isArray(m.seen) ? m.seen.filter(x => typeof x === 'string').slice(-SEEN) : [] });
   // Biten derslerin cümleleri; henüz az ders bittiyse kişinin seviyesindeki dersler.
   function pool(state, level) {
@@ -153,12 +173,19 @@ var Drill = (function () {
     // Aynı dersten art arda çok cümle gelmesin
     const by = {}, fresh = rest.filter(id => { const l = id.split('-')[0]; by[l] = (by[l] || 0) + 1; return by[l] <= 2; });
     const items = [...old, ...[...fresh, ...rest.filter(id => !fresh.includes(id))].slice(0, SIZE - old.length)];
-    return { items: Engine.shuffle(items, rnd), size: items.length, at: 0, right: 0, half: 0 };
+    const fixes = {}; for (const l of state.lessons) if (items.includes(l.id) && isFix(l.id)) fixes[l.id] = fixAsk(l);
+    return { items: Engine.shuffle(items, rnd), size: items.length, at: 0, right: 0, half: 0, fixes };
   }
   const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   // Ses tanıma sayıları rakamla yazar: 7 → seven
   const spell = s => Talk.open(s).replace(/\b(\d{1,2})\b/g, (x, n) => NUMS[+n] || x);
-  const right = (q, heard) => heard.some(h => Lesson.check({ accept: q.accept.map(spell) }, spell(h)) !== 'wrong');
+  const bag = s => Lesson.plain(spell(s)).split(' ').filter(Boolean), minus = (a, b) => { const left = [...b]; return a.filter(w => { const i = left.indexOf(w); if (i < 0) return true; left.splice(i, 1); return false; }); };
+  // Düzeltilen cümlede önemli olan düzeltilen yerdir: yeni kelimeler söylenmeli, eskiler söylenmemeli, geri kalanda tek kelime farklı olabilir.
+  function fixed(q, h) {
+    const goal = bag(q.accept[0]), was = bag(q.tr), now = bag(h), fresh = minus(goal, was), stale = minus(was, goal), miss = minus(goal, now), extra = minus(now, goal);
+    return goal.length > 4 && fresh.length > 0 && miss.length < 2 && extra.length < 2 && !miss.some(w => fresh.includes(w) || w === 'not') && !extra.some(w => stale.includes(w) || w === 'not' || w === 'never');
+  }
+  const right = (q, heard) => heard.some(h => Lesson.check({ accept: q.accept.map(spell) }, spell(h)) !== 'wrong' || (!!q.fix && fixed(q, h)));
   // Söylenene en yakın kabul edilen cevap ve eksik kelimeleri
   const near = (q, heard) => q.accept.flatMap(a => heard.map(h => ({ goal: a, said: h, ...Talk.match(spell(a), spell(h)) }))).sort((a, b) => b.part - a.part)[0] || { goal: q.accept[0], said: '', part: 0, miss: [] };
   function answer(run, m, ok, half) {
@@ -166,5 +193,5 @@ var Drill = (function () {
     if (first) { m.seen.push(id); if (m.seen.length > SEEN) m.seen.shift(); m.miss = m.miss.filter(x => x !== id); if (ok) run.right++; else { if (half) run.half++; m.miss.push(id); run.items.push(id); } }
     run.at++;
   }
-  return { SIZE, memo, mark, pool, start, right, near, answer };
+  return { SIZE, keepFixes, forget, ask, memo, mark, pool, start, right, near, answer };
 })();

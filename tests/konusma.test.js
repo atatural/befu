@@ -78,5 +78,19 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   for (const l of LESSONS.slice(40, 50)) s.lessons.push({ id: l.id, done: 1, stage: 0, due: 2 });
   eq('biten derslerden seçer', Drill.start(s, m, '', Math.random).items.every(id => +id.slice(1).split('-')[0] > 40 && +id.slice(1).split('-')[0] < 51), true); }
 
+{ // Yapay zekânın düzelttiği cümleler tekrara girer
+  const s = Engine.empty(), F = (said, better) => ({ said, better, why: 'n' }), a = F('I work here since five years', 'I have worked here for five years.');
+  const ids = Drill.keepFixes(s, [a, F('x', 'Yes.'), F('a b', 'One is here. Two is there.'), F('I am ok', "I'm OK."), F('long', Array(20).fill('word').join(' '))], 5);
+  eq('yalnız kısa tek cümle', [ids.length, s.lessons.map(l => l.better)], [1, [a.better]]);
+  Drill.keepFixes(s, [a], 6); eq('aynı cümle çoğalmaz', [s.lessons.length, s.lessons[0].done], [1, 6]);
+  eq('kayıttan geri gelir', Lesson.clean(JSON.parse(JSON.stringify(s.lessons[0]))), s.lessons[0]);
+  eq('bozuk düzeltme', [Lesson.clean({ id: 'h1' }), Lesson.clean({ id: 'h"><b', said: 'a', better: 'b' })], [null, null]);
+  const m = Drill.memo(null, s), run = Drill.start(s, m, '', Math.random), q = Drill.ask(run, ids[0]);
+  eq('turda sorulur', [m.miss, run.items.includes(ids[0]), run.size, q.fix, q.tr], [ids, true, 8, true, a.said]);
+  eq('düzeltilen yer önemli', ['I have worked here for five years', "I've worked here for 5 years", 'I have worked there for five years', 'I work here since five years', 'I have worked here since five years', 'I have not worked here for five years', 'I worked here for five years'].map(h => Drill.right(q, [h])), [true, true, true, false, false, false, false]);
+  Drill.mark(s, ids[0], false, 9); eq('yanlışta kalır', s.lessons[0].done, 9); Drill.mark(s, ids[0], true, 9); eq('doğruda çıkar', s.lessons.length, 0);
+  eq('silinse de tur sürer', !!Drill.ask(run, ids[0]), true);
+  Drill.keepFixes(s, Array.from({ length: 50 }, (_, i) => F('no', 'This is sentence number ' + i)), 1); eq('en çok 40', s.lessons.length, 40);
+}
 print('konuşma: ' + passed + ' geçti, ' + failed + ' hata');
 if (failed) throw new Error('test başarısız');

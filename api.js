@@ -109,8 +109,8 @@ var Api = (function () {
     dropAvatar: path => call('DELETE', '/storage/v1/object/avatars', { body: { prefixes: [path] } }),
     // Arkadaşlık işlerinin hepsi sunucudaki işlevlerden geçer.
     rpc: (name, body) => call('POST', '/rest/v1/rpc/' + name, { body: body || {} }),
-    // Yapay zekâ ile sohbet: işlev kurulu ve anahtarı girilmişse ready true döner.
-    chatReady: async () => !!(await call('POST', '/functions/v1/sohbet', { body: { ping: 1 } })).ready,
+    // Yapay zekâ ile sohbet: işlev kurulu ve anahtarı girilmişse ready true döner. write: yazma görevlerini de okur.
+    chatReady: () => call('POST', '/functions/v1/sohbet', { body: { ping: 1 } }),
     chat: body => call('POST', '/functions/v1/sohbet', { body }),
     deleteMe: () => call('POST', '/rest/v1/rpc/delete_me', { body: {} })
   };

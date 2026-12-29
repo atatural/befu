@@ -1,5 +1,5 @@
 // Yapay zekâ ile sohbet: konular ve konuşma kuralları. Cevapları sunucudaki "sohbet" işlevi verir.
-// Kimlikler ve ilk cümleler o işlevdekiyle aynı olmalıdır. Konuşma saklanmaz, ekran kapanınca silinir.
+// Kimlikler ve ilk cümleler o işlevdekiyle aynı olmalıdır. Konuşma ekran kapanınca silinir, yalnızca düzeltilen kısa cümleler tekrar için kayda geçer (konusma.js, Drill.keepFixes).
 var CHATS = [
   { id: 'tanisma', level: 'A1', title: 'Yeni biriyle tanış', about: 'Emma ile hobiler ve günlük hayat', first: "Hi! I'm Emma. Nice to meet you. How are you today?", tr: 'Merhaba! Ben Emma. Tanıştığımıza memnun oldum. Bugün nasılsın?', hint: "I'm fine, thanks. My name is …" },
   { id: 'kafe', level: 'A1', title: 'Kafede sipariş ver', about: 'Siparişini ver, fiyatı sor', first: 'Hi there! What can I get for you?', tr: 'Merhaba! Size ne verebilirim?', hint: "I'd like a coffee, please." },
@@ -26,11 +26,13 @@ var Sohbet = (function () {
     c.list.push({ me: false, text: word(r.reply), tr: word(r.tr), hint: word(r.hint) }); return true;
   }
   const body = (c, end) => ({ topic: c.topic, level: c.level, end: !!end, messages: c.list.map(m => ({ me: m.me, text: m.text })) });
-  function report(r) {
+  function report(r, most = 5) {
     if (!r || !word(r.good)) return null;
-    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, 5) };
+    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most) };
   }
   const WHY = { limit: 'Bugünkü sohbet hakkın bitti, yarın devam edebilirsin.', full: 'Bugün sohbet çok yoğun, yarın yeniden dene.', network: 'İnternet bağlantısı yok. Bağlanınca yeniden dene.', refused: 'Buna cevap veremedi. Başka bir cümleyle dene.', expired: 'Oturumun kapanmış. Profilden yeniden giriş yap.', no_user: 'Oturumun kapanmış. Profilden yeniden giriş yap.' };
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
-  return { TURNS, LONG, start, mine, say, heard, body, report, why, full: c => mine(c) >= TURNS, enough: c => mine(c) >= ENOUGH, get: id => CHATS.find(x => x.id === id) };
+  // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
+  const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
+  return { TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, full: c => mine(c) >= TURNS, enough: c => mine(c) >= ENOUGH, get: id => CHATS.find(x => x.id === id) };
 })();
