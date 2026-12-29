@@ -1210,22 +1210,23 @@ function drillHeard(texts) {
   if (s.done) { $('#again').innerHTML = `<p>${ok ? 'Şimdi oldu.' : `Duyduğum: <span lang="en">${esc(x.said)}</span>`}</p>`; return; }
   if (ok) return drillSettle(true, x);
   if (++s.tries > 1) return drillSettle(false, x);
-  $('#out').innerHTML = `<div class="result"><p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p><strong>Tam olmadı, bir daha dene.</strong></div>`;
+  $('#out').innerHTML = `<div class="result${Talk.almost(x.goal, x.said) ? ' half' : ''}"><p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p><strong>${Talk.almost(x.goal, x.said) ? 'Neredeyse oldu, bir daha dene.' : 'Tam olmadı, bir daha dene.'}</strong></div>`;
 }
 function drillSettle(ok, x) {
   const s = quiz.q, run = quiz.run; if (s.done) return; s.done = true; stopEar();
   const goal = x && x.part ? x.goal : s.q.accept[0], first = run.at < run.size;
-  Drill.answer(run, quiz.memo, ok); keep(store() + '.konus', JSON.stringify({ seen: quiz.memo.seen }));
+  const half = !ok && !!x && !!x.said && Talk.almost(x.goal, x.said);
+  Drill.answer(run, quiz.memo, ok, half); keep(store() + '.konus', JSON.stringify({ seen: quiz.memo.seen }));
   if (first) { Drill.mark(state, s.q.id, ok, today()); const d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 }; d[ok ? 'right' : 'wrong']++; save(); }
   const lesson = Lesson.get(s.q.id.split('-')[0]), quiet = voice && !quiz.typed && onPhone(); // iPhone'da araya giren ses sonraki dinlemeyi bozabilir
-  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}"><p>${ok ? 'Doğru' : 'Doğrusu'}</p><strong lang="en">${esc(goal)}</strong>${!ok && x && x.said ? `<p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p>` : ''}${ok ? '' : `<p>${fmt(lesson.notes[s.q.note])}</p>`}</div>`;
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : half ? 'half' : ''}"><p>${ok ? 'Doğru' : half ? 'Neredeyse doğru, yarım puan. Doğrusu' : 'Doğrusu'}</p><strong lang="en">${esc(goal)}</strong>${!ok && x && x.said ? `<p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p>` : ''}${ok ? '' : `<p>${fmt(lesson.notes[s.q.note])}</p>`}</div>`;
   $('#act').innerHTML = `${ok || quiz.typed ? '' : `<button class="btn quiet" data-act="gunluk-mic">${icon('mikrofon')} <span>Doğrusunu sesli tekrar et</span></button><div id="again" role="status"></div>`}${quiet ? `<button class="btn quiet" data-act="say" data-text="${esc(goal)}" style="margin-top:10px">${icon('ses')} Dinle</button>` : ''}<button class="btn" data-act="gunluk-sonra" style="margin-top:10px">Devam</button>`;
   if (!quiet) say(goal, .9);
 }
 function drillEnd() {
   const run = quiz.run, n = run.size; quiz.at = quiz.items.length;
   const left = [...new Set(run.items.slice(n))].map(Lesson.ask);
-  frame(`${card(goat(run.right >= n * .7 ? 'sevinc' : 'destek') + 'Bitti', `${run.right} / ${n} cümle`, `<p>${left.length ? 'Kaçırdıkların sonraki günlerde yeniden gelecek.' : 'Hepsi doğru.'}</p>`)}${bump(quiz.typed ? 'pg' : 'ps', 10 * run.right / n)}
+  frame(`${card(goat(run.right >= n * .7 ? 'sevinc' : 'destek') + 'Bitti', `${run.right} / ${n} cümle`, `${run.half ? `<p>${run.half} cümle de neredeyse doğru, yarım puan aldı.</p>` : ''}<p>${left.length ? 'Kaçırdıkların sonraki günlerde yeniden gelecek.' : 'Hepsi doğru.'}</p>`)}${bump(quiz.typed ? 'pg' : 'ps', 10 * (run.right + (run.half || 0) / 2) / n)}
     ${left.length ? `<h2>Yeniden gelecekler</h2><ul class="rows plain">${left.map(q => `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.accept[0])}</strong></li>`).join('')}</ul>` : ''}
     <div class="end"><button class="btn quiet" data-act="gunluk">${Drill.SIZE} cümle daha</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
@@ -1277,12 +1278,12 @@ function talkAnswer(texts) { clearInterval(quiz.clock); talkSecs(); Talk.answer(
 function talkEnd() {
   const run = quiz.run, before = lastTalk(), e = Talk.result(run, Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
   state.exams.push(e); save(); quiz.at = quiz.items.length;
-  const l = Exam.levelOf(e.scores.s), bad = run.answers.filter(a => !a.ok), slow = run.answers.filter(a => a.slow).length, next = Lesson.next(state, grammarLevel());
+  const l = Exam.levelOf(e.scores.s), bad = run.answers.filter(a => !a.ok), half = bad.filter(a => a.half), slow = run.answers.filter(a => a.slow).length, next = Lesson.next(state, grammarLevel());
   setLevel(E.LEVELS.includes(l) ? l : 'A1');
-  frame(`${card(goat('sevinc') + (run.typed ? 'Cümle kurma seviyen' : 'Konuşma seviyen'), l, `<p>${run.answers.length - bad.length} / ${run.answers.length} cümle${before ? `. Önceki testte ${Exam.levelOf(before.scores.s)}` : ''}</p>`)}
+  frame(`${card(goat('sevinc') + (run.typed ? 'Cümle kurma seviyen' : 'Konuşma seviyen'), l, `<p>${run.answers.length} cümlenin ${run.answers.length - bad.length} tanesi doğru${half.length ? `, ${half.length} tanesi neredeyse doğru` : ''}${before ? `. Önceki testte ${Exam.levelOf(before.scores.s)}` : ''}</p>`)}
     ${slow ? `<p>${slow} cümleyi doğru kurdun ama uzun düşündün, onlar bir seviye aşağıdan sayıldı.</p>` : ''}
-    <p class="soft small">Bu, Befu'nun tahminidir. ${run.typed ? 'Yazarak cevapladığın için telaffuzun ve konuşma hızın ölçülmedi.' : 'Cümle kurmanı ve hızını ölçer, telaffuza puan vermez.'}</p>
-    ${bad.length ? `<h2>Bunlara bak</h2><ul class="rows plain">${bad.map(a => { const q = Talk.find(a.id); return `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.en)}</strong>${a.said ? `Sen: ${esc(a.said)}` : 'Boş geçtin'}</li>`; }).join('')}</ul>` : ''}
+    ${half.length ? '<p>Neredeyse doğru cümleler yarım puan aldı.</p>' : ''}<p class="soft small">Bu, Befu'nun tahminidir. ${run.typed ? 'Yazarak cevapladığın için telaffuzun ve konuşma hızın ölçülmedi.' : 'Cümle kurmanı ve hızını ölçer, telaffuza puan vermez.'}</p>
+    ${bad.length ? `<h2>Bunlara bak</h2><ul class="rows plain">${[...half, ...bad.filter(a => !a.half)].map(a => { const q = Talk.find(a.id); return `<li>${a.half ? '<b class="tag">Neredeyse doğru</b>' : ''}<small>${esc(q.tr)}</small><strong lang="en">${esc(q.en)}</strong>${a.said ? `Sen: ${esc(a.said)}` : 'Boş geçtin'}${a.half && a.miss.length ? `<br>Eksik ya da farklı: <span lang="en">${esc(a.miss.join(', '))}</span>` : ''}</li>`; }).join('')}</ul>` : ''}
     <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">${begun() ? 'Sıradaki ders' : 'Sana uygun ilk ders'}: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
 const readActs = {

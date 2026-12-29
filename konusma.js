@@ -12,7 +12,7 @@ Nerelisin?|Where are you from?|where are you from
 Yüzebilir misin?|Can you swim?|can you swim`,
   A2: `
 Dün işe gitmedim.|I didn't go to work yesterday.|did not go
-Yarın annemi arayacağım.|I will call my mother tomorrow.|will call / am going to call / will phone / will ring
+Yarın annemi arayacağım.|I will call my mother tomorrow.|will call / am going to call / will phone / will ring / am going to phone / am going to ring
 Bu ev bizimkinden daha büyük.|This house is bigger than ours.|bigger than / larger than
 Hiç Londra'ya gittin mi?|Have you ever been to London?|have you ever been / have you been / have you ever gone / did you ever go
 Erken kalkmak zorunda değilsin.|You don't have to get up early.|do not have to / do not need to
@@ -61,7 +61,7 @@ var Talk = (function () {
   const score = run => (run.answers.length ? Exam.estimate(run.answers, 1.5) : 1);
   function next(run, past, rnd) {
     if (run.at) return find(run.at);
-    const a = run.answers; if (a.length >= TOTAL || (a.length >= EARLY_STOP && a.every(x => !x.ok))) return null;
+    const a = run.answers; if (a.length >= TOTAL || (a.length >= EARLY_STOP && a.every(x => !x.ok && !x.half))) return null;
     const last = {}; past.forEach((e, i) => e.seen.forEach(id => { last[id] = i + 1; }));
     const s = score(run), used = new Set(a.map(x => x.id));
     for (const [, level] of Exam.LEVELS.map((l, i) => [Math.abs(i - s), i]).sort((x, y) => x[0] - y[0])) {
@@ -73,7 +73,10 @@ var Talk = (function () {
   }
   function find(id) { for (const l of Exam.LEVELS) { const q = SPEAKS[l].find(x => x.id === id); if (q) return { ...q, level: Exam.LEVELS.indexOf(l) }; } return null; }
 
-  const bag = s => Lesson.plain(s).split(' ').filter(Boolean);
+  // Konuşurken kısalan sözler açık yazılır: gonna → going to
+  const SHORT = { gonna: 'going to', wanna: 'want to', gotta: 'have to', gimme: 'give me', lemme: 'let me', dunno: "don't know", cuz: 'because', cos: 'because', "'cause": 'because', yeah: 'yes' };
+  const open = s => String(s).replace(/[’‘]/g, "'").replace(/'ve gotta\b/gi, ' gotta').replace(/\b(have|has) gotta\b/gi, '$1 to').replace(/(^|[^\w'])(gonna|wanna|gotta|gimme|lemme|dunno|cuz|cos|'cause|yeah)(?![\w'])/gi, (x, a, w) => a + SHORT[w.toLowerCase()]);
+  const plain = s => Lesson.plain(open(s)), bag = s => plain(s).split(' ').filter(Boolean);
   // Örnek cümledeki kelimelerin ne kadarı söylendi (0-1); söylenmeyenler ayrıca döner.
   function match(goal, said) {
     const left = bag(said), miss = [], want = bag(goal);
@@ -82,11 +85,15 @@ var Talk = (function () {
   }
   // heard: ses tanımanın verdiği olası yazımlar. Aranan yapı geçmeli, cümlenin yarısı da tutmalı.
   function judge(q, heard) {
-    return heard.some(h => { const t = ` ${Lesson.plain(h)} `; return q.keys.some(k => k.every(x => t.includes(` ${x} `))) && match(q.en, h).part >= .5; });
+    return heard.some(h => { const t = ` ${plain(h)} `; return q.keys.some(k => k.every(x => t.includes(` ${x} `))) && match(q.en, h).part >= .5; });
   }
+  // Neredeyse doğru: kelimelerin en az onda yedisi yerinde ve olumluyu olumsuza çevirmemiş.
+  const NEAR = .7, nots = s => bag(s).filter(w => w === 'not' || w === 'never').length;
+  const almost = (goal, said) => match(goal, said).part >= NEAR && nots(goal) === nots(said);
   function answer(run, heard, secs) {
     const q = find(run.at), ok = judge(q, heard), slow = ok && secs > slowAfter(q.level, run.typed);
-    run.answers.push({ id: q.id, asked: q.level, level: q.level - (slow ? 1 : 0), ok, free: true, slow, said: heard[0] || '' }); run.at = null;
+    const best = heard.map(h => ({ h, ...match(q.en, h) })).sort((a, b) => b.part - a.part)[0], half = !ok && !!best && almost(q.en, best.h);
+    run.answers.push({ id: q.id, asked: q.level, level: q.level - (slow ? 1 : 0), ok, half, miss: half ? best.miss : [], free: true, slow, said: (half ? best.h : heard[0]) || '' }); run.at = null;
     return ok;
   }
   function result(run, id) { return { id, day: run.day, scores: { s: Math.round(Exam.estimate(run.answers, 1.5) * 100) / 100 }, seen: run.answers.map(a => a.id) }; }
@@ -96,7 +103,7 @@ var Talk = (function () {
     return [...new Set(Array.from({ length: n }, (_, i) => rows.map(x => x[i] || x[0]).join(' ')))];
   }
 
-  return { TOTAL, LIMIT, slowAfter, heard, start, next, find, match, judge, answer, result };
+  return { TOTAL, LIMIT, slowAfter, heard, start, next, find, match, almost, open, judge, answer, result };
 })();
 
 // 0-10 puanlar: her beceri ders kayıtlarının yanında pX kimliğiyle durur ({ id, done: son gün, score }).
@@ -146,17 +153,17 @@ var Drill = (function () {
     // Aynı dersten art arda çok cümle gelmesin
     const by = {}, fresh = rest.filter(id => { const l = id.split('-')[0]; by[l] = (by[l] || 0) + 1; return by[l] <= 2; });
     const items = [...old, ...[...fresh, ...rest.filter(id => !fresh.includes(id))].slice(0, SIZE - old.length)];
-    return { items: Engine.shuffle(items, rnd), size: items.length, at: 0, right: 0 };
+    return { items: Engine.shuffle(items, rnd), size: items.length, at: 0, right: 0, half: 0 };
   }
   const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   // Ses tanıma sayıları rakamla yazar: 7 → seven
-  const spell = s => String(s).replace(/\b(\d{1,2})\b/g, (x, n) => NUMS[+n] || x);
+  const spell = s => Talk.open(s).replace(/\b(\d{1,2})\b/g, (x, n) => NUMS[+n] || x);
   const right = (q, heard) => heard.some(h => Lesson.check({ accept: q.accept.map(spell) }, spell(h)) !== 'wrong');
   // Söylenene en yakın kabul edilen cevap ve eksik kelimeleri
   const near = (q, heard) => q.accept.flatMap(a => heard.map(h => ({ goal: a, said: h, ...Talk.match(spell(a), spell(h)) }))).sort((a, b) => b.part - a.part)[0] || { goal: q.accept[0], said: '', part: 0, miss: [] };
-  function answer(run, m, ok) {
+  function answer(run, m, ok, half) {
     const id = run.items[run.at], first = run.at < run.size;
-    if (first) { m.seen.push(id); if (m.seen.length > SEEN) m.seen.shift(); m.miss = m.miss.filter(x => x !== id); if (ok) run.right++; else { m.miss.push(id); run.items.push(id); } }
+    if (first) { m.seen.push(id); if (m.seen.length > SEEN) m.seen.shift(); m.miss = m.miss.filter(x => x !== id); if (ok) run.right++; else { if (half) run.half++; m.miss.push(id); run.items.push(id); } }
     run.at++;
   }
   return { SIZE, memo, mark, pool, start, right, near, answer };

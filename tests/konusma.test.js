@@ -45,6 +45,14 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   eq('eşitleme', o.lessons, [s.lessons[0]]);
   eq('bozuk puan', [Lesson.clean({ id: 'pr' }), Lesson.clean({ id: 'pz', score: 3 }), Lesson.clean({ id: 'pv', done: 1, score: 99 }).score], [null, null, 10]); }
 
+// Yarısı doğru cümle yarım puan alır; konuşma kısaltmaları doğru sayılır
+{ const of = (en, h) => { const run = Talk.start(1); run.at = by(en).id; Talk.answer(run, [h], 3); const a = run.answers[0]; return a.ok ? 'doğru' : a.half ? 'yarım: ' + a.miss.join(' ') : 'yanlış'; };
+  eq('kısaltma', [of('I will call my mother tomorrow.', "I'm gonna call my mother tomorrow"), of('I will call my mother tomorrow.', "I’m gonna phone my mother tomorrow"), Talk.open("I've gotta go 'cause I dunno, cosmos")], ['doğru', 'doğru', "I have to go because I don't know, cosmos"]);
+  eq('yarım puan', [of('I listen to music while I am cooking.', "I'm listening music while I'm cooking"), of('If it rains, we will stay at home.', 'We will stay at home if we rains'), of('I used to smoke.', 'I used to smoking')], ['yarım: listen to', 'yarım: it', 'yarım: smoke']);
+  eq('yarım puan almaz', [of('The woman who lives next door is a teacher.', 'She is a teacher which is a living or near apartment'), of('The earlier we start, the better.', ''), of("I didn't go to work yesterday.", 'I go to work yesterday'), of("She is not a doctor.", 'She is a doctor')], Array(4).fill('yanlış'));
+  const est = (...m) => Exam.estimate(m.map((x, i) => ({ level: i % 3, ok: x === 1, half: x === .5, free: true })), 1.5);
+  eq('yarım, yanlışla doğru arasında', [est(1, 1, 0) < est(1, 1, .5), est(1, 1, .5) < est(1, 1, 1)], [true, true]); }
+
 // Parça parça gelen ses sonuçları
 { const a = (...t) => t.map(transcript => ({ transcript }));
   eq('ses sonucu', [Talk.heard([]), Talk.heard([a('')]), Talk.heard([a('this house', 'this mouse'), a(' is bigger ')]), Talk.heard([a('hi', 'hi', 'high')])], [[], [], ['this house is bigger', 'this mouse is bigger'], ['hi', 'high']]); }

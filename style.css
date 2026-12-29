@@ -171,3 +171,4 @@ details{margin:14px 0}summary{font-weight:700;min-height:44px;padding:10px 0;cur
 .tfn button{min-height:48px;border-radius:14px;background:var(--field);font-weight:600}.tfn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .gap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 0;font-weight:600}.gap input{flex:1 1 130px;min-width:0;margin:0}
 .live{margin:10px 0 0;min-height:1.5em;text-align:center;color:var(--soft)}.live.on{font-size:22px;font-weight:700;color:inherit}
+.result.half{background:light-dark(#fff1c2,#4a3a10)}.tag{display:table;background:light-dark(#fff1c2,#4a3a10);border-radius:8px;padding:2px 8px;margin-bottom:4px;font-size:14px}

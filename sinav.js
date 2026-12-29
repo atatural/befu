@@ -15,7 +15,7 @@ var Exam = (function () {
     let sum = 0, top = 0;
     for (const s of GRID) {
       let p = Math.exp(-((s - center) ** 2) / (2 * 2.4 ** 2));
-      for (const a of answers) { const k = knows(s, a.level); const g = a.free ? .03 : .25; p *= a.ok ? g + (1 - g) * k : (1 - g) * (1 - k); }
+      for (const a of answers) { const k = knows(s, a.level); const g = a.free ? .03 : .25; const yes = g + (1 - g) * k, no = (1 - g) * (1 - k); p *= a.ok ? yes : a.half ? Math.sqrt(yes * no) : no; } // half: neredeyse doğru cümle
       sum += p; top += p * s;
     }
     return top / sum;
