@@ -1,6 +1,6 @@
 // Dosyalardan biri değişince sürümü artır; telefonlar yeni sürümü böyle alır.
-const VERSION = 'befu-51';
-const FILES = ['./', 'style.css', 'engine.js', 'words.js', 'sozluk.js', 'sorular.js', 'sinav.js', 'dersler.js', 'ders.js', 'okuma.js', 'dinleme.js', 'konusma.js', 'sahne.js', 'ielts.js', 'is.js', 'yazma.js', 'sync.js', 'config.js', 'api.js', 'app.js', 'manifest.webmanifest', 'gizlilik.html', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'befu-52';
+const FILES = ['./', 'style.css', 'engine.js', 'words.js', 'sozluk.js', 'sorular.js', 'sinav.js', 'dersler.js', 'ders.js', 'okuma.js', 'dinleme.js', 'konusma.js', 'sahne.js', 'ielts.js', 'is.js', 'yazma.js', 'sohbet.js', 'sync.js', 'config.js', 'api.js', 'app.js', 'manifest.webmanifest', 'gizlilik.html', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

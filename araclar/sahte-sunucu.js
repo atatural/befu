@@ -2,7 +2,7 @@
 // Kullanım: node araclar/sahte-sunucu.js 8790   (Google iptalini denemek için CANCEL=1)
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = path.join(__dirname, '..'), port = +process.argv[2] || 8790;
-const users = new Map(), profiles = new Map(), codes = new Map(), items = new Map(); let n = 0, google = true;
+const users = new Map(), profiles = new Map(), codes = new Map(), items = new Map(); let fails = 0, n = 0, google = true;
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const sess = u => ({ access_token: 'T' + u.id, refresh_token: 'R' + u.id, expires_in: 3600, user: { id: u.id, email: u.email } });
 const mk = (email, password) => { const u = { id: 'u' + ++n, email, password }; users.set(email, u); return u; };
@@ -105,7 +105,14 @@ http.createServer((q, r) => {
       for (const x of body) { const k = x.kind + ':' + x.id, old = mine.get(k); if (!old || x.updated >= old.updated) mine.set(k, { deleted: false, data: {}, ...x, synced_at: now() }); }
       return J(201); }
     if (p.startsWith('/rest/v1/rpc/')) { const f = RPC[p.slice(13)]; if (!f) return J(404, { code: 'PGRST202' }); const out = f(id, body); return out === undefined ? J(204) : J(200, out); }
-    if (p === '/config.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(`var CONFIG = { url: location.origin, key: 'deneme', google: 'deneme', googleUrl: location.origin + '/google' };`); }
+    if (p === '/functions/v1/sohbet') {
+      if (body.ping) return J(200, { ready: true });
+      const last = (body.messages[body.messages.length - 1] || {}).text || '';
+      if (/^limit$/i.test(last)) return J(429, { error: 'limit' }); if (/^refuse$/i.test(last)) return J(422, { error: 'refused' }); if (/^fail$/i.test(last) && !fails++) return J(502, { error: 'server' });
+      return setTimeout(() => J(200, body.end ? { good: 'Sorulara tam cümleyle cevap verdin.', fixes: [{ said: 'I want coffee', better: "I'd like a coffee, please.", why: 'Sipariş verirken "I\'d like" daha kibardır.' }], next: 'Fiyat sormayı çalış.' }
+        : { reply: `You said "${last}". What size would you like?`, tr: 'Hangi boy istersiniz?', hint: 'A small one, please.' }), 400);
+    }
+    if (p === '/config.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(`var CONFIG = { url: location.origin, key: 'deneme', google: 'deneme', googleUrl: location.origin + '/google', sohbet: true };`); }
     const f = path.join(dir, p === '/' ? 'index.html' : path.basename(p) === p.slice(1) ? p : 'icons/' + path.basename(p));
     if (!fs.existsSync(f)) return J(404, {});
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); r.end(fs.readFileSync(f));
