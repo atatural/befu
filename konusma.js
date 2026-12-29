@@ -90,7 +90,13 @@ var Talk = (function () {
     return ok;
   }
   function result(run, id) { return { id, day: run.day, scores: { s: Math.round(Exam.estimate(run.answers, 1.5) * 100) / 100 }, seen: run.answers.map(a => a.id) }; }
-  return { TOTAL, LIMIT, slowAfter, start, next, find, match, judge, answer, result };
+  // Ses tanımanın parça parça verdiği sonuçları tek cümlede toplar: en olası metin başta, öteki tahminler sonra.
+  function heard(results) {
+    const rows = [...results].map(x => [...x].map(a => a.transcript.trim())).filter(x => x[0]), n = Math.max(0, ...rows.map(x => x.length));
+    return [...new Set(Array.from({ length: n }, (_, i) => rows.map(x => x[i] || x[0]).join(' ')))];
+  }
+
+  return { TOTAL, LIMIT, slowAfter, heard, start, next, find, match, judge, answer, result };
 })();
 
 // 0-10 puanlar: her beceri ders kayıtlarının yanında pX kimliğiyle durur ({ id, done: son gün, score }).

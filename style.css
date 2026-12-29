@@ -170,3 +170,4 @@ details{margin:14px 0}summary{font-weight:700;min-height:44px;padding:10px 0;cur
 .tfn{border:0;margin:18px 0;padding:0;min-width:0}.tfn legend{padding:0;font-weight:700}.tfn div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .tfn button{min-height:48px;border-radius:14px;background:var(--field);font-weight:600}.tfn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .gap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 0;font-weight:600}.gap input{flex:1 1 130px;min-width:0;margin:0}
+.live{margin:10px 0 0;min-height:1.5em;text-align:center;color:var(--soft)}.live.on{font-size:22px;font-weight:700;color:inherit}

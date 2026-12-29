@@ -45,6 +45,10 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   eq('eşitleme', o.lessons, [s.lessons[0]]);
   eq('bozuk puan', [Lesson.clean({ id: 'pr' }), Lesson.clean({ id: 'pz', score: 3 }), Lesson.clean({ id: 'pv', done: 1, score: 99 }).score], [null, null, 10]); }
 
+// Parça parça gelen ses sonuçları
+{ const a = (...t) => t.map(transcript => ({ transcript }));
+  eq('ses sonucu', [Talk.heard([]), Talk.heard([a('')]), Talk.heard([a('this house', 'this mouse'), a(' is bigger ')]), Talk.heard([a('hi', 'hi', 'high')])], [[], [], ['this house is bigger', 'this mouse is bigger'], ['hi', 'high']]); }
+
 // Günün konuşması
 { const s = Engine.empty(), m = Drill.memo(null, s), all = LESSONS.flatMap(l => l.asks).filter(q => q.type === 'c' || q.type === 'b');
   eq('bütün cümleler kendi cevabıyla geçer', all.filter(q => q.accept.some(a => !Drill.right(q, [a.toLowerCase().replace(/[.,?!]/g, '')]))).map(q => q.id), []);

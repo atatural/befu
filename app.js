@@ -928,16 +928,16 @@ async function speakRecord(b) {
 }
 function speakCheck(b) {
   const label = b.querySelector('span'), out = $('#heard'), n = quiz.at - 1, line = quiz.turns[n].line;
-  if (ear) return ear.stop();
-  dropTake(); if (synth) synth.cancel(); label.textContent = 'Dinliyorum, söyle';
-  listenMe({
+  if (ear) return earDone();
+  dropTake(); if (synth) synth.cancel();
+  listenMe(b, {
     done(texts) {
       label.textContent = 'Bir daha söyle';
       const best = texts.map(t => ({ t, ...Talk.match(line.en, t) })).sort((x, y) => y.part - x.part)[0];
       quiz.marks[n] = Math.max(quiz.marks[n] || 0, best.part);
       out.innerHTML = `<div class="result ${best.part >= .8 ? 'ok' : ''}"><strong>${points(Math.round(best.part * 100) / 10)} / 10</strong><p>Duyduğum: <span lang="en">${esc(best.t)}</span></p>${best.miss.length ? `<p class="small">Duyamadıklarım: <span lang="en">${esc(best.miss.join(', '))}</span></p>` : ''}</div>`;
     },
-    fail(text) { label.textContent = 'Söylediğimi kontrol et'; out.innerHTML = `<p class="warn">${text}</p>`; }
+    fail(text) { if (canTalk) label.textContent = 'Söylediğimi kontrol et'; else b.remove(); out.innerHTML = `<p class="warn">${text}</p>`; }
   });
 }
 
@@ -1007,19 +1007,19 @@ function aiShow(note, draft = '') {
       ${c.busy ? '<p class="soft" role="status">Cevap yazıyor…</p>' : ''}</div>
     ${note ? `<p class="warn" role="alert">${note}</p>` : ''}
     ${c.busy ? '' : wait ? '<button class="btn" data-act="yz-yine">Yeniden dene</button>' : done ? '<p>Bu konuşma için cevap hakkın bitti.</p>' : `<div id="out" role="status"></div>${canTalk ? `<button class="btn" data-act="yz-mic">${icon('mikrofon')} <span>Konuş</span></button>` : ''}
-      <form id="yz-form"><input id="answer" aria-label="Cevabın" placeholder="${canTalk ? 'ya da yaz' : 'Cevabını yaz'}" lang="en" autocomplete="off" maxlength="${Sohbet.LONG}" enterkeyhint="send" value="${esc(draft)}"><button class="btn${canTalk ? ' quiet' : ''}">Gönder</button></form>
+      <form id="yz-form"><input id="answer" aria-label="Cevabın" placeholder="${canTalk ? 'ya da yaz' : iosApp ? 'Klavyedeki mikrofonla söyle ya da yaz' : 'Cevabını yaz'}" lang="en" autocomplete="off" maxlength="${Sohbet.LONG}" enterkeyhint="send" value="${esc(draft)}"><button class="btn${canTalk ? ' quiet' : ''}">Gönder</button></form>
       ${last.hint ? '<button class="link" data-act="yz-ipucu">Ne diyebilirim?</button>' : ''}`}
     ${c.busy ? '' : `<div class="end">${Sohbet.enough(c) ? `<button class="btn${done ? '' : ' quiet'}" data-act="yz-bitir">Bitir, hatalarımı göster</button>` : ''}</div>`}`);
   const rows = full.querySelectorAll('.msg'); if (c.list.length) rows[rows.length - 1].scrollIntoView({ block: 'center' });
 }
 function aiMic(b) {
-  if (ear) return ear.stop();
+  if (ear) return earDone();
   if (synth) synth.cancel();
-  const label = b.querySelector('span'), me = quiz.c; label.textContent = 'Dinliyorum, söyle';
-  listenMe({
+  const label = b.querySelector('span'), me = quiz.c;
+  listenMe(b, {
     // Ses tanıma yanılabilir: kişi göndermeden önce yazıyı görür ve düzeltebilir.
     done(texts) { if (!quiz || quiz.c !== me || !$('#answer')) return; $('#answer').value = texts[0]; label.textContent = 'Bir daha söyle'; b.classList.add('quiet'); $('#yz-form .btn').classList.remove('quiet'); $('#out').innerHTML = '<p class="soft small">Böyle duydum. Yanlışsa düzelt, sonra gönder.</p>'; $('#yz-form .btn').focus(); },
-    fail(text) { if (!quiz || quiz.c !== me || !$('#out')) return; label.textContent = 'Konuş'; $('#out').innerHTML = `<p class="warn">${text}</p>`; }
+    fail(text) { if (!quiz || quiz.c !== me || !$('#out')) return; if (canTalk) label.textContent = 'Konuş'; else b.remove(); $('#out').innerHTML = `<p class="warn">${text}</p>`; }
   });
 }
 function aiSay(text) { stopEar(); if (Sohbet.say(quiz.c, text)) aiAsk(); }
@@ -1113,24 +1113,48 @@ function ieltsCheck() {
     <div class="end"><button class="btn" data-act="ielts">Öteki alıştırmalar</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
 
-/* Ses tanıma: tarayıcının kendi özelliği, her cihazda yoktur. */
-const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, canTalk = !!Ear;
-let ear = null;
-function stopEar() { if (ear) { const e = ear; ear = null; e.abort(); } }
-function listenMe({ begin, done, fail }) {
+/* Ses tanıma: tarayıcının kendi özelliği, her cihazda yoktur.
+   iPhone'da ana ekrandan açılan uygulamada var görünüp hiç yanıt vermeyebilir (WebKit 225298). O zaman klavyenin mikrofonu önerilir. */
+const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, iosApp = navigator.standalone === true;
+let canTalk = !!Ear, ear = null, silent = 0;
+const KEY_MIC = 'iPhone bu uygulamada ses tanımayı açmadı. Yine de sesli cevap verebilirsin: yazı kutusuna dokun, klavyeyi İngilizceye al, klavyedeki mikrofona basıp söyle. Ya da befu.tr adresini Safari\'de aç.';
+const noTalk = () => iosApp ? KEY_MIC : 'Bu tarayıcıda ses tanıma yok, cevaplarını yazarak vereceksin.';
+const typeHint = () => iosApp && !canTalk ? ' placeholder="Klavyedeki mikrofonla söyle ya da yaz"' : '';
+function earOff(e) {
+  clearTimeout(e.timer); if (ear === e) ear = null; e.live.remove();
+  const sign = e.b.querySelector('svg'); if (sign) sign.outerHTML = icon('mikrofon'); e.b.querySelector('span').textContent = e.label;
+}
+function stopEar() { if (ear) { const e = ear; earOff(e); try { e.abort(); } catch (x) { } } }
+// "Bitti": tarayıcı kapanışı bildirmezse o ana kadar duyulanla devam edilir.
+function earDone() { const e = ear; if (!e || e.ending) return; e.ending = true; clearTimeout(e.timer); e.timer = setTimeout(e.finish, 2500); try { e.stop(); } catch (x) { e.finish(); } }
+function listenMe(b, { begin, done, fail }) {
   stopEar();
-  const e = ear = new Ear(); let texts = null, error = '';
-  e.lang = 'en-US'; e.maxAlternatives = 5; e.interimResults = false; e.continuous = false;
-  e.onspeechstart = () => { if (ear === e && begin) begin(); };
-  e.onresult = x => { texts = [...x.results[0]].map(a => a.transcript.trim()).filter(Boolean); };
-  e.onerror = x => { error = x.error; };
-  e.onend = () => {
-    if (ear !== e) return; ear = null;
-    if (texts && texts.length) return done(texts);
-    const off = error && !['no-speech', 'aborted'].includes(error);
-    fail(error === 'not-allowed' ? 'Mikrofon izni verilmedi.' : error === 'network' ? 'Ses tanıma için internet gerekiyor.' : off ? 'Bu cihazda ses tanıma çalışmadı.' : 'Seni duyamadım, bir daha dene.', off);
+  const e = ear = new Ear(), wait = (ms, f) => { clearTimeout(e.timer); e.timer = setTimeout(f, ms); }; let texts = [], error = '', begun = false;
+  const start = () => { if (!begun) { begun = true; if (begin) begin(); } };
+  e.b = b; e.label = b.querySelector('span').textContent; b.querySelector('span').textContent = 'Bitti'; b.querySelector('svg').outerHTML = icon('tamam');
+  b.insertAdjacentHTML('afterend', '<p class="live" role="status">Mikrofon açılıyor…</p>'); const live = e.live = b.nextElementSibling;
+  // Android'de sürekli dinleme aynı sözü birkaç kez yazar, orada cümle bitince tarayıcı kendisi kapatır.
+  e.lang = 'en-US'; e.maxAlternatives = 5; e.interimResults = true; e.continuous = !/Android/.test(navigator.userAgent);
+  e.finish = () => {
+    if (ear !== e) return; earOff(e); try { e.abort(); } catch (x) { }
+    if (texts.length) { silent = 0; return done(texts); }
+    if (iosApp && (++silent > 1 || error && !['no-speech', 'aborted', 'not-allowed', 'network'].includes(error))) error = 'dead';
+    const off = !!error && !['no-speech', 'aborted'].includes(error); if (error === 'dead') canTalk = false;
+    fail(error === 'not-allowed' ? 'Mikrofon izni verilmedi.' : error === 'network' ? 'Ses tanıma için internet gerekiyor.' : off ? (iosApp ? KEY_MIC : 'Bu cihazda ses tanıma çalışmadı.') : 'Seni duyamadım, bir daha dene.', off);
   };
-  try { e.start(); } catch (x) { ear = null; fail('Bu cihazda ses tanıma çalışmadı.', true); }
+  const dead = () => { error = 'dead'; e.finish(); };
+  e.onstart = () => { if (ear !== e || e.ending) return; live.textContent = 'Dinliyorum, söyle…'; wait(12000, e.finish); };
+  e.onspeechstart = () => { if (ear === e) start(); };
+  e.onresult = x => {
+    if (ear !== e) return; const got = Talk.heard(x.results); if (!got.length) return;
+    texts = got; start(); live.lang = 'en'; live.classList.add('on'); live.textContent = got[0]; if (!e.ending) wait(4000, earDone);
+  };
+  e.onerror = x => { error = x.error; };
+  e.onend = e.finish;
+  wait(10000, dead);
+  // İzin sorusu ekrandayken süre uzar.
+  if (!iosApp && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(p => { if (p.state === 'prompt' && ear === e && live.textContent.startsWith('Mikrofon') && !e.ending) wait(30000, dead); }, () => { });
+  try { e.start(); } catch (x) { dead(); }
 }
 
 /* Günün konuşması */
@@ -1140,7 +1164,7 @@ function drillOpen() {
   openFull('gunluk', { items: Array(run.size), run, memo, typed: !canTalk });
   frame(`<div class="says">${goat('selam')}<p>${run.size} cümle. Türkçesini gör, İngilizcesini ${canTalk ? 'söyle' : 'yaz'}. Takıldığın cümle sonda ve sonraki günlerde yeniden gelir.</p></div><h1 class="ask">Günün konuşması</h1>
     ${memo.miss.length ? `<p>Önceki günlerden ${memo.miss.length} cümle tekrar bekliyor.</p>` : ''}
-    ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : '<p class="warn">Bu tarayıcıda ses tanıma yok, cevaplarını yazarak vereceksin.</p>'}
+    ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : `<p class="warn">${noTalk()}</p>`}
     <div class="end"><button class="btn" data-act="gunluk-basla">Başla</button>${canTalk ? '<button class="btn quiet" data-act="gunluk-yaz">Konuşamıyorum, yazayım</button>' : ''}</div>`);
 }
 function drillShow(note) {
@@ -1149,15 +1173,15 @@ function drillShow(note) {
   const q = Lesson.ask(run.items[run.at]); quiz.at = Math.min(run.at, run.size); quiz.q = { q, tries: 0, done: false };
   frame(`<p class="soft small part">${run.at < run.size ? `Cümle ${run.at + 1} / ${run.size}` : 'Az önce kaçırdığın cümle'}</p>${card('İngilizcesini ' + (quiz.typed ? 'yaz' : 'söyle'), q.tr)}
     ${note ? `<p class="warn">${note}</p>` : ''}<div id="out" role="status"></div>
-    <div id="act">${quiz.typed ? `<form id="drill-form"><input id="answer" aria-label="Cevabın" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done"><button class="btn">Kontrol et</button></form>` : `<button class="btn" data-act="gunluk-mic">${icon('mikrofon')} <span>Konuş</span></button>`}
+    <div id="act">${quiz.typed ? `<form id="drill-form"><input id="answer" aria-label="Cevabın"${typeHint()} lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done"><button class="btn">Kontrol et</button></form>` : `<button class="btn" data-act="gunluk-mic">${icon('mikrofon')} <span>Konuş</span></button>`}
       <button class="btn quiet" data-act="gunluk-goster" style="margin-top:10px">Bilmiyorum, göster</button>${quiz.typed ? '' : '<button class="link" data-act="gunluk-gec">Konuşamıyorum, yazarak devam edeyim</button>'}</div>`);
   if (quiz.typed) $('#answer').focus();
 }
 function drillMic(b) {
-  if (ear) return ear.stop();
+  if (ear) return earDone();
   if (synth) synth.cancel();
-  const label = b.querySelector('span'), me = quiz.q; label.textContent = 'Dinliyorum, söyle';
-  listenMe({
+  const label = b.querySelector('span'), me = quiz.q;
+  listenMe(b, {
     done(texts) { if (quiz && quiz.q === me) { label.textContent = 'Bir daha söyle'; drillHeard(texts); } },
     fail(text, off) { if (!quiz || quiz.q !== me) return; if (off && !me.done) { quiz.typed = true; return drillShow(text + ' Yazarak devam edebilirsin.'); } label.textContent = 'Konuş'; $('#out').innerHTML = `<p class="warn">${text}</p>`; }
   });
@@ -1193,7 +1217,7 @@ function talkIntro() {
   openFull('talk', { items: Array(Talk.TOTAL) });
   frame(`${goat('selam')}<h1 class="ask">Konuşma testi</h1><p>Türkçe bir cümle göreceksin, İngilizcesini ${canTalk ? 'sesli söyleyeceksin' : 'yazacaksın'}. En fazla ${Talk.TOTAL} cümle, 3-5 dakika.</p>
     <ul class="plainlist"><li>Şık yok, cümleyi sen kurarsın. Kelimesi kelimesine aynı olması gerekmez.</li><li>Ne kadar çabuk başladığın da sayılır. Düşünmeden söyleyebildiğin seviyeyi arıyoruz.</li><li>Cümleler cevaplarına göre zorlaşır ya da kolaylaşır. Bilmediğini geç.</li></ul>
-    ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : '<p class="warn">Bu tarayıcıda ses tanıma yok, cevaplarını yazarak vereceksin.</p>'}
+    ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : `<p class="warn">${noTalk()}</p>`}
     <div class="end"><button class="btn" data-act="talk-go">${canTalk ? 'Konuşarak başla' : 'Başla'}</button>${canTalk ? '<button class="btn quiet" data-act="talk-type">Konuşamıyorum, yazarak gireyim</button>' : ''}</div>`);
 }
 function talkGo(typed) { quiz.run = Talk.start(today()); quiz.run.typed = typed; talkShow(); }
@@ -1204,7 +1228,7 @@ function talkShow(note) {
   quiz.at = run.answers.length;
   frame(`<p class="soft small part">Cümle ${run.answers.length + 1}</p>${card('İngilizcesini söyle', q.tr, q.lead ? `<p>Şöyle başla: <b lang="en">${esc(q.lead)}…</b></p>` : '')}
     ${note ? `<p class="warn">${note}</p>` : ''}<p id="clock" class="soft small"></p>
-    ${run.typed ? `<form id="talk-form"><input id="answer" aria-label="Cevabın" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done"><button class="btn">Tamam</button></form>`
+    ${run.typed ? `<form id="talk-form"><input id="answer" aria-label="Cevabın"${typeHint()} lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done"><button class="btn">Tamam</button></form>`
       : `<div id="out" role="status"></div><button class="btn" data-act="talk-mic">${icon('mikrofon')} <span>Konuş</span></button>`}
     <div class="end"><button class="btn quiet" data-act="talk-skip">Bilmiyorum</button>${run.typed ? '' : '<button class="link" data-act="talk-switch">Konuşamıyorum, yazarak devam edeyim</button>'}</div>`);
   if (run.typed) $('#answer').focus();
@@ -1218,9 +1242,9 @@ function talkShow(note) {
 }
 const talkSecs = () => { if (quiz.q.secs === null) quiz.q.secs = (Date.now() - quiz.q.shown) / 1000; };
 function talkMic(b) {
-  if (ear) return ear.stop();
-  const label = b.querySelector('span'), me = quiz.q; label.textContent = 'Dinliyorum, söyle';
-  listenMe({
+  if (ear) return earDone();
+  const label = b.querySelector('span'), me = quiz.q;
+  listenMe(b, {
     begin: talkSecs,
     done(texts) {
       if (!quiz || quiz.q !== me) return;
