@@ -81,13 +81,13 @@ function voices() {
   return (synth ? synth.getVoices() : []).filter(x => /^en/i.test(x.lang)).map((x, i) => [rank(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
 }
 if (synth) { pickVoice(); if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice); }
-function say(text, rate, { pitch = 1, more } = {}) {
+function say(text, rate, { pitch = 1, more, end } = {}) {
   if (!synth) return;
   if (!voice) pickVoice();
   if (!more) synth.cancel();
   const ready = READY.get(E.normEn(text));
   const u = new SpeechSynthesisUtterance(ready && ready.say || text);
-  u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice; u.rate = rate || .9; u.pitch = pitch;
+  u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice; u.rate = rate || .9; u.pitch = pitch; if (end) u.onend = end;
   synth.speak(u);
 }
 
@@ -1036,7 +1036,26 @@ function voicePick() {
 function voiceSet(uri) { keep('befu.ses', uri); pickVoice(); say("Hi there! This is how I'll sound when we talk.", 1); }
 function aiOpen(id) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, grammarLevel() || 'A1') }); aiShow(); aiVoice(); }
 // Başlangıçta biraz yavaş, B1'den sonra doğal hızda konuşur.
-const aiVoice = () => say(aiLast().text, /^A/.test(quiz.c.level) && !Sohbet.placing(quiz.c) ? .9 : 1);
+// Akıcı sohbette söz bitince mikrofon kendiliğinden açılır. iPhone mikrofonu dokunmadan açmaya güvenilir izin vermez, orada kişi basar.
+function aiVoice() {
+  const c = quiz.c, n = c.list.length, next = () => { const b = $('#full [data-act=yz-mic]'), a = $('#answer'); if (quiz && quiz.c === c && c.list.length === n && n && quiz.spoke && aiFlow() && !onPhone() && !ear && !synth.speaking && !synth.pending && b && a && !a.value && document.activeElement !== a && !document.hidden) aiMic(b); };
+  say(aiLast().text, /^A/.test(c.level) && !Sohbet.placing(c) ? .9 : 1, { end: next });
+}
+// Akıcı sohbet: söylenen cümle birkaç saniye görünür, dokunulmazsa kendiliğinden gider.
+const aiFlow = () => keep('befu.akis') !== '0', FLOW = 4;
+let aiTimer = 0;
+const aiHold = () => { clearInterval(aiTimer); aiTimer = 0; };
+function aiHeard() {
+  aiHold(); const out = $('#out'), a = $('#answer'), me = quiz.c, auto = aiFlow(); let left = FLOW;
+  const show = () => { out.innerHTML = `<p class="soft small">${aiTimer ? `Böyle duydum, ${left} saniye sonra gidiyor. <button class="link" data-act="yz-dur">Bekle</button>` : 'Böyle duydum. Sözün bitmediyse devam et, yanlışsa düzelt.'} <button class="link" data-act="yz-sil">Baştan söyle</button></p>`; };
+  if (auto) aiTimer = setInterval(() => {
+    if (!quiz || quiz.c !== me || !a.isConnected || full.hidden) return aiHold();
+    if (--left > 0) { const p = out.querySelector('p'); p.firstChild.textContent = `Böyle duydum, ${left} saniye sonra gidiyor. `; return; }
+    aiHold(); quiz.spoke = true; aiSay(a.value);
+  }, 1000);
+  quiz.spoke = true; show(); quiz.hold = () => { if (aiTimer) { aiHold(); show(); } };
+}
+const aiPause = () => { if (aiTimer && quiz && quiz.hold) quiz.hold(); };
 function placeIntro() {
   dropTake(); if (synth) synth.cancel(); openFull('yz', { items: Array(PLACE.turns) });
   frame(`${goat('selam')}<h1 class="ask">Sohbet ederek seviyeni bul</h1><p>Emma ile havadan sudan konuş. Hazır soru yok, söylediklerine göre konuyu derinleştirir ya da kolaylaştırır.</p>
@@ -1067,21 +1086,21 @@ function aiShow(note, draft = '') {
     ${note ? `<p class="warn" role="alert">${note}</p>` : ''}
     ${c.busy ? '' : wait ? '<button class="btn" data-act="yz-yine">Yeniden dene</button>' : done ? `<p>${Sohbet.placing(c) ? 'Sohbet tamam, seviyene bakabiliriz.' : 'Bu konuşma için cevap hakkın bitti.'}</p>` : `<div id="out" role="status"></div>${canTalk ? `<button class="btn" data-act="yz-mic">${icon('mikrofon')} <span>Konuş</span></button>` : ''}
       <form id="yz-form"><input id="answer" aria-label="Cevabın" placeholder="${canTalk ? 'ya da yaz' : onPhone() ? 'Klavyedeki mikrofonla söyle ya da yaz' : 'Cevabını yaz'}" lang="en" autocomplete="off" maxlength="${Sohbet.LONG}" enterkeyhint="send" value="${esc(draft)}"><button class="btn${canTalk ? ' quiet' : ''}">Gönder</button></form>
-      ${last.hint ? '<button class="link" data-act="yz-ipucu">Ne diyebilirim?</button>' : ''}`}
+      ${last.hint ? '<button class="link" data-act="yz-ipucu">Ne diyebilirim?</button>' : ''}${canTalk ? `<label class="check small"><input type="checkbox" id="akis"${aiFlow() ? ' checked' : ''}><span>Söyleyince kendiliğinden gönder</span></label>` : ''}`}
     ${c.busy ? '' : `<div class="end">${Sohbet.enough(c) ? `<button class="btn${done ? '' : ' quiet'}" data-act="yz-bitir">${Sohbet.placing(c) ? 'Bitir, seviyemi göster' : 'Bitir, hatalarımı göster'}</button>` : ''}</div>`}`);
   const rows = full.querySelectorAll('.msg'); if (c.list.length) rows[rows.length - 1].scrollIntoView({ block: 'center' });
 }
 function aiMic(b) {
   if (ear) return earDone();
-  if (synth) synth.cancel();
-  const label = b.querySelector('span'), me = quiz.c;
+  if (synth) synth.cancel(); aiHold();
+  const label = b.querySelector('span'), me = quiz.c, before = quiz.draft = $('#answer').value.trim(); $('#out').innerHTML = '';
   listenMe(b, {
     // Ses tanıma yanılabilir: kişi göndermeden önce yazıyı görür ve düzeltebilir.
-    done(texts) { if (!quiz || quiz.c !== me || !$('#answer')) return; $('#answer').value = texts[0]; label.textContent = 'Bir daha söyle'; b.classList.add('quiet'); $('#yz-form .btn').classList.remove('quiet'); $('#out').innerHTML = '<p class="soft small">Böyle duydum. Yanlışsa düzelt, sonra gönder.</p>'; $('#yz-form .btn').focus(); },
-    fail(text) { if (!quiz || quiz.c !== me || !$('#out')) return; if (canTalk) label.textContent = 'Konuş'; else b.remove(); $('#out').innerHTML = `<p class="warn">${text}</p>`; }
+    done(texts) { if (!quiz || quiz.c !== me || !$('#answer')) return; $('#answer').value = quiz.draft = (before ? before + ' ' + texts[0] : texts[0]).slice(0, Sohbet.LONG); label.textContent = 'Devam et'; b.classList.add('quiet'); $('#yz-form .btn').classList.remove('quiet'); aiHeard(); $('#yz-form .btn').focus({ preventScroll: true }); },
+    fail(text) { if (!quiz || quiz.c !== me || !$('#out')) return; if (canTalk) label.textContent = before ? 'Devam et' : 'Konuş'; else b.remove(); $('#out').innerHTML = `<p class="warn">${text}</p>`; }
   });
 }
-function aiSay(text) { stopEar(); if (Sohbet.say(quiz.c, text)) aiAsk(); }
+function aiSay(text) { stopEar(); aiHold(); quiz.draft = ''; if (Sohbet.say(quiz.c, text)) aiAsk(); }
 async function aiAsk() {
   const me = quiz, c = me.c; if (c.busy) return; c.busy = true; aiShow();
   let r = null, code = '';
@@ -1111,7 +1130,7 @@ async function writeAi(b) {
   b.nextElementSibling.remove(); b.remove(); box.innerHTML = `<h2>Yapay zekânın görüşü</h2><p>${esc(r.good)}</p>${aiFixes(r)}<p class="soft small">Bunları yapay zekâ yazdı, yanılabilir. Metnini düzeltip yeniden okutabilirsin.</p>`;
 }
 async function aiEnd() {
-  const me = quiz, c = me.c; if (c.busy) return; stopEar(); if (synth) synth.cancel();
+  const me = quiz, c = me.c; if (c.busy) return; stopEar(); aiHold(); if (synth) synth.cancel();
   c.busy = true; frame('<p role="status">Konuşmana bakıyor, birkaç saniye sürer…</p>');
   let r = null, code = '';
   try { const x = await Api.chat(Sohbet.body(c, true)); r = Sohbet.placing(c) ? Sohbet.verdict(x) : Sohbet.report(x); } catch (e) { code = e.code; }
@@ -1212,7 +1231,7 @@ function renewMic(note = '') {
 }
 function resumeMic() {
   let r = null; try { r = JSON.parse(sessionStorage.getItem(MIC_KEY)); sessionStorage.removeItem(MIC_KEY); } catch (e) { }
-  const show = r && r.quiz && { talk: () => talkShow(r.note), gunluk: () => drillShow(r.note), yz: () => aiShow(r.note), konusma: () => { quiz.at--; speakNext(); if (r.note) toast(r.note); } }[r.quiz.mode];
+  const show = r && r.quiz && { talk: () => talkShow(r.note), gunluk: () => drillShow(r.note), yz: () => aiShow(r.note, r.quiz.draft || ''), konusma: () => { quiz.at--; speakNext(); if (r.note) toast(r.note); } }[r.quiz.mode];
   if (!show || r.who !== store() || Date.now() - r.time > 60000 || $('#gate')) return;
   silent = r.silent; quiz = r.quiz; full.hidden = false; document.body.style.overflow = 'hidden'; show();
 }
@@ -1365,7 +1384,7 @@ function talkEnd() {
 }
 const readActs = {
   gunluk: drillOpen, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
-  seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
+  seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), 'yz-dur': aiPause, 'yz-sil': () => { aiHold(); quiz.draft = ''; $('#answer').value = ''; aiMic($('[data-act=yz-mic]')); }, yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
   'yz-tr': b => { const m = b.closest('.msg').querySelector('em'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }, 'yz-ipucu': b => { b.outerHTML = `<p>Örneğin: <span lang="en">${esc(aiLast().hint)}</span></p>`; },
   yazma: writeHome, 'yaz-ac': b => writeOpen(b.dataset.id), 'yaz-ornek': writeSample, 'yaz-not': writeNote, 'yaz-dinle': () => say(quiz.w.sample, .9),
   is: workHome, ielts: ieltsHome, 'ielts-ac': b => ieltsOpen(b.dataset.id), 'ielts-tfn': b => b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)), 'ielts-bitir': ieltsCheck, 'ielts-dinle': ieltsPlay,
@@ -2294,8 +2313,11 @@ document.addEventListener('input', e => { if (e.target.id === 'search') { query 
   if (e.target.id === 'note-search') { noteQuery = e.target.value; $('#note-rows').innerHTML = noteRows(); }
   if (e.target.id === 'n-title' || e.target.id === 'n-text') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 600); }
 });
+// Kişi yazıyı düzeltmeye başlarsa kendiliğinden gönderme durur.
+for (const k of ['focusin', 'input']) document.addEventListener(k, e => { if (e.target.id === 'answer') { aiPause(); if (k === 'input' && quiz) quiz.spoke = false; } });
 document.addEventListener('change', e => {
   if (e.target.id === 'ses') return voiceSet(e.target.value);
+  if (e.target.id === 'akis') { keep('befu.akis', e.target.checked ? '1' : '0'); return aiPause(); }
   if (e.target.id === 'pw-show') $('#password').type = e.target.checked ? 'text' : 'password';
   if (e.target.id === 'push-toggle') setPush(e.target);
   if (e.target.id === 'share-progress') setSharing(e.target);
