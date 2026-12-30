@@ -34,5 +34,17 @@ eq('bozuk kayıt', [Lesson.clean({ id: 'epast', steps: 'x', n: -1 }), Lesson.cle
   const x = Engine.empty(), box = Sync.blank(), rows = s.lessons.map(l => ({ kind: 'lesson', id: l.id, data: l, updated: 5, deleted: false, synced_at: '2026-01-01' })); Sync.merge(box, x, rows, 9); eq('öteki cihaza geçer', x.lessons.length, s.lessons.length); }
 eq('özet alanları', Sohbet.report({ good: 'İyi', next: '', fixes: [{ said: 'a', better: 'b', why: '', topic: 'past' }, { said: 'c', better: 'd', why: '', topic: 'yok' }], words: [1, 2, 3, 4, 5], used: ['prep'] }), { good: 'İyi', next: '', fixes: [{ said: 'a', better: 'b', why: '', topic: 'past' }, { said: 'c', better: 'd', why: '' }], words: [1, 2, 3, 4], used: ['prep'] });
 { const c = Sohbet.start('kafe', 'A1', [], ['past']); Sohbet.say(c, 'Hi'); eq('odak gövdede', Sohbet.body(c).focus, ['past']); }
+{ const st = Engine.empty(), raw = { asks: [{ en: 'We met on Monday.', tr: 'Pazartesi buluştuk.', also: ['On Monday we met.', 5], why: 'on' }, { en: 'We met on Monday.', tr: 'yine' }, { en: 'Hi. Go now.', tr: 'x' }, { en: 'She is at home.', tr: '' }, null, { en: 'Is he good at chess?', tr: 'Satrançta iyi mi?' }] }, qs = Drill.made(raw, 'prep');
+  eq('yazılan cümleler', qs.map(q => [q.tr, q.accept, q.topic]), [['Pazartesi buluştuk.', ['We met on Monday.', 'On Monday we met.'], 'prep'], ['Satrançta iyi mi?', ['Is he good at chess?'], 'prep']]);
+  eq('bozuk yanıt', [Drill.made(null, 'prep'), Drill.made({ asks: 'x' }, 'prep')], [[], []]);
+  Drill.keepFixes(st, [{ said: 'I am in home', better: 'I am at home', why: 'w', topic: 'prep' }], 100);
+  const run = Drill.start(st, Drill.memo(null, st), 'A2', () => .5, Gap.mine(st, 'prep').map(l => l.id), qs); eq('karışık tur', [run.size, run.items.every(id => Drill.ask(run, id))], [3, true]);
+  eq('öteki doğru cevap', Drill.right(qs[0], ['on monday we met']), true);
+  Drill.mark(st, qs[0].id, false, 101, qs[0]); Drill.mark(st, qs[1].id, true, 101, qs[1]); const l = Lesson.record(st, qs[0].id) || st.lessons.find(x => x.id === qs[0].id);
+  eq('kaçırılan kaydolur', [st.lessons.length, l.made, l.also], [2, true, ['On Monday we met.']]); eq('kayıttan geri gelir', Lesson.clean(JSON.parse(JSON.stringify(l))), l);
+  eq('istekte yalnızca kendi hataları', Gap.wish(st, 'prep', 'A2', ['spill']), { drill: 'prep', level: 'A2', said: [{ said: 'I am in home', better: 'I am at home' }], words: ['spill'] });
+  const again = Drill.start(st, Drill.memo(null, st), 'A2', () => .5, [l.id]); eq('sonra yeniden sorulur', [Drill.ask(again, l.id).tr, Drill.ask(again, l.id).made], ['Pazartesi buluştuk.', true]);
+  Drill.mark(st, l.id, true, 102, qs[0]); eq('bilince silinir', st.lessons.length, 1);
+  delete st.lessons[0].topic; eq('eski kayıt bir kez sayılır', [Gap.seed(st), Gap.open(st, 102).length], [true, 1]); st.lessons = st.lessons.filter(x => x.id[0] !== 'e'); eq('kaldırılan geri gelmez', Gap.seed(st), false); }
 print(`eksik: ${passed} geçti, ${failed} hata`);
 if (failed) throw new Error('test başarısız');

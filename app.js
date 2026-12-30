@@ -1057,11 +1057,12 @@ function writeNote(b) {
 }
 
 /* Yapay zekâ ile sohbet: yalnızca giriş yapmış kişiye, sunucu hazırsa görünür. Konuşma saklanmaz. */
+let drillOn = false; // eksiğe özel yeni cümle yazabiliyor mu?
 let chatOn = null, readOn = false; // null: sorulmadı, false: kapalı, true: açık. readOn: yazma görevlerini de okur
 let placeOn = false, ownOn = false, wordsOn = false;
 function chatAsk() {
   if (chatOn !== null || !CONFIG.sohbet || !signedIn()) return;
-  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; wordsOn = chatOn && !!r.words; placeOn = chatOn && !!r.level; if (chatOn && full.hidden && ['home', 'tests', 'words'].includes(tab)) render(); }, () => { chatOn = null; });
+  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; wordsOn = chatOn && !!r.words; drillOn = chatOn && !!r.drill; placeOn = chatOn && !!r.level; if (chatOn && full.hidden && ['home', 'tests', 'words'].includes(tab)) render(); }, () => { chatOn = null; });
 }
 // Sohbetle seviye tespiti açık mı?
 function askChat() { chatAsk(); return placeOn && signedIn(); }
@@ -1355,12 +1356,12 @@ function listenMe(b, { begin, done, fail }) {
 const drillMemo = () => { let m = null; try { m = JSON.parse(keep(store() + '.konus')); } catch (e) { } return Drill.memo(m, state); };
 /* Eksiklerim: yapay zekânın bulduğu konular ve her biri için üç adım */
 const gapSeen = g => { const d = today() - g.seen; return `${g.n} kez görüldü, en son ${d < 1 ? 'bugün' : d === 1 ? 'dün' : `${d} gün önce`}`; };
-const STEP = { [Gap.LESSON]: ['Dersi çalış', 'calis'], [Gap.DRILL]: ['Kendi cümlelerini düzelt', 'mikrofon'], [Gap.TALK]: ['Sohbette doğru kullan', 'sohbet'] };
+const STEP = { [Gap.LESSON]: ['Dersi çalış', 'calis'], [Gap.DRILL]: ['Alıştırma yap', 'mikrofon'], [Gap.TALK]: ['Sohbette doğru kullan', 'sohbet'] };
 function gapHome(show) {
   dropTake(); if (synth) synth.cancel(); openFull('view'); quiz.at = quiz.items.length;
   const level = grammarLevel(), open = Gap.open(state, today()), done = Gap.closed(state), first = open.some(g => g.key === show) ? show : open.length && open[0].key;
-  const about = (g, s) => s === Gap.LESSON ? `${lessonNo(Lesson.get(Gap.lesson(g.key, level)))}. ders: ${esc(Lesson.get(Gap.lesson(g.key, level)).title)}` : s === Gap.DRILL ? `${Gap.asks(state, g.key, level).length} cümle, en az yüzde 70 doğru` : chatLive() ? 'Yapay zekâ sana bunun için fırsat yaratır' : 'Giriş yapınca açılır';
-  const own = g => state.lessons.filter(l => l.id[0] === 'h' && Gap.topic(l) === g.key).slice(-3).reverse();
+  const about = (g, s) => s === Gap.LESSON ? `${lessonNo(Lesson.get(Gap.lesson(g.key, level)))}. ders: ${esc(Lesson.get(Gap.lesson(g.key, level)).title)}` : s === Gap.DRILL ? chatLive() && drillOn ? `Sana özel yazılan ${Drill.SIZE} cümle, en az yüzde 70 doğru` : `${Gap.asks(state, g.key, level).length} cümle, en az yüzde 70 doğru` : chatLive() ? 'Yapay zekâ sana bunun için fırsat yaratır' : 'Giriş yapınca açılır';
+  const own = g => Gap.mine(state, g.key).filter(l => !l.made).slice(0, 3);
   const one = g => { const at = Gap.next(state, g.key, level), list = Gap.steps(state, g.key, level);
     return `<details class="unit"${g.key === first ? ' open' : ''}><summary><i class="ring" style="--p:${Math.round(100 * list.filter(s => g.steps & s).length / list.length)}%"><b>${list.filter(s => g.steps & s).length}/${list.length}</b></i><span><strong>${esc(Gap.name(g.key))}</strong>${gapSeen(g)}</span>${icon('ileri')}</summary><p>${esc(Gap.about(g.key))}</p>
       <ol class="rows ders">${list.map((s, i) => { const d = g.steps & s; return `<li><button data-act="eksik-adim" data-id="${g.key}" data-step="${s}"><i class="${d ? 'on' : s === at ? 'now' : ''}">${d ? icon('tamam') : i + 1}</i><span><strong>${STEP[s][0]}</strong>${about(g, s)}</span>${icon(STEP[s][1])}</button></li>`; }).join('')}</ol>
@@ -1373,8 +1374,19 @@ function gapHome(show) {
 function gapStep(k, step) {
   const level = grammarLevel(); if (!Gap.has(k)) return gapHome();
   if (step === Gap.LESSON) return lessonActs.ders({ dataset: { id: Gap.lesson(k, level) } });
-  if (step === Gap.DRILL) return drillOpen(Gap.asks(state, k, level), k);
+  if (step === Gap.DRILL) return gapDrill(k);
   chatLive() ? aiOpen('serbest', [k]) : toast('Bu adım için giriş yapman ve internete bağlı olman gerekiyor');
+}
+// Bekleyen hatalı cümlelerinin yanına yapay zekâ o konuda yeni cümleler yazar. Yazamazsa dersin cümleleri sorulur.
+async function gapDrill(k) {
+  const level = grammarLevel(), old = Gap.asks(state, k, level);
+  if (!chatLive() || !drillOn) return drillOpen(old, k);
+  dropTake(); openFull('view'); const me = quiz, box = store(); me.at = me.items.length;
+  frame(`${goat('dusun')}<h1 class="ask">${esc(Gap.name(k))}</h1><p role="status">Yapay zekâ, takıldığın yerlere bakıp sana özel cümleler yazıyor. 10-20 saniye sürebilir.</p><div class="end"><button class="btn quiet" data-act="eksik-eski" data-id="${k}">Beklemeden dersin cümleleriyle başla</button></div>`);
+  let extra = []; try { extra = Drill.made(await Api.chat(Gap.wish(state, k, level, aiWords())), k); } catch (e) {}
+  if (quiz !== me || full.hidden || store() !== box) return;
+  if (extra.length < 4) { toast('Yeni cümle yazamadı, dersin cümleleriyle başlıyoruz'); return drillOpen(old, k); }
+  drillOpen(Gap.mine(state, k).slice(0, 3).map(l => l.id), k, extra);
 }
 // Biten adımı kısaca söyler
 const gapLine = (k, shut) => `<p class="note">${icon('hedef')}<span><b>${esc(Gap.name(k))}</b> ${shut ? 'eksiğini kapattın.' : 'eksiğinde bir adım tamam.'} <button class="link" data-act="eksikler" data-id="${k}">Eksiklerim</button></span></p>`;
@@ -1385,7 +1397,7 @@ const faultCount = () => drillMemo().miss.length;
 function faultHome() {
   dropTake(); if (synth) synth.cancel(); openFull('view'); quiz.at = quiz.items.length;
   faults = Drill.groups(state, (a, b, l) => { const k = Gap.topic(l); return [k, Gap.lesson(k, grammarLevel())]; }); const n = faults.reduce((a, g) => a + g.ids.length, 0), run = { fixes: {} };
-  const line = id => { const l = Lesson.record(state, id), q = l && l.better ? null : Drill.ask(run, id); return q ? `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.accept[0])}</strong></li>` : `<li><small>Sen: <span lang="en">${esc(l.said)}</span></small><strong lang="en">${esc(l.better)}</strong>${esc(l.why)}<button class="link" data-act="hata-unut" data-id="${esc(id)}" aria-label="Listeden çıkar: ${esc(l.better)}">Listeden çıkar</button></li>`; };
+  const line = id => { const l = Lesson.record(state, id), q = l && l.better ? null : Drill.ask(run, id); return q ? `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.accept[0])}</strong></li>` : `<li><small>${l.made ? esc(l.said) : `Sen: <span lang="en">${esc(l.said)}</span>`}</small><strong lang="en">${esc(l.better)}</strong>${esc(l.why)}<button class="link" data-act="hata-unut" data-id="${esc(id)}" aria-label="Listeden çıkar: ${esc(l.better)}">Listeden çıkar</button></li>`; };
   const lesson = g => { const l = g.lesson && Lesson.get(g.lesson); return l ? `<button class="btn quiet" data-act="ders" data-id="${l.id}">${lessonNo(l)}. derse bak: ${esc(l.title)}</button>` : ''; };
   frame(n ? `${card('Hatalarım', `${n} cümle`, `<p>${faults.length > 1 ? `En çok takıldığın: ${esc(faultName(faults[0]))}` : esc(faultName(faults[0]))}</p>`)}
     <p>Doğru söylediğin cümle listeden çıkar.</p><button class="btn" data-act="hata-calis">${Math.min(n, Drill.SIZE)} cümle çalış</button>
@@ -1395,10 +1407,10 @@ function faultHome() {
 }
 const faultName = g => g.fix ? Gap.name(g.key) : `${lessonNo(Lesson.get(g.lesson))}. ders: ${Lesson.get(g.lesson).title}`;
 function faultRun(b) { const g = b.dataset.id && faults[+b.dataset.id], ids = g ? g.ids : drillMemo().miss; if (ids.length) drillOpen(ids); }
-function drillOpen(only, gap) {
-  dropTake(); const memo = drillMemo(), run = Drill.start(state, memo, grammarLevel(), Math.random, only);
+function drillOpen(only, gap, extra) {
+  dropTake(); const memo = drillMemo(), run = Drill.start(state, memo, grammarLevel(), Math.random, only, extra);
   openFull('gunluk', { items: Array(run.size), run, memo, only, gap, typed: !canTalk });
-  frame(`<div class="says">${goat('selam')}<p>${run.size} cümle. Türkçesini gör, İngilizcesini ${canTalk ? 'söyle' : 'yaz'}. Takıldığın cümle sonda ve sonraki günlerde yeniden gelir.</p></div><h1 class="ask">${gap ? esc(Gap.name(gap)) : only ? 'Hatalarını çalış' : 'Günün konuşması'}</h1>
+  frame(`<div class="says">${goat('selam')}<p>${run.size} cümle. Türkçesini gör, İngilizcesini ${canTalk ? 'söyle' : 'yaz'}. Takıldığın cümle sonda ve sonraki günlerde yeniden gelir.${extra ? ' Yeni cümleleri yapay zekâ yazdı, yanılabilir.' : ''}</p></div><h1 class="ask">${gap ? esc(Gap.name(gap)) : only ? 'Hatalarını çalış' : 'Günün konuşması'}</h1>
     ${only ? '' : memo.miss.length ? `<p>Önceki günlerden ${memo.miss.length} cümle tekrar bekliyor.</p>` : ''}
     ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir. Bunun için sesini üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : `<p class="warn">${noTalk()}</p>`}
     <div class="end"><button class="btn" data-act="gunluk-basla">Başla</button>${canTalk ? '<button class="btn quiet" data-act="gunluk-yaz">Konuşamıyorum, yazayım</button>' : ''}</div>`);
@@ -1436,19 +1448,19 @@ function drillSettle(ok, x) {
   const goal = x && x.part ? x.goal : s.q.accept[0], first = run.at < run.size;
   const half = !ok && !!x && !!x.said && Talk.almost(x.goal, x.said);
   Drill.answer(run, quiz.memo, ok, half); keep(store() + '.konus', JSON.stringify({ seen: quiz.memo.seen }));
-  if (first) { Drill.mark(state, s.q.id, ok, today()); const d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 }; d[ok ? 'right' : 'wrong']++; save(); }
-  const why = s.q.fix ? esc(s.q.why) : fmt(Lesson.get(s.q.id.split('-')[0]).notes[s.q.note]), quiet = voice && !quiz.typed && onPhone(); // iPhone'da araya giren ses sonraki dinlemeyi bozabilir
-  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : half ? 'half' : ''}"><p>${ok ? 'Doğru' : half ? 'Neredeyse doğru, yarım puan. Doğrusu' : 'Doğrusu'}</p><strong lang="en">${esc(goal)}</strong>${!ok && x && x.said ? `<p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p>` : ''}${ok ? '' : `<p>${why}</p>`}${s.q.fix && !ok ? `<button class="link" data-act="gunluk-unut" data-id="${s.q.id}">Bu düzeltme yanlış, bir daha sorma</button>` : ''}</div>`;
+  if (first) { Drill.mark(state, s.q.id, ok, today(), s.q); const d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 }; d[ok ? 'right' : 'wrong']++; save(); }
+  const ai = s.q.fix || s.q.made, why = ai ? esc(s.q.why) : fmt(Lesson.get(s.q.id.split('-')[0]).notes[s.q.note]), quiet = voice && !quiz.typed && onPhone(); // iPhone'da araya giren ses sonraki dinlemeyi bozabilir
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : half ? 'half' : ''}"><p>${ok ? 'Doğru' : half ? 'Neredeyse doğru, yarım puan. Doğrusu' : 'Doğrusu'}</p><strong lang="en">${esc(goal)}</strong>${!ok && x && x.said ? `<p>${quiz.typed ? 'Yazdığın' : 'Duyduğum'}: <span lang="en">${esc(x.said)}</span></p>` : ''}${ok ? '' : `<p>${why}</p>`}${ai && !ok ? `<button class="link" data-act="gunluk-unut" data-id="${s.q.id}">${s.q.made ? 'Bu cümle' : 'Bu düzeltme'} yanlış, bir daha sorma</button>` : ''}</div>`;
   $('#act').innerHTML = `${ok || quiz.typed ? '' : `<button class="btn quiet" data-act="gunluk-mic">${icon('mikrofon')} <span>Doğrusunu sesli tekrar et</span></button><div id="again" role="status"></div>`}${quiet ? `<button class="btn quiet" data-act="say" data-text="${esc(goal)}" style="margin-top:10px">${icon('ses')} Dinle</button>` : ''}<button class="btn" data-act="gunluk-sonra" style="margin-top:10px">Devam</button>`;
   if (!quiet) say(goal, .9);
 }
 function drillEnd() {
   const run = quiz.run, n = run.size; quiz.at = quiz.items.length;
   let step = ''; if (quiz.gap) { const ok = run.right + (run.half || 0) / 2 >= n * .7; step = ok ? gapLine(quiz.gap, Gap.did(state, quiz.gap, Gap.DRILL, today(), grammarLevel())) : '<p>Adımın tamam sayılması için yüzde 70 gerekiyor. Bir kez daha dene.</p>'; if (ok) save(); }
-  const left = [...new Set(run.items.slice(n))].map(id => Drill.ask(run, id)).filter(q => !q.fix || Lesson.record(state, q.id));
+  const left = [...new Set(run.items.slice(n))].map(id => Drill.ask(run, id)).filter(q => !(q.fix || q.made) || Lesson.record(state, q.id));
   frame(`${card(goat(run.right >= n * .7 ? 'sevinc' : 'destek') + 'Bitti', `${run.right} / ${n} cümle`, `${run.half ? `<p>${run.half} cümle de neredeyse doğru, yarım puan aldı.</p>` : ''}<p>${left.length ? 'Kaçırdıkların sonraki günlerde yeniden gelecek.' : 'Hepsi doğru.'}</p>`)}${n < 5 ? '' : bump(quiz.typed ? 'pg' : 'ps', 10 * (run.right + (run.half || 0) / 2) / n)}${step}
     ${left.length ? `<h2>Yeniden gelecekler</h2><ul class="rows plain">${left.map(q => `<li><small>${esc(q.tr)}</small><strong lang="en">${esc(q.accept[0])}</strong></li>`).join('')}</ul>` : ''}
-    <div class="end">${quiz.gap ? `<button class="btn" data-act="eksikler" data-id="${quiz.gap}">Eksiklerime dön</button>` : quiz.only ? '<button class="btn" data-act="hatalar">Hatalarıma dön</button>' : `<button class="btn quiet" data-act="gunluk">${Drill.SIZE} cümle daha</button>`}<button class="btn quiet" data-act="close">Bitir</button></div>`);
+    <div class="end">${quiz.gap ? `<button class="btn" data-act="eksikler" data-id="${quiz.gap}">Eksiklerime dön</button>${drillOn ? `<button class="btn quiet" data-act="eksik-adim" data-id="${quiz.gap}" data-step="${Gap.DRILL}">Yeni cümlelerle devam et</button>` : ''}` : quiz.only ? '<button class="btn" data-act="hatalar">Hatalarıma dön</button>' : `<button class="btn quiet" data-act="gunluk">${Drill.SIZE} cümle daha</button>`}<button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
 
 /* Konuşma testi */
@@ -1507,7 +1519,7 @@ function talkEnd() {
     <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">${begun() ? 'Sıradaki ders' : 'Sana uygun ilk ders'}: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
 const readActs = {
-  gunluk: () => drillOpen(), eksikler: b => gapHome(b.dataset.id), 'eksik-adim': b => gapStep(b.dataset.id, +b.dataset.step || Gap.next(state, b.dataset.id, grammarLevel())), 'eksik-sil': b => { state.lessons = state.lessons.filter(l => l.id !== 'e' + b.dataset.id); save(); gapHome(); toast('Kaldırıldı'); }, 'oneri-ekle': b => tipDone(b, true), 'oneri-gec': b => tipDone(b, false), hatalar: faultHome, 'hata-calis': faultRun, 'hata-unut': b => { Drill.forget(state, [b.dataset.id]); save(); const g = faults.findIndex(g => g.ids.includes(b.dataset.id)), key = g < 0 ? '' : faults[g].key; faultHome(); const i = faults.findIndex(x => x.key === key); if (i >= 0) { const d = document.querySelectorAll('.fault')[i]; d.open = true; d.querySelector('summary').focus(); } toast('Listeden çıkarıldı'); }, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
+  gunluk: () => drillOpen(), eksikler: b => gapHome(b.dataset.id), 'eksik-adim': b => gapStep(b.dataset.id, +b.dataset.step || Gap.next(state, b.dataset.id, grammarLevel())), 'eksik-eski': b => drillOpen(Gap.asks(state, b.dataset.id, grammarLevel()), b.dataset.id), 'eksik-sil': b => { state.lessons = state.lessons.filter(l => l.id !== 'e' + b.dataset.id); save(); gapHome(); toast('Kaldırıldı'); }, 'oneri-ekle': b => tipDone(b, true), 'oneri-gec': b => tipDone(b, false), hatalar: faultHome, 'hata-calis': faultRun, 'hata-unut': b => { Drill.forget(state, [b.dataset.id]); save(); const g = faults.findIndex(g => g.ids.includes(b.dataset.id)), key = g < 0 ? '' : faults[g].key; faultHome(); const i = faults.findIndex(x => x.key === key); if (i >= 0) { const d = document.querySelectorAll('.fault')[i]; d.open = true; d.querySelector('summary').focus(); } toast('Listeden çıkarıldı'); }, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
   seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), 'yz-dur': aiPause, 'yz-kelime': b => { const w = E.find(state, b.dataset.en); if (w) toast(`${w.en}: ${w.tr}`); }, 'yz-kendim': () => { $('#yz-kendi').scrollIntoView({ block: 'center' }); $('#sahne-yaz').focus({ preventScroll: true }); }, 'yz-sil': () => { aiHold(); quiz.draft = ''; $('#answer').value = ''; aiMic($('[data-act=yz-mic]')); }, yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
   'yz-tr': b => { const m = b.closest('.msg').querySelector('em'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }, 'yz-ipucu': b => { b.outerHTML = `<p>Örneğin: <span lang="en">${esc(aiLast().hint)}</span></p>`; },
   yazma: writeHome, 'yaz-ac': b => writeOpen(b.dataset.id), 'yaz-ornek': writeSample, 'yaz-not': writeNote, 'yaz-dinle': () => say(quiz.w.sample, .9),

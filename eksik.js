@@ -54,8 +54,8 @@ var Gap = (function () {
   // Eksik takibinden önce kaydedilmiş düzeltmeler bir kez sayılır
   function seed(state) {
     if (state.lessons.some(l => l.id[0] === 'e')) return false;
-    const old = state.lessons.filter(l => l.id[0] === 'h'); if (!old.length) return false;
-    for (const l of old.sort((a, b) => a.done - b.done)) note(state, [l], l.done);
+    const old = state.lessons.filter(l => l.id[0] === 'h' && !l.topic && !l.made); if (!old.length) return false;
+    for (const l of old.sort((a, b) => a.done - b.done)) { note(state, [l], l.done); l.topic = topic(l); }
     return true;
   }
   // Çok görülen ve yakında görülen başa gelir
@@ -74,8 +74,11 @@ var Gap = (function () {
   }
   const lessonDone = (state, lessonId, today, level) => open(state, today).filter(g => lessonIds(g.key).includes(lessonId)).forEach(g => did(state, g.key, LESSON, today, level));
   // Önce kişinin kendi hatalı cümleleri, sonra o konunun dersinden cümleler
+  const mine = (state, k) => state.lessons.filter(l => l.id[0] === 'h' && topic(l) === k).sort((a, b) => b.done - a.done);
+  // Yapay zekâya yeni cümle yazdırma isteği: konu, seviye ve kişinin o konudaki son hataları
+  const wish = (state, k, level, words) => ({ drill: k, level: level || 'A1', said: mine(state, k).filter(l => !l.made).slice(0, 4).map(l => ({ said: l.said.slice(0, 200), better: l.better })), words });
   function asks(state, k, level) {
-    const own = state.lessons.filter(l => l.id[0] === 'h' && topic(l) === k).sort((a, b) => b.done - a.done).map(l => l.id).slice(0, 4), l = lesson(k, level);
+    const own = mine(state, k).map(l => l.id).slice(0, 4), l = lesson(k, level);
     return [...own, ...(l ? Lesson.get(l).asks.filter(q => (q.type === 'c' || q.type === 'b') && q.tr).map(q => q.id) : [])].slice(0, Drill.SIZE);
   }
   // Sohbette yapay zekânın fırsat yaratacağı konular
@@ -110,5 +113,5 @@ var Gap = (function () {
     if (r.id[0] === 'e') return { ...base, n: Math.max(1, n(r.n)), seen: n(r.seen), steps: n(r.steps) & ALL };
     const en = text(r.en, 40), tr = text(r.tr, 80); return en && tr ? { ...base, en, tr, ex: text(r.ex, 200), why: text(r.why, 300), no: r.no === true } : null;
   }
-  return { LESSON, DRILL, TALK, ALL, has, lesson, topic, note, seed, open, closed, steps, next, did, lessonDone, asks, focus, used, worked, suggest, words, clean, name: k => GAPS[k][0], about: k => GAPS[k][1] };
+  return { LESSON, DRILL, TALK, ALL, has, lesson, topic, note, seed, open, closed, steps, next, did, lessonDone, asks, mine, wish, focus, used, worked, suggest, words, clean, name: k => GAPS[k][0], about: k => GAPS[k][1] };
 })();

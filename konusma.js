@@ -141,29 +141,44 @@ var Form = (function () {
 var Drill = (function () {
   const SIZE = 8, OLD = 4, SEEN = 200;   // OLD: bir günde en fazla bu kadar eski yanlış gelir
   const fits = q => !!q && (q.type === 'c' || q.type === 'b') && !!q.tr;
-  function mark(state, id, ok, today) {
-    if (isFix(id)) { if (ok) forget(state, [id]); else { const l = state.lessons.find(x => x.id === id); if (l) l.done = today; } return; }
+  // q: yapay zekânın yazdığı yeni soru; kaçırılırsa kaydedilir ki yeniden sorulabilsin
+  function mark(state, id, ok, today, q) {
+    if (isFix(id)) { if (ok) forget(state, [id]); else { const l = state.lessons.find(x => x.id === id); if (l) l.done = today; else if (q && q.made) { state.lessons.push(Lesson.clean({ id, done: today, said: q.tr, better: q.accept[0], also: q.accept.slice(1), why: q.why, topic: q.topic, made: true })); trim(state); } } return; }
     state.lessons = state.lessons.filter(l => l.id !== 'm' + id);
     if (!ok) state.lessons.push({ id: 'm' + id, done: today, stage: 0, due: 0 });
   }
   // Yapay zekânın düzelttiği cümleler: { id: 'h' + özet, said: kişinin sözü, better: doğrusu, why }. Kısa ve tek cümle olanlar alınır.
   const FIXES = 40;
   const isFix = id => id[0] === 'h';
+  const fixId = en => { let h = 5381; for (const c of Lesson.plain(en)) h = (h * 33 + c.codePointAt(0)) >>> 0; return 'h' + h.toString(36); };
+  function trim(state) {
+    const all = state.lessons.filter(l => isFix(l.id)).sort((a, b) => a.done - b.done), old = all.slice(0, Math.max(0, all.length - FIXES)).map(l => l.id);
+    state.lessons = state.lessons.filter(l => !old.includes(l.id));
+  }
   function keepFixes(state, list, today) {
     const ids = [];
     for (const f of list) {
       const n = f.better.trim().split(/\s+/).length;
       if (n < 2 || n > 14 || /[.!?]\s+\S/.test(f.better) || Lesson.plain(f.said) === Lesson.plain(f.better)) continue;
-      let h = 5381; for (const c of Lesson.plain(f.better)) h = (h * 33 + c.codePointAt(0)) >>> 0;
-      const l = Lesson.clean({ id: 'h' + h.toString(36), done: today, said: f.said, better: f.better, why: f.why, topic: f.topic });
+      const l = Lesson.clean({ id: fixId(f.better), done: today, said: f.said, better: f.better, why: f.why, topic: f.topic });
       state.lessons = state.lessons.filter(x => x.id !== l.id); state.lessons.push(l); ids.push(l.id);
     }
-    const all = state.lessons.filter(l => isFix(l.id)).sort((a, b) => a.done - b.done), old = all.slice(0, Math.max(0, all.length - FIXES)).map(l => l.id);
-    state.lessons = state.lessons.filter(l => !old.includes(l.id));
-    return ids;
+    trim(state); return ids;
   }
   const forget = (state, ids) => { state.lessons = state.lessons.filter(l => !(isFix(l.id) && ids.includes(l.id))); };
-  const fixAsk = l => ({ id: l.id, fix: true, tr: l.said, accept: [l.better], why: l.why });
+  // made: yapay zekânın eksiğe özel yazdığı cümle, said Türkçesidir. fix: kişinin kendi hatalı cümlesi.
+  const fixAsk = l => l.made ? { id: l.id, made: true, tr: l.said, accept: [l.better, ...(l.also || [])], why: l.why, topic: l.topic } : { id: l.id, fix: true, tr: l.said, accept: [l.better], why: l.why };
+  // Sunucudan gelen alıştırma cümleleri; biçimi uymayan atılır
+  function made(r, topic) {
+    const line = (x, n) => typeof x === 'string' && x.trim() && x.length <= n && !/[.!?]\s+\S/.test(x) ? x.trim() : '', out = [];
+    for (const a of r && Array.isArray(r.asks) ? r.asks : []) {
+      const en = line(a && a.en, 120), tr = typeof (a && a.tr) === 'string' ? a.tr.trim().slice(0, 200) : '', n = en.split(/\s+/).length;
+      if (!en || !tr || n < 3 || n > 14 || Lesson.plain(en) === Lesson.plain(tr)) continue;
+      const q = fixAsk({ id: fixId(en), made: true, said: tr, better: en, also: (Array.isArray(a.also) ? a.also : []).map(x => line(x, 120)).filter(Boolean).slice(0, 4), why: typeof a.why === 'string' ? a.why.trim().slice(0, 400) : '', topic });
+      if (!out.some(x => x.id === q.id)) out.push(q);
+    }
+    return out;
+  }
   const missed = state => state.lessons.filter(l => isFix(l.id) || (l.id[0] === 'm' && fits(Lesson.ask(l.id.slice(1))))).sort((a, b) => a.done - b.done).map(l => isFix(l.id) ? l.id : l.id.slice(1));
   const ask = (run, id) => run.fixes[id] || Lesson.ask(id);
   const memo = (m, state) => ({ miss: missed(state), seen: m && Array.isArray(m.seen) ? m.seen.filter(x => typeof x === 'string').slice(-SEEN) : [] });
@@ -182,14 +197,16 @@ var Drill = (function () {
     return Object.values(by).sort((a, b) => b.ids.length - a.ids.length);
   }
   // only verilirse yalnızca o cümleler sorulur
-  function start(state, m, level, rnd, only) {
+  // extra: made ile gelen yeni cümleler, only'nin yanında sorulur
+  function start(state, m, level, rnd, only, extra = []) {
     // Eski yanlışların yarısı yapay zekânın düzelttiklerine ayrılır, ders cümleleri çoksa da sıra gelsin
     const mine = m.miss.filter(isFix).slice(0, OLD / 2), old = [...mine, ...m.miss.filter(id => !mine.includes(id))].slice(0, OLD), last = id => m.seen.lastIndexOf(id);
     const rest = Engine.shuffle(pool(state, level).filter(id => !m.miss.includes(id)), rnd).sort((a, b) => last(a) - last(b));
     // Aynı dersten art arda çok cümle gelmesin
     const by = {}, fresh = rest.filter(id => { const l = id.split('-')[0]; by[l] = (by[l] || 0) + 1; return by[l] <= 2; });
-    const items = only ? only.slice(0, SIZE) : [...old, ...[...fresh, ...rest.filter(id => !fresh.includes(id))].slice(0, SIZE - old.length)];
+    const items = only ? [...new Set([...only, ...extra.map(q => q.id)])].slice(0, SIZE) : [...old, ...[...fresh, ...rest.filter(id => !fresh.includes(id))].slice(0, SIZE - old.length)];
     const fixes = {}; for (const l of state.lessons) if (items.includes(l.id) && isFix(l.id)) fixes[l.id] = fixAsk(l);
+    for (const q of extra) if (items.includes(q.id) && !fixes[q.id]) fixes[q.id] = q;
     return { items: Engine.shuffle(items, rnd), size: items.length, at: 0, right: 0, half: 0, fixes };
   }
   const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -209,5 +226,5 @@ var Drill = (function () {
     if (first) { m.seen.push(id); if (m.seen.length > SEEN) m.seen.shift(); m.miss = m.miss.filter(x => x !== id); if (ok) run.right++; else { if (half) run.half++; m.miss.push(id); run.items.push(id); } }
     run.at++;
   }
-  return { SIZE, groups, keepFixes, forget, ask, memo, mark, pool, start, right, near, answer };
+  return { SIZE, made, groups, keepFixes, forget, ask, memo, mark, pool, start, right, near, answer };
 })();
