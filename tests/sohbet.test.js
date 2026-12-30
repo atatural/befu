@@ -32,5 +32,13 @@ const V = (a, b, d, e) => ({ enough: true, vocabulary: a, grammar: b, fluency: d
 for (const l of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) { const v = Sohbet.verdict(V(l, l, l, l)); eq('puan ' + l, [Exam.levelOf(v.score), Exam.levelOf(v.parts.grammar)], [l, l]); eq('kayıt ' + l, Exam.clean({ id: 'a1', day: 1, scores: { s: v.score }, seen: [] }).scores.s, v.score); }
 eq('puan karışık', [Exam.levelOf(Sohbet.verdict(V('A0', 'A0', 'A0', 'A0')).score), Exam.levelOf(Sohbet.verdict(V('C1', 'B2', 'B2', 'C1')).score), Exam.levelOf(Sohbet.verdict(V('C1', 'B2', 'B2', 'B2')).score)], ['Başlangıç', 'B2', 'B2']);
 eq('bozuk karar', [Sohbet.verdict({ ...V('B1', 'B1', 'B1', 'B1'), grammar: 'D9' }), Sohbet.verdict(null)], [null, null]);
+{ const st = Engine.empty(), B = { enough: true, vocabulary: 'B2', grammar: 'B1', fluency: 'B2', interaction: 'C1' }, raw = { good: 'İyi', next: '', fixes: [{ said: 'a', better: 'b', why: '' }], ...B };
+  const chat = (n, w) => { const c = Sohbet.start('kafe', 'A1'); for (let i = 0; i < n; i++) { Sohbet.say(c, Array(w).fill('word').join(' ')); Sohbet.heard(c, { reply: 'ok' }); } return c; };
+  eq('kısa sohbette seviye yok', [Sohbet.report({ ...raw, enough: false }).parts, Sohbet.report({ ...raw, grammar: 'X' }).parts], [undefined, undefined]);
+  const T = 1798670000000, l = Sohbet.log(st, chat(4, 10), Sohbet.report(raw), 'Kafe', 100, T); eq('gelişim kaydı', [l.n, l.w, l.slips, Math.round(l.parts.interaction * 100)], [4, 40, 1, 484]); eq('ilk sohbet', [Sohbet.trend(st).len, Sohbet.trend(st).slip, Sohbet.trend(st).before], [[10, null], null, null]);
+  eq('kayıttan geri gelir', Lesson.clean(JSON.parse(JSON.stringify(l))), l); eq('bozuk kayıt', Lesson.clean({ id: 'c123456', parts: { vocabulary: 'x' }, n: -1 }), { id: 'c123456', done: 0, stage: 0, due: 0, title: '', n: 1, w: 0, slips: 0, parts: null, good: '' });
+  Sohbet.log(st, chat(5, 20), Sohbet.report(raw), 'Otel', 101, T + 1); const x = Sohbet.trend(st); eq('gelişim farkı', [x.now.title, x.len, x.slip, x.before.title], ['Otel', [20, 10], [1, 2.5], 'Kafe']);
+  for (let i = 2; i < 50; i++) Sohbet.log(st, chat(2, 3), Sohbet.report(raw), 'x', 102, T + i); eq('en çok kırk kayıt', [Sohbet.past(st).length, Sohbet.past(st)[39].id], [40, 'c' + (T + 49).toString(36)]);
+  const c = chat(12, 1); eq('sohbet modu uzun sürer', [Sohbet.full(c), (c.long = true, Sohbet.full(c)), Sohbet.turns(c)], [true, false, 30]); }
 print(`sohbet: ${passed} geçti, ${failed} hata`);
 if (failed) throw new Error('test başarısız');

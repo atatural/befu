@@ -2,7 +2,7 @@
 // Kimlikler ve ilk cümleler o işlevdekiyle aynı olmalıdır. Konuşma ekran kapanınca silinir, yalnızca düzeltilen kısa cümleler tekrar için kayda geçer (konusma.js, Drill.keepFixes).
 var CHATS = [
   { id: 'serbest', level: 'A2', title: 'Serbest sohbet', about: 'Konu yok, aklına geleni konuş', first: "Hey, good to see you! I've just burnt my lunch, so I'm having toast. How's your day going?", tr: 'Selam, seni görmek güzel! Az önce öğle yemeğimi yaktım, tost yiyorum. Senin günün nasıl geçiyor?', hint: "Not bad, thanks. I've had a busy morning." },
-  { id: 'tanisma', level: 'A1', title: 'Yeni biriyle tanış', about: 'Emma ile hobiler ve günlük hayat', first: "Hi! I'm Emma. Nice to meet you. How are you today?", tr: 'Merhaba! Ben Emma. Tanıştığımıza memnun oldum. Bugün nasılsın?', hint: "I'm fine, thanks. My name is …" },
+  { id: 'tanisma', level: 'A1', title: 'Yeni biriyle tanış', about: 'Jack ile hobiler ve günlük hayat', first: "Hi! I'm Jack. Nice to meet you. How are you today?", tr: 'Merhaba! Ben Jack. Tanıştığımıza memnun oldum. Bugün nasılsın?', hint: "I'm fine, thanks. My name is …" },
   { id: 'kafe', level: 'A1', title: 'Kafede sipariş ver', about: 'Siparişini ver, fiyatı sor', first: 'Hi there! What can I get for you?', tr: 'Merhaba! Size ne verebilirim?', hint: "I'd like a coffee, please." },
   { id: 'otel', level: 'A2', title: 'Otele giriş yap', about: 'Rezervasyon, oda ve kahvaltı', first: 'Good evening, and welcome. Do you have a booking with us?', tr: 'İyi akşamlar, hoş geldiniz. Bizde rezervasyonunuz var mı?', hint: 'Yes, I booked a room for two nights.' },
   { id: 'doktor', level: 'A2', title: 'Doktora derdini anlat', about: 'Hayalî bir hastalığı anlat', first: "Hello, come in and take a seat. What's the problem?", tr: 'Merhaba, içeri gelin, oturun. Sorun nedir?', hint: "I've had a headache since yesterday." },
@@ -12,9 +12,9 @@ var CHATS = [
   { id: 'fikir', level: 'B2', title: 'Fikrini savun', about: 'Karşı görüşe cevap ver', first: "Here's something I've been thinking about: should everyone work from home? What do you think?", tr: 'Bir süredir şunu düşünüyorum: Herkes evden mi çalışmalı? Sen ne dersin?', hint: 'It depends on the job, in my opinion.' }
 ];
 // Sohbet ederek seviye tespiti. Kimlik, cevap sayısı ve ilk cümle sunucudaki PLACE ile aynıdır.
-var PLACE = { id: 'seviye', turns: 10, title: 'Seviye sohbeti', first: "Hi, I'm Emma! No test questions today, let's just chat for a few minutes. So, how's your day going?", tr: 'Merhaba, ben Emma! Bugün test sorusu yok, birkaç dakika sohbet edelim. Günün nasıl geçiyor?' };
+var PLACE = { id: 'seviye', turns: 10, title: 'Seviye sohbeti', first: "Hi, I'm Jack! No test questions today, let's just chat for a few minutes. So, how's your day going?", tr: 'Merhaba, ben Jack! Bugün test sorusu yok, birkaç dakika sohbet edelim. Günün nasıl geçiyor?' };
 var Sohbet = (function () {
-  const TURNS = 12, LONG = 500, ENOUGH = 2, PLACE_ENOUGH = 6;
+  const TURNS = 12, LIVE = 30, LONG = 500, ENOUGH = 2, PLACE_ENOUGH = 6;
   const start = (topic, level, words = [], focus = []) => ({ topic, level, words, focus, list: [], busy: false });
   // Kişinin çalıştığı kelimeler: önce bugün yanlış yaptıkları, sonra sırası gelenler. words: kelime kayıtları, due: bugün sorulacak mı
   const FIT = /^[A-Za-z][A-Za-z' -]{1,29}$/, COUNT = 4;
@@ -54,7 +54,7 @@ var Sohbet = (function () {
   const OWN = 'kendi', SCENE = 200, scene = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, SCENE);
   const opening = (text, level, words = [], focus = []) => ({ topic: OWN, level, scene: scene(text), ...(words.length ? { words } : {}), ...(focus.length ? { focus } : {}), messages: [] });
   const opened = (text, r) => r && word(r.reply) ? { id: OWN, title: 'Kendi konun', scene: scene(text), first: word(r.reply), tr: word(r.tr), hint: word(r.hint) } : null;
-  const placing = c => c.topic === PLACE.id, turns = c => placing(c) ? PLACE.turns : TURNS;
+  const placing = c => c.topic === PLACE.id, turns = c => placing(c) ? PLACE.turns : c.long ? LIVE : TURNS; // long: sesli sohbet modunda daha uzun konuşulur
   const mine = c => c.list.filter(m => m.me).length;
   // Cevap beklerken, boş yazıyla ya da hak bitince söz eklenmez
   function say(c, text) {
@@ -68,20 +68,41 @@ var Sohbet = (function () {
     c.list.push({ me: false, text: word(r.reply), tr: word(r.tr), hint: word(r.hint) }); return true;
   }
   const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : {}), ...((c.words || []).length ? { words: c.words } : {}), ...((c.focus || []).length ? { focus: c.focus } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
-  function report(r, most = 5) {
+  function report(r, most = 8) {
     if (!r || !word(r.good)) return null;
-    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why), ...(f && Gap.has(f.topic) ? { topic: f.topic } : {}) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most), ...(Array.isArray(r.words) ? { words: r.words.slice(0, 4) } : {}), ...(Array.isArray(r.used) ? { used: r.used } : {}) };
+    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why), ...(f && Gap.has(f.topic) ? { topic: f.topic } : {}) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most), ...(Array.isArray(r.words) ? { words: r.words.slice(0, 4) } : {}), ...(Array.isArray(r.used) ? { used: r.used } : {}), ...(bands(r) && r.enough === true ? { parts: bands(r) } : {}) };
   }
   // Seviye kararı: dört alanın ortalaması, sınavdaki puan ölçeğine çevrilir (Exam.levelOf ile aynı seviyeyi verir).
   const BANDS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'], PARTS = [['vocabulary', 'Kelime'], ['grammar', 'Dil bilgisi'], ['fluency', 'Akıcılık'], ['interaction', 'Karşılıklı konuşma']];
-  function verdict(r) {
-    const base = report(r); if (!base || !PARTS.every(([k]) => BANDS.includes(r[k]))) return null;
+  function bands(r) {
+    if (!r || !PARTS.every(([k]) => BANDS.includes(r[k]))) return null;
     const parts = {}; for (const [k] of PARTS) parts[k] = BANDS.indexOf(r[k]) - .16; // tam ortada kalan, alttaki seviyeyi alır
+    return parts;
+  }
+  function verdict(r) {
+    const base = report(r), parts = bands(r); if (!base || !parts) return null;
     return { ...base, enough: r.enough === true, parts, score: Math.round(PARTS.reduce((s, [k]) => s + parts[k], 0) / PARTS.length * 100) / 100 };
+  }
+  /* Gelişim kaydı: her sohbetten konu, cevap ve kelime sayısı, düzeltme sayısı, alan seviyeleri ve kısa yorum kalır. Konuşmanın kendisi kaydedilmez. */
+  const LOGS = 40, isLog = l => l.id[0] === 'c', past = state => state.lessons.filter(isLog).sort((a, b) => a.id < b.id ? -1 : 1);
+  function log(state, c, r, title, day, time) {
+    const all = c.list.filter(m => m.me).map(m => m.text.trim().split(/\s+/).length);
+    const l = cleanLog({ id: 'c' + time.toString(36), done: day, title, n: all.length, w: all.reduce((a, b) => a + b, 0), slips: r.fixes.length, parts: r.parts, good: r.good });
+    const old = past(state).slice(0, Math.max(0, past(state).length + 1 - LOGS)); state.lessons = state.lessons.filter(x => !old.includes(x)); state.lessons.push(l); return l;
+  }
+  function cleanLog(r) {
+    const n = v => Number.isInteger(v) && v >= 0 ? v : 0, p = r.parts, ok = p && PARTS.every(([k]) => Number.isFinite(p[k]) && p[k] >= -1 && p[k] <= 6), parts = {}; if (ok) for (const [k] of PARTS) parts[k] = p[k];
+    return { id: r.id, done: n(r.done), stage: 0, due: 0, title: word(r.title).slice(0, 60), n: Math.max(1, n(r.n)), w: n(r.w), slips: n(r.slips), parts: ok ? parts : null, good: word(r.good).slice(0, 300) };
+  }
+  // Son sohbet, önceki en çok üç sohbetin ortalamasıyla karşılaştırılır. Düzeltme sayısı tavana vurduysa oran bilinmez.
+  function trend(state, id) {
+    const all = past(state), i = id ? all.findIndex(l => l.id === id) : all.length - 1, now = all[i], old = all.slice(Math.max(0, i - 3), Math.max(0, i)); if (!now) return null;
+    const mean = (list, f) => list.length ? Math.round(10 * list.reduce((s, l) => s + f(l), 0) / list.length) / 10 : null, len = l => l.w / l.n, slip = l => 100 * l.slips / Math.max(1, l.w), sure = l => l.w >= 30 && l.slips < 8;
+    return { now, before: old.filter(l => l.parts).pop() || null, len: [mean([now], len), mean(old, len)], slip: sure(now) && old.some(sure) ? [mean([now], slip), mean(old.filter(sure), slip)] : null };
   }
   const WHY = { limit: 'Bugünkü sohbet hakkın bitti, yarın devam edebilirsin.', full: 'Bugün sohbet çok yoğun, yarın yeniden dene.', network: 'İnternet bağlantısı yok. Bağlanınca yeniden dene.', refused: 'Buna cevap veremedi. Başka bir cümleyle dene.', expired: 'Oturumun kapanmış. Profilden yeniden giriş yap.', no_user: 'Oturumun kapanmış. Profilden yeniden giriş yap.' };
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();

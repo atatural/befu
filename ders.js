@@ -135,6 +135,7 @@ var Lesson = (function () {
   function clean(r) {
     if (r && /^h[0-9a-z]{1,8}$/.test(r.id)) return typeof r.said === 'string' && typeof r.better === 'string' && r.better ? { id: r.id, done: Number.isInteger(r.done) && r.done >= 0 ? r.done : 0, stage: 0, due: 0, said: r.said.slice(0, 300), better: r.better.slice(0, 200), why: typeof r.why === 'string' ? r.why.slice(0, 400) : '', ...(typeof r.topic === 'string' && /^[a-z]{2,10}$/.test(r.topic) ? { topic: r.topic } : {}), ...(r.made === true ? { made: true, also: (Array.isArray(r.also) ? r.also : []).filter(x => typeof x === 'string' && x).slice(0, 4).map(x => x.slice(0, 200)) } : {}) } : null;
     if (r && /^(e[a-z]{2,10}|w[0-9a-z]{1,8})$/.test(r.id)) return Gap.clean(r);
+    if (r && /^c[0-9a-z]{6,12}$/.test(r.id)) return Sohbet.cleanLog(r);
     if (!r || typeof r.id !== 'string' || !/^([aurdkiy]\d+|ma\d+-\d+|p[vgrls])$/.test(r.id)) return null;
     const n = v => Number.isInteger(v) && v >= 0 ? v : 0;
     if (r.id[0] === 'p') return Number.isFinite(r.score) ? { id: r.id, done: n(r.done), stage: GAPS.length, due: 0, score: Math.max(0, Math.min(10, r.score)) } : null;
