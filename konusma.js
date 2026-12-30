@@ -171,13 +171,23 @@ var Drill = (function () {
     const of = list => list.flatMap(l => l.asks.filter(fits).map(q => q.id)), done = of(LESSONS.filter(l => Lesson.record(state, l.id)));
     return done.length >= SIZE * 2 ? done : [...new Set([...done, ...of(UNITS.filter(u => u.level === (level || 'A1')).slice(0, 2).flatMap(u => u.lessons.map(Lesson.get)))])];
   }
-  function start(state, m, level, rnd) {
+  // Bekleyen yanlışlar konulara ayrılır: ders cümleleri dersine, yapay zekânın düzelttikleri konusuna göre. topic(said, better) → [konu, ders]
+  function groups(state, topic) {
+    const by = {};
+    for (const id of missed(state)) {
+      const l = isFix(id) && state.lessons.find(x => x.id === id), [key, lesson] = l ? topic(l.said, l.better) : [id.split('-')[0], id.split('-')[0]];
+      const g = by[key] = by[key] || { key, fix: !!l, lesson, ids: [] }; g.ids.push(id); if (!g.lesson) g.lesson = lesson;
+    }
+    return Object.values(by).sort((a, b) => b.ids.length - a.ids.length);
+  }
+  // only verilirse yalnızca o cümleler sorulur
+  function start(state, m, level, rnd, only) {
     // Eski yanlışların yarısı yapay zekânın düzelttiklerine ayrılır, ders cümleleri çoksa da sıra gelsin
     const mine = m.miss.filter(isFix).slice(0, OLD / 2), old = [...mine, ...m.miss.filter(id => !mine.includes(id))].slice(0, OLD), last = id => m.seen.lastIndexOf(id);
     const rest = Engine.shuffle(pool(state, level).filter(id => !m.miss.includes(id)), rnd).sort((a, b) => last(a) - last(b));
     // Aynı dersten art arda çok cümle gelmesin
     const by = {}, fresh = rest.filter(id => { const l = id.split('-')[0]; by[l] = (by[l] || 0) + 1; return by[l] <= 2; });
-    const items = [...old, ...[...fresh, ...rest.filter(id => !fresh.includes(id))].slice(0, SIZE - old.length)];
+    const items = only ? only.slice(0, SIZE) : [...old, ...[...fresh, ...rest.filter(id => !fresh.includes(id))].slice(0, SIZE - old.length)];
     const fixes = {}; for (const l of state.lessons) if (items.includes(l.id) && isFix(l.id)) fixes[l.id] = fixAsk(l);
     return { items: Engine.shuffle(items, rnd), size: items.length, at: 0, right: 0, half: 0, fixes };
   }
@@ -198,5 +208,5 @@ var Drill = (function () {
     if (first) { m.seen.push(id); if (m.seen.length > SEEN) m.seen.shift(); m.miss = m.miss.filter(x => x !== id); if (ok) run.right++; else { if (half) run.half++; m.miss.push(id); run.items.push(id); } }
     run.at++;
   }
-  return { SIZE, keepFixes, forget, ask, memo, mark, pool, start, right, near, answer };
+  return { SIZE, groups, keepFixes, forget, ask, memo, mark, pool, start, right, near, answer };
 })();

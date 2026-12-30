@@ -1,5 +1,5 @@
 // Yapay zekâ ile sohbet: konular ve konuşma kuralları
-load('engine.js'); load('sorular.js'); load('sinav.js'); load('sohbet.js');
+load('engine.js'); load('sorular.js'); load('sinav.js'); load('words.js'); load('dersler.js'); load('ders.js'); load('sohbet.js');
 let passed = 0, failed = 0;
 function eq(name, got, want) { if (JSON.stringify(got) === JSON.stringify(want)) passed++; else { failed++; print('HATA  ' + name + '  ' + JSON.stringify(got) + '  beklenen ' + JSON.stringify(want)); } }
 eq('kimlikler tek', new Set(CHATS.map(c => c.id)).size, CHATS.length);
@@ -23,6 +23,9 @@ for (const [t, w, want] of [['I woke up late', 'wake up', true], ['She was carry
 { const W = (en, o) => ({ en, status: 'active', pos: 'n', missDay: 0, ...o }), L = [W('later'), W('due', { d: 1 }), W('miss', { missDay: 9 }), W('brb', { pos: 'abbr' }), W('known', { status: 'learned' }), W('a/b'), W('late two'), W('late three')], g = Sohbet.pick(L, 9, w => !!w.d, () => .5);
 eq('kelime seçimi', [g.slice(0, 2), g.length, Sohbet.pick([], 9, () => true, Math.random)], [['miss', 'due'], 4, []]);
 const k = Sohbet.start('kafe', 'A1', ['cup', 'milk']); Sohbet.say(k, 'Two cups please'); eq('kullanılan kelime', [Sohbet.said(k), Sohbet.body(k).words], [['cup'], ['cup', 'milk']]); }
+for (const [a, b, want] of [['I bought car yesterday', 'I bought a car yesterday', 'tarif a36'], ['I live at Ankara', 'I live in Ankara', 'edat a91'], ['She go to work', 'She goes to work', 'fiil a7'], ['Yesterday I go home', 'Yesterday I went home', 'fiil a18'], ['I am here since two years', 'I have been here for two years', 'fiil a31'],
+  ['I am agree with you', 'I agree with you', 'fiil '], ['I have two cat', 'I have two cats', 'cogul a4'], ['Where you are going?', 'Where are you going?', 'sira '], ['I want coffee', "I'd like a coffee", 'kelime '], ['Did you went there?', 'Did you go there?', 'fiil '], ['I work now', 'I am working now', 'fiil a14'], ['I made a mistake about homework', 'I did a mistake about homework', 'kelime ']])
+  eq('konu: ' + a, Sohbet.topic(a, b).join(' '), want);
 const p = Sohbet.start(PLACE.id, 'B1'); while (!Sohbet.full(p)) { Sohbet.say(p, 'a'); Sohbet.heard(p, { level: 'B1', reply: 'ok' }); if (Sohbet.mine(p) === 5) eq('seviye için az', Sohbet.enough(p), false); }
 eq('seviye sohbeti biter', [Sohbet.mine(p), Sohbet.enough(p)], [10, true]);
 const V = (a, b, d, e) => ({ enough: true, vocabulary: a, grammar: b, fluency: d, interaction: e, good: 'İyi', fixes: [], next: '' });

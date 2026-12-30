@@ -99,5 +99,9 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   Form.add(s, 'pv', 8, 10); eq('bir tur yeter', [P({ due: 4, answered: 8 })[0], P({ due: 4, answered: 0 })[0], P({ due: 4, answered: 8 }, 11)[0]], ['pv+', 'pv', 'pv']);
   Form.add(s, 'pr', 3, 9); eq('zayıf olan gelir', P({})[1], 'pr'); Form.add(s, 'pl', 9, 10); eq('biri yeter', P({})[1], 'pl+');
   Form.add(s, 'pg', 9, 10); eq('hepsi tamam', P({ talked: true }), ['pg+', 'pl+', 'ps+']); eq('ertesi gün yeniden', P({}, 11), ['pg', 'pr', 'ps']); }
+{ const s = Engine.empty(), ids = Drill.keepFixes(s, [{ said: 'I live at Ankara', better: 'I live in Ankara', why: 'x' }, { said: 'I am at home on Monday', better: 'I am at home every Monday', why: 'x' }], 3), q = LESSONS[0].asks.filter(q => (q.type === 'c' || q.type === 'b') && q.tr).slice(0, 2).map(q => q.id);
+  q.forEach(id => Drill.mark(s, id, false, 4)); const g = Drill.groups(s, () => ['edat', 'a13']);
+  eq('hata konuları', g.map(x => [x.key, x.fix, x.lesson, x.ids.length]), [['edat', true, 'a13', 2], ['a1', false, 'a1', 2]]);
+  const r = Drill.start(s, Drill.memo(null, s), '', Math.random, ids); eq('yalnızca seçilenler', [r.size, [...r.items].sort()], [2, [...ids].sort()]); eq('hata yokken', Drill.groups(Engine.empty(), () => []), []); }
 print('konuşma: ' + passed + ' geçti, ' + failed + ' hata');
 if (failed) throw new Error('test başarısız');

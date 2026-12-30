@@ -34,6 +34,22 @@ var Sohbet = (function () {
     const flat = x => ' ' + String(x).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z']+/g, ' ').trim() + ' ', [head, ...rest] = flat(en).trim().split(' '), tail = rest.length ? ' ' + rest.join(' ') : '', all = flat(text);
     return forms(head).some(f => all.includes(' ' + f + tail + ' ')) || (!!tail && forms(rest[rest.length - 1]).some(f => all.includes(' ' + [head, ...rest.slice(0, -1), f].join(' ') + ' ')));
   }
+  // Düzeltmenin konusu: iki cümlenin farklı kelimelerinden bulunur. Döner: [konu, varsa ders]
+  const NAMES = { fiil: 'Fiiller ve zamanlar', cogul: 'Tekil ve çoğul', tarif: 'a, an, the', edat: 'Edatlar: in, on, at, to…', sira: 'Kelime sırası', kelime: 'Kelime seçimi' };
+  const SET = x => new Set(x.split(' ')), ART = SET('a an the'), PREP = SET('in on at to for of from with by about since during into onto over under between until after before through around'), AUX = SET('am is are was were be been being do does did have has had will not');
+  const roots = w => { const m = w.match(/^(.{2,}?)(ied|ies|ing|ed|es|s)$/); return [w, ...Object.keys(ODD).filter(k => ODD[k].includes(w)), ...(m ? [m[1], m[1] + 'e', ...(m[2][0] === 'i' && m[2] !== 'ing' ? [m[1] + 'y'] : []), ...(/(.)\1$/.test(m[1]) ? [m[1].slice(0, -1)] : [])] : [])]; };
+  function topic(was, goal) {
+    const bag = s => Lesson.plain(s).split(' ').filter(Boolean), minus = (a, b) => { const left = [...b]; return a.filter(w => { const i = left.indexOf(w); if (i < 0) return true; left.splice(i, 1); return false; }); };
+    const a = bag(was), b = bag(goal), fresh = minus(b, a), stale = minus(a, b), diff = [...fresh, ...stale], all = (...s) => diff.every(w => s.some(x => x.has(w)));
+    if (!diff.length) return ['sira', ''];
+    if (all(ART)) return ['tarif', 'a36'];
+    if (all(ART, PREP)) return ['edat', 'a91'];
+    let same = null; for (const f of fresh) for (const s of stale) if (!same && f !== s) { const r = roots(s), x = roots(f).find(y => r.includes(y)); if (x) same = [x, f]; }
+    if (same) { const w = WORDS.find(x => x.en === same[0]); if ((w && w.pos === 'n') || ['child', 'man', 'woman', 'person', 'foot', 'tooth'].includes(same[0])) return ['cogul', 'a4']; }
+    if (!same && !all(AUX, ART, PREP)) return ['kelime', ''];
+    const has = x => fresh.some(w => SET(x).has(w)), f = same ? same[1] : '';
+    return ['fiil', has('had') ? 'a47' : has('have has been') ? 'a31' : has('did') ? 'a19' : has('will') ? 'a28' : has('was were') ? (/ing$/.test(f) ? 'a26' : 'a16') : /ing$/.test(f) ? (has('am is are') ? 'a14' : 'a35') : has('do does') ? 'a8' : /[^s]s$/.test(f) ? 'a7' : f && f === same[0] + 'ed' || (ODD[same && same[0]] || []).includes(f) ? 'a18' : ''];
+  }
   const said = c => (c.words || []).filter(w => c.list.some(m => m.me && uses(m.text, w)));
   // Kişinin yazdığı konu: ilk cümle de sunucudan gelir ve sonraki isteklerde open ile geri yollanır.
   const OWN = 'kendi', SCENE = 200, scene = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, SCENE);
@@ -68,5 +84,5 @@ var Sohbet = (function () {
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { NAMES, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();
