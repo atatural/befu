@@ -1,0 +1,80 @@
+// Kesintisiz sesli sohbetin kulağı ve ağzı. Mikrofon bir kez dokununca açılır ve sohbet bitene kadar açık kalır.
+// Kişinin sustuğunu Vad anlar, söz 16 kHz WAV olarak sunucuya gider. Gelen ses aynı ses bağlamında çalınır, böylece iPhone yeniden dokunma istemez.
+var Ses = (function () {
+  const RATE = 16000;
+  // Söz ne zaman başladı, ne zaman bitti? Her parçanın gürlüğüne bakar, odanın gürültüsünü kendisi öğrenir. Süreler milisaniyedir.
+  function Vad({ start = 120, quiet = 1500, least = 350, most = 28000 } = {}) {
+    let floor = .004, on = false, loud = 0, still = 0, long = 0, voiced = 0;
+    return {
+      // Döner: '' bekliyor, 'on' söz başladı, 'in' sürüyor, 'end' bitti, 'drop' söz değilmiş
+      push(level, ms) {
+        const high = level > Math.max(.011, floor * (on ? 2 : 3));
+        if (!on) {
+          if (!high) { floor += (level - floor) * .08; loud = 0; return ''; }
+          floor += (Math.min(level, .05) - floor) * .004; loud += ms; if (loud < start) return '';
+          on = true; still = 0; long = voiced = loud; return 'on';
+        }
+        long += ms; if (high) { voiced += ms; still = 0; } else still += ms;
+        if (still < quiet && long < most) return 'in';
+        const said = voiced >= least; on = false; loud = 0; if (long >= most) floor = Math.max(floor, level / 2); return said ? 'end' : 'drop';
+      },
+      reset() { on = false; loud = still = long = voiced = 0; }
+    };
+  }
+  function thin(x, from) { // düşük örnekleme hızına, aradakilerin ortalamasıyla iner
+    const step = from / RATE; if (step <= 1) return x; const out = new Float32Array(Math.floor(x.length / step));
+    for (let i = 0; i < out.length; i++) { const a = Math.floor(i * step), b = Math.min(x.length, Math.floor((i + 1) * step)); let s = 0; for (let j = a; j < b; j++) s += x[j]; out[i] = s / Math.max(1, b - a); }
+    return out;
+  }
+  function wav(parts, from) {
+    const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; }
+    const x = thin(all, from), rate = Math.min(RATE, from), v = new DataView(new ArrayBuffer(44 + x.length * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, x.length * 2, true);
+    for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+    return new Uint8Array(v.buffer);
+  }
+  function b64(u) { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+
+  let now = null; // açık olan sohbetin sesi
+  const can = () => typeof navigator !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
+  // Dokunma sırasında çağrılmalıdır. level: anlık gürlük, state: söz başladı mı, said: biten sözün WAV hâli, lost: mikrofon elden gitti
+  async function open({ level, state, said, lost }) {
+    stop(); const me = now = { on: false, ctx: new (window.AudioContext || window.webkitAudioContext)() };
+    me.ctx.resume();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (now !== me) { stream.getTracks().forEach(t => t.stop()); return false; }
+    const rate = me.ctx.sampleRate, node = me.ctx.createScriptProcessor(4096, 1, 1), mute = me.ctx.createGain(), vad = Vad(), ms = 4096 / rate * 1000; let parts = [];
+    me.stream = stream; me.vad = vad; me.clear = () => { parts = []; vad.reset(); }; mute.gain.value = 0;
+    me.source = me.ctx.createMediaStreamSource(stream); me.source.connect(node); node.connect(mute); mute.connect(me.ctx.destination); me.node = node;
+    node.onaudioprocess = e => {
+      if (now !== me || !me.on) return;
+      const x = new Float32Array(e.inputBuffer.getChannelData(0)); let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i] * x[i]; const r = Math.sqrt(sum / x.length), what = vad.push(r, ms);
+      level(Math.min(1, r * 9)); parts.push(x);
+      if (what === '') { while (parts.length * ms > 500) parts.shift(); } // sözün ilk hecesi kesilmesin
+      else if (what === 'on') state(true);
+      else if (what === 'drop') { state(false); parts = []; }
+      else if (what === 'end') { me.on = false; level(0); const all = parts; parts = []; said(b64(wav(all, rate))); }
+    };
+    stream.getAudioTracks().forEach(t => { t.onended = () => { if (now === me) { stop(); lost(); } }; });
+    return true;
+  }
+  const listen = () => { if (now && now.clear) { now.clear(); now.on = true; if (now.ctx.state !== 'running') now.ctx.resume(); } };
+  const pause = () => { if (now) { now.on = false; hush(); } };
+  function hush() { if (now && now.play) { const p = now.play; now.play = null; p.onended = null; try { p.stop(); } catch (e) {} } }
+  // Yapay zekânın sesini çalar, bitince end çağrılır. Çalınamazsa false döner.
+  async function play(base64, end) {
+    const me = now; if (!me) return false; me.on = false; hush();
+    try {
+      const raw = Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer; if (me.ctx.state !== 'running') await me.ctx.resume();
+      const buffer = await new Promise((ok, no) => me.ctx.decodeAudioData(raw, ok, no)); if (now !== me) return true;
+      const p = me.play = me.ctx.createBufferSource(); p.buffer = buffer; p.connect(me.ctx.destination); p.onended = () => { if (me.play === p) { me.play = null; end(); } }; p.start(); return true;
+    } catch (e) { return false; }
+  }
+  function stop() {
+    const me = now; now = null; if (!me) return; me.on = false;
+    if (me.play) { me.play.onended = null; try { me.play.stop(); } catch (e) {} }
+    if (me.node) { me.node.onaudioprocess = null; me.node.disconnect(); me.source.disconnect(); }
+    if (me.stream) me.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); me.ctx.close().catch(() => {});
+  }
+  return { Vad, thin, wav, b64, can, open, listen, pause, hush, play, stop, live: () => !!now };
+})();
