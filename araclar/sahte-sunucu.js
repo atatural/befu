@@ -106,8 +106,9 @@ http.createServer((q, r) => {
       return J(201); }
     if (p.startsWith('/rest/v1/rpc/')) { const f = RPC[p.slice(13)]; if (!f) return J(404, { code: 'PGRST202' }); const out = f(id, body); return out === undefined ? J(204) : J(200, out); }
     if (p === '/functions/v1/sohbet') {
-      if (body.ping) return J(200, { ready: true, write: true, level: true });
+      if (body.ping) return J(200, { ready: true, write: true, level: true, own: true });
       if (body.write) return setTimeout(() => J(200, { good: 'Hafta sonunu sırayla anlatmışsın.', fixes: [{ said: 'I go to cinema yesterday', better: 'I went to the cinema yesterday.', why: 'Dün olduğu için geçmiş zaman gerekir.' }], next: 'Geçmiş zamanı çalış.' }), 400);
+      if (body.topic === 'kendi' && !body.open) return setTimeout(() => /^refuse$/i.test(body.scene) ? J(422, { error: 'refused' }) : J(200, { reply: 'Come in, sit down. You wanted a word?', tr: 'Gel, otur. Konuşmak istemişsin?', hint: "Yes, I'd like to talk about my salary." }), 400);
       const last = (body.messages[body.messages.length - 1] || {}).text || '';
       if (/^limit$/i.test(last)) return J(429, { error: 'limit' }); if (/^refuse$/i.test(last)) return J(422, { error: 'refused' }); if (/^fail$/i.test(last) && !fails++) return J(502, { error: 'server' });
       if (body.topic === 'seviye') return setTimeout(() => J(200, body.end ? { enough: !body.messages.filter(m => m.me).slice(-1).some(m => /^short$/i.test(m.text)), vocabulary: 'C1', grammar: 'B2', fluency: 'B2', interaction: 'C1', good: 'Fikrini gerekçeleriyle savundun.', fixes: [{ said: 'he have a dog', better: 'He has a dog.', why: 'He ile has kullanılır.' }], next: 'Karşı görüşe cevap vermeyi çalış.' } : { level: 'B2', reply: `Hang on, "${last}"? What would you do if it happened again?` }), 400);

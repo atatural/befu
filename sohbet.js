@@ -16,6 +16,10 @@ var PLACE = { id: 'seviye', turns: 10, title: 'Seviye sohbeti', first: "Hi, I'm 
 var Sohbet = (function () {
   const TURNS = 12, LONG = 500, ENOUGH = 2, PLACE_ENOUGH = 6;
   const start = (topic, level) => ({ topic, level, list: [], busy: false });
+  // Kişinin yazdığı konu: ilk cümle de sunucudan gelir ve sonraki isteklerde open ile geri yollanır.
+  const OWN = 'kendi', SCENE = 200, scene = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, SCENE);
+  const opening = (text, level) => ({ topic: OWN, level, scene: scene(text), messages: [] });
+  const opened = (text, r) => r && word(r.reply) ? { id: OWN, title: 'Kendi konun', scene: scene(text), first: word(r.reply), tr: word(r.tr), hint: word(r.hint) } : null;
   const placing = c => c.topic === PLACE.id, turns = c => placing(c) ? PLACE.turns : TURNS;
   const mine = c => c.list.filter(m => m.me).length;
   // Cevap beklerken, boş yazıyla ya da hak bitince söz eklenmez
@@ -29,7 +33,7 @@ var Sohbet = (function () {
     if (!r || !word(r.reply)) return false;
     c.list.push({ me: false, text: word(r.reply), tr: word(r.tr), hint: word(r.hint) }); return true;
   }
-  const body = (c, end) => ({ topic: c.topic, level: c.level, end: !!end, messages: c.list.map(m => ({ me: m.me, text: m.text })) });
+  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
   function report(r, most = 5) {
     if (!r || !word(r.good)) return null;
     return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most) };
@@ -45,5 +49,5 @@ var Sohbet = (function () {
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();

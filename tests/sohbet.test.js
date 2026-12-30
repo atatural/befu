@@ -17,6 +17,8 @@ eq('hak biter', [Sohbet.mine(c), Sohbet.say(c, 'more'), c.list[2].text.length, S
 eq('özet', Sohbet.report({ good: 'İyi', next: 'Şunu çalış', fixes: [{ said: 'I go', better: 'I went', why: 'Geçmiş' }, { said: 'ok', better: 'ok', why: '' }, null] }), { good: 'İyi', next: 'Şunu çalış', fixes: [{ said: 'I go', better: 'I went', why: 'Geçmiş' }] });
 eq('bozuk özet', [Sohbet.report(null), Sohbet.report({ fixes: [] })], [null, null]);
 eq('hata sözleri', [Sohbet.why('limit') !== Sohbet.why('x'), Sohbet.why('toString').startsWith && Sohbet.why('zzz')], [true, 'Şu an cevap gelmedi, birazdan yeniden dene.']);
+eq('kendi konusu', [Sohbet.opening('  Zam \n iste ', 'B2'), Sohbet.opened('Zam iste', {}), Sohbet.scene('a'.repeat(300)).length], [{ topic: 'kendi', level: 'B2', scene: 'Zam iste', messages: [] }, null, 200]);
+{ const t = Sohbet.opened('Zam iste', { reply: 'Come in.', tr: 'Gel.', hint: 'Hi.' }), k = Sohbet.start(t.id, 'B2'); Sohbet.say(k, 'Hi'); eq('kendi konusu gövdesi', Sohbet.body(k, false, t), { topic: 'kendi', level: 'B2', end: false, scene: 'Zam iste', open: 'Come in.', messages: [{ me: true, text: 'Hi' }] }); }
 const p = Sohbet.start(PLACE.id, 'B1'); while (!Sohbet.full(p)) { Sohbet.say(p, 'a'); Sohbet.heard(p, { level: 'B1', reply: 'ok' }); if (Sohbet.mine(p) === 5) eq('seviye için az', Sohbet.enough(p), false); }
 eq('seviye sohbeti biter', [Sohbet.mine(p), Sohbet.enough(p)], [10, true]);
 const V = (a, b, d, e) => ({ enough: true, vocabulary: a, grammar: b, fluency: d, interaction: e, good: 'İyi', fixes: [], next: '' });
