@@ -34,10 +34,10 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
 
 // Puanlar
 { const s = Engine.empty();
-  eq('kayıt yokken görev yok', [Form.now(s, 'pv', 10), Form.tasks(s, 10)], [null, []]);
+  eq('kayıt yokken puan yok', Form.now(s, 'pv', 10), null);
   eq('ilk puan', Form.add(s, 'pr', 10, 10), { old: null, score: 10 });
   eq('iki gün ara serbest, sonra düşer', [11, 12, 13, 14, 100].map(d => Form.now(s, 'pr', d)), [10, 10, 9.5, 9, 0]);
-  Form.add(s, 'pl', 4, 14); eq('görev en düşük olan', Form.tasks(s, 15)[0].id, 'pl'); eq('bugün çalışılan atlanır', Form.tasks(s, 14).map(t => t.id), ['pv', 'pg', 'ps', 'pr']);
+  Form.add(s, 'pl', 4, 14);
   const up = Form.add(s, 'pl', 10, 15); eq('iyi sonuç yükseltir', [up.old, up.score], [4, 6.4]);
   eq('yedek', Engine.restore(JSON.parse(JSON.stringify(s))).lessons, s.lessons);
   eq('ders sırasını bozmaz', [Lesson.next(s, '').id, Lesson.due(s, 9999)], ['a1', []]);
@@ -93,5 +93,11 @@ eq('okunuş payı', [Talk.match('I like tea.', 'i like tea').part, Talk.match('I
   eq('silinse de tur sürer', !!Drill.ask(run, ids[0]), true);
   Drill.keepFixes(s, Array.from({ length: 50 }, (_, i) => F('no', 'This is sentence number ' + i)), 1); eq('en çok 40', s.lessons.length, 40);
 }
+{ const s = Engine.empty(), P = (o, t = 10) => Form.plan(s, t, { due: 0, answered: 0, ...o }).map(p => p.id + (p.done ? '+' : ''));
+  eq('plan boş', P({}), ['pg', 'pl', 'ps']); eq('gün aşırı değişir', P({}, 11), ['pg', 'pr', 'ps']);
+  eq('kelime sırada', P({ due: 4 })[0], 'pv'); eq('kelime bitti', P({ answered: 3 })[0], 'pv+');
+  Form.add(s, 'pv', 8, 10); eq('bir tur yeter', [P({ due: 4, answered: 8 })[0], P({ due: 4, answered: 0 })[0], P({ due: 4, answered: 8 }, 11)[0]], ['pv+', 'pv', 'pv']);
+  Form.add(s, 'pr', 3, 9); eq('zayıf olan gelir', P({})[1], 'pr'); Form.add(s, 'pl', 9, 10); eq('biri yeter', P({})[1], 'pl+');
+  Form.add(s, 'pg', 9, 10); eq('hepsi tamam', P({ talked: true }), ['pg+', 'pl+', 'ps+']); eq('ertesi gün yeniden', P({}, 11), ['pg', 'pr', 'ps']); }
 print('konuşma: ' + passed + ' geçti, ' + failed + ' hata');
 if (failed) throw new Error('test başarısız');

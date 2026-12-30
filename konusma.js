@@ -122,13 +122,17 @@ var Form = (function () {
     if (r) { r.score = score; r.done = today; } else state.lessons.push({ id, done: today, stage: 4, due: 0, score });
     return { old, score };
   }
-  // Görev sırası: önce düşmüş ya da düşük puan, hiç ölçülmemiş beceri 5 sayılır. Bugün çalışılan beceri atlanır.
-  function tasks(state, today) {
-    const open = SKILLS.map(([id]) => ({ id, score: now(state, id, today), done: (record(state, id) || {}).done })).filter(x => x.done !== today);
-    if (!SKILLS.some(([id]) => record(state, id))) return [];
-    return open.sort((a, b) => (a.score === null ? 5 : a.score) - (b.score === null ? 5 : b.score));
+  // Günün planı: kelimeler, bir ders, okuma ya da dinlemenin zayıf olanı, konuşma. due: sırası gelen kelime, answered: bugün çözülen soru.
+  function plan(state, today, { due, answered, talked }) {
+    const did = id => (record(state, id) || {}).done === today, score = id => { const s = now(state, id, today); return s === null ? 5 : s; }, out = [];
+    if (due || answered) out.push({ id: 'pv', done: !due || (answered >= 5 && did('pv')) });
+    out.push({ id: 'pg', done: did('pg') });
+    const d = score('pr') - score('pl');
+    out.push({ id: did('pr') ? 'pr' : did('pl') ? 'pl' : d < 0 || (!d && today % 2) ? 'pr' : 'pl', done: did('pr') || did('pl') });
+    out.push({ id: 'ps', done: did('ps') || !!talked });
+    return out;
   }
-  return { SKILLS, now, add, tasks };
+  return { SKILLS, now, add, plan };
 })();
 
 // Günün konuşması: derslerdeki Türkçe cümleler şıksız söylenir. Yanlış cümle hem o gün sonda hem sonraki günlerde yeniden gelir.
