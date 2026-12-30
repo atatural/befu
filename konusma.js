@@ -122,10 +122,11 @@ var Form = (function () {
     if (r) { r.score = score; r.done = today; } else state.lessons.push({ id, done: today, stage: 4, due: 0, score });
     return { old, score };
   }
-  // Günün planı: kelimeler, bir ders, okuma ya da dinlemenin zayıf olanı, konuşma. due: sırası gelen kelime, answered: bugün çözülen soru.
-  function plan(state, today, { due, answered, talked }) {
+  // Günün planı: kelimeler, kişinin bir eksiği, bir ders, okuma ya da dinlemenin zayıf olanı, konuşma. due: sırası gelen kelime, answered: bugün çözülen soru.
+  function plan(state, today, { due, answered, talked, gap, worked }) {
     const did = id => (record(state, id) || {}).done === today, score = id => { const s = now(state, id, today); return s === null ? 5 : s; }, out = [];
     if (due || answered) out.push({ id: 'pv', done: !due || (answered >= 5 && did('pv')) });
+    if (gap || worked) out.push({ id: 'gap', done: !!worked });
     out.push({ id: 'pg', done: did('pg') });
     const d = score('pr') - score('pl');
     out.push({ id: did('pr') ? 'pr' : did('pl') ? 'pl' : d < 0 || (!d && today % 2) ? 'pr' : 'pl', done: did('pr') || did('pl') });
@@ -154,7 +155,7 @@ var Drill = (function () {
       const n = f.better.trim().split(/\s+/).length;
       if (n < 2 || n > 14 || /[.!?]\s+\S/.test(f.better) || Lesson.plain(f.said) === Lesson.plain(f.better)) continue;
       let h = 5381; for (const c of Lesson.plain(f.better)) h = (h * 33 + c.codePointAt(0)) >>> 0;
-      const l = Lesson.clean({ id: 'h' + h.toString(36), done: today, said: f.said, better: f.better, why: f.why });
+      const l = Lesson.clean({ id: 'h' + h.toString(36), done: today, said: f.said, better: f.better, why: f.why, topic: f.topic });
       state.lessons = state.lessons.filter(x => x.id !== l.id); state.lessons.push(l); ids.push(l.id);
     }
     const all = state.lessons.filter(l => isFix(l.id)).sort((a, b) => a.done - b.done), old = all.slice(0, Math.max(0, all.length - FIXES)).map(l => l.id);
@@ -175,7 +176,7 @@ var Drill = (function () {
   function groups(state, topic) {
     const by = {};
     for (const id of missed(state)) {
-      const l = isFix(id) && state.lessons.find(x => x.id === id), [key, lesson] = l ? topic(l.said, l.better) : [id.split('-')[0], id.split('-')[0]];
+      const l = isFix(id) && state.lessons.find(x => x.id === id), [key, lesson] = l ? topic(l.said, l.better, l) : [id.split('-')[0], id.split('-')[0]];
       const g = by[key] = by[key] || { key, fix: !!l, lesson, ids: [] }; g.ids.push(id); if (!g.lesson) g.lesson = lesson;
     }
     return Object.values(by).sort((a, b) => b.ids.length - a.ids.length);

@@ -15,7 +15,7 @@ var CHATS = [
 var PLACE = { id: 'seviye', turns: 10, title: 'Seviye sohbeti', first: "Hi, I'm Emma! No test questions today, let's just chat for a few minutes. So, how's your day going?", tr: 'Merhaba, ben Emma! Bugün test sorusu yok, birkaç dakika sohbet edelim. Günün nasıl geçiyor?' };
 var Sohbet = (function () {
   const TURNS = 12, LONG = 500, ENOUGH = 2, PLACE_ENOUGH = 6;
-  const start = (topic, level, words = []) => ({ topic, level, words, list: [], busy: false });
+  const start = (topic, level, words = [], focus = []) => ({ topic, level, words, focus, list: [], busy: false });
   // Kişinin çalıştığı kelimeler: önce bugün yanlış yaptıkları, sonra sırası gelenler. words: kelime kayıtları, due: bugün sorulacak mı
   const FIT = /^[A-Za-z][A-Za-z' -]{1,29}$/, COUNT = 4;
   function pick(words, day, due, rnd) {
@@ -34,8 +34,7 @@ var Sohbet = (function () {
     const flat = x => ' ' + String(x).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z']+/g, ' ').trim() + ' ', [head, ...rest] = flat(en).trim().split(' '), tail = rest.length ? ' ' + rest.join(' ') : '', all = flat(text);
     return forms(head).some(f => all.includes(' ' + f + tail + ' ')) || (!!tail && forms(rest[rest.length - 1]).some(f => all.includes(' ' + [head, ...rest.slice(0, -1), f].join(' ') + ' ')));
   }
-  // Düzeltmenin konusu: iki cümlenin farklı kelimelerinden bulunur. Döner: [konu, varsa ders]
-  const NAMES = { fiil: 'Fiiller ve zamanlar', cogul: 'Tekil ve çoğul', tarif: 'a, an, the', edat: 'Edatlar: in, on, at, to…', sira: 'Kelime sırası', kelime: 'Kelime seçimi' };
+  // Yapay zekânın konu vermediği düzeltmenin konusu: iki cümlenin farklı kelimelerinden bulunur. Döner: [konu, varsa ders]
   const SET = x => new Set(x.split(' ')), ART = SET('a an the'), PREP = SET('in on at to for of from with by about since during into onto over under between until after before through around'), AUX = SET('am is are was were be been being do does did have has had will not');
   const roots = w => { const m = w.match(/^(.{2,}?)(ied|ies|ing|ed|es|s)$/); return [w, ...Object.keys(ODD).filter(k => ODD[k].includes(w)), ...(m ? [m[1], m[1] + 'e', ...(m[2][0] === 'i' && m[2] !== 'ing' ? [m[1] + 'y'] : []), ...(/(.)\1$/.test(m[1]) ? [m[1].slice(0, -1)] : [])] : [])]; };
   function topic(was, goal) {
@@ -53,7 +52,7 @@ var Sohbet = (function () {
   const said = c => (c.words || []).filter(w => c.list.some(m => m.me && uses(m.text, w)));
   // Kişinin yazdığı konu: ilk cümle de sunucudan gelir ve sonraki isteklerde open ile geri yollanır.
   const OWN = 'kendi', SCENE = 200, scene = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, SCENE);
-  const opening = (text, level, words = []) => ({ topic: OWN, level, scene: scene(text), ...(words.length ? { words } : {}), messages: [] });
+  const opening = (text, level, words = [], focus = []) => ({ topic: OWN, level, scene: scene(text), ...(words.length ? { words } : {}), ...(focus.length ? { focus } : {}), messages: [] });
   const opened = (text, r) => r && word(r.reply) ? { id: OWN, title: 'Kendi konun', scene: scene(text), first: word(r.reply), tr: word(r.tr), hint: word(r.hint) } : null;
   const placing = c => c.topic === PLACE.id, turns = c => placing(c) ? PLACE.turns : TURNS;
   const mine = c => c.list.filter(m => m.me).length;
@@ -68,10 +67,10 @@ var Sohbet = (function () {
     if (!r || !word(r.reply)) return false;
     c.list.push({ me: false, text: word(r.reply), tr: word(r.tr), hint: word(r.hint) }); return true;
   }
-  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : {}), ...((c.words || []).length ? { words: c.words } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
+  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : {}), ...((c.words || []).length ? { words: c.words } : {}), ...((c.focus || []).length ? { focus: c.focus } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
   function report(r, most = 5) {
     if (!r || !word(r.good)) return null;
-    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most) };
+    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why), ...(f && Gap.has(f.topic) ? { topic: f.topic } : {}) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most), ...(Array.isArray(r.words) ? { words: r.words.slice(0, 4) } : {}), ...(Array.isArray(r.used) ? { used: r.used } : {}) };
   }
   // Seviye kararı: dört alanın ortalaması, sınavdaki puan ölçeğine çevrilir (Exam.levelOf ile aynı seviyeyi verir).
   const BANDS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'], PARTS = [['vocabulary', 'Kelime'], ['grammar', 'Dil bilgisi'], ['fluency', 'Akıcılık'], ['interaction', 'Karşılıklı konuşma']];
@@ -84,5 +83,5 @@ var Sohbet = (function () {
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { NAMES, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();

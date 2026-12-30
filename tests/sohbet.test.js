@@ -1,5 +1,5 @@
 // Yapay zekâ ile sohbet: konular ve konuşma kuralları
-load('engine.js'); load('sorular.js'); load('sinav.js'); load('words.js'); load('dersler.js'); load('ders.js'); load('sohbet.js');
+load('engine.js'); load('sorular.js'); load('sinav.js'); load('words.js'); load('dersler.js'); load('ders.js'); load('konusma.js'); load('sohbet.js'); load('eksik.js');
 let passed = 0, failed = 0;
 function eq(name, got, want) { if (JSON.stringify(got) === JSON.stringify(want)) passed++; else { failed++; print('HATA  ' + name + '  ' + JSON.stringify(got) + '  beklenen ' + JSON.stringify(want)); } }
 eq('kimlikler tek', new Set(CHATS.map(c => c.id)).size, CHATS.length);
