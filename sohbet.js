@@ -15,10 +15,29 @@ var CHATS = [
 var PLACE = { id: 'seviye', turns: 10, title: 'Seviye sohbeti', first: "Hi, I'm Emma! No test questions today, let's just chat for a few minutes. So, how's your day going?", tr: 'Merhaba, ben Emma! Bugün test sorusu yok, birkaç dakika sohbet edelim. Günün nasıl geçiyor?' };
 var Sohbet = (function () {
   const TURNS = 12, LONG = 500, ENOUGH = 2, PLACE_ENOUGH = 6;
-  const start = (topic, level) => ({ topic, level, list: [], busy: false });
+  const start = (topic, level, words = []) => ({ topic, level, words, list: [], busy: false });
+  // Kişinin çalıştığı kelimeler: önce bugün yanlış yaptıkları, sonra sırası gelenler. words: kelime kayıtları, due: bugün sorulacak mı
+  const FIT = /^[A-Za-z][A-Za-z' -]{1,29}$/, COUNT = 4;
+  function pick(words, day, due, rnd) {
+    const rank = w => w.missDay === day ? 0 : due(w) ? 1 : 2;
+    return words.filter(w => w.status === 'active' && w.pos !== 'abbr' && FIT.test(w.en)).map(w => [rank(w), rnd(), w.en]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, COUNT).map(x => x[2]);
+  }
+  // Düzensiz fiiller: kök ve öteki hâlleri
+  const ODD = {}; for (const x of 'be am is are was were been|begin began begun|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|do does did done|draw drew drawn|drink drank drunk|drive drove driven|eat ate eaten|fall fell fallen|feel felt|fight fought|find found|fly flew flown|forget forgot forgotten|get got gotten|give gave given|go goes went gone|grow grew grown|have has had|hear heard|hide hid hidden|hold held|keep kept|know knew known|lead led|leave left|lend lent|lose lost|make made|mean meant|meet met|pay paid|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|sell sold|send sent|shake shook shaken|shine shone|show shown|sing sang sung|sit sat|sleep slept|speak spoke spoken|spend spent|stand stood|steal stole stolen|swim swam swum|take took taken|teach taught|tell told|think thought|throw threw thrown|understand understood|wake woke woken|wear wore worn|win won|write wrote written|child children|man men|woman women|foot feet|tooth teeth|person people|life lives|knife knives|wife wives|half halves'.split('|')) { const [k, ...r] = x.split(' '); ODD[k] = r; }
+  function forms(w) {
+    const l = w.slice(-1), cut = w.slice(0, -1), out = [w, w + 's', w + 'es', w + 'ed', w + 'ing', ...(ODD[w] || [])];
+    if (l === 'e') out.push(w + 'd', cut + 'ing'); else if (/[^aeiou]y$/.test(w)) out.push(cut + 'ies', cut + 'ied'); else if (/[aeiou][bdgklmnprt]$/.test(w)) out.push(w + l + 'ed', w + l + 'ing');
+    return out;
+  }
+  // Kelime sözde geçiyor mu? Çekimli hâli de sayılır: wake up, woke up.
+  function uses(text, en) {
+    const flat = x => ' ' + String(x).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z']+/g, ' ').trim() + ' ', [head, ...rest] = flat(en).trim().split(' '), tail = rest.length ? ' ' + rest.join(' ') : '', all = flat(text);
+    return forms(head).some(f => all.includes(' ' + f + tail + ' ')) || (!!tail && forms(rest[rest.length - 1]).some(f => all.includes(' ' + [head, ...rest.slice(0, -1), f].join(' ') + ' ')));
+  }
+  const said = c => (c.words || []).filter(w => c.list.some(m => m.me && uses(m.text, w)));
   // Kişinin yazdığı konu: ilk cümle de sunucudan gelir ve sonraki isteklerde open ile geri yollanır.
   const OWN = 'kendi', SCENE = 200, scene = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, SCENE);
-  const opening = (text, level) => ({ topic: OWN, level, scene: scene(text), messages: [] });
+  const opening = (text, level, words = []) => ({ topic: OWN, level, scene: scene(text), ...(words.length ? { words } : {}), messages: [] });
   const opened = (text, r) => r && word(r.reply) ? { id: OWN, title: 'Kendi konun', scene: scene(text), first: word(r.reply), tr: word(r.tr), hint: word(r.hint) } : null;
   const placing = c => c.topic === PLACE.id, turns = c => placing(c) ? PLACE.turns : TURNS;
   const mine = c => c.list.filter(m => m.me).length;
@@ -33,7 +52,7 @@ var Sohbet = (function () {
     if (!r || !word(r.reply)) return false;
     c.list.push({ me: false, text: word(r.reply), tr: word(r.tr), hint: word(r.hint) }); return true;
   }
-  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
+  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : {}), ...((c.words || []).length ? { words: c.words } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
   function report(r, most = 5) {
     if (!r || !word(r.good)) return null;
     return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most) };
@@ -49,5 +68,5 @@ var Sohbet = (function () {
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LONG, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();

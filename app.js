@@ -1009,10 +1009,10 @@ function writeNote(b) {
 
 /* Yapay zekâ ile sohbet: yalnızca giriş yapmış kişiye, sunucu hazırsa görünür. Konuşma saklanmaz. */
 let chatOn = null, readOn = false; // null: sorulmadı, false: kapalı, true: açık. readOn: yazma görevlerini de okur
-let placeOn = false, ownOn = false;
+let placeOn = false, ownOn = false, wordsOn = false;
 function chatAsk() {
   if (chatOn !== null || !CONFIG.sohbet || !signedIn()) return;
-  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; placeOn = chatOn && !!r.level; if (chatOn && full.hidden && (tab === 'home' || tab === 'lessons')) render(); }, () => { chatOn = null; });
+  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; wordsOn = chatOn && !!r.words; placeOn = chatOn && !!r.level; if (chatOn && full.hidden && (tab === 'home' || tab === 'lessons')) render(); }, () => { chatOn = null; });
 }
 // Sohbetle seviye tespiti açık mı?
 function askChat() { chatAsk(); return placeOn && signedIn(); }
@@ -1034,16 +1034,17 @@ function voicePick() {
   return `<label style="margin-top:28px">Konuşan ses<select id="ses">${v.map(x => `<option value="${esc(x.voiceURI)}"${voice && x.voiceURI === voice.voiceURI ? ' selected' : ''}>${esc(x.name.replace(/^Microsoft | ?Multilingual| Online \(Natural\)| - .*$/g, ''))}, ${/GB/i.test(x.lang) ? 'İngiliz' : /US/i.test(x.lang) ? 'Amerikan' : esc(x.lang)}</option>`).join('')}</select></label>`;
 }
 function voiceSet(uri) { keep('befu.ses', uri); pickVoice(); say("Hi there! This is how I'll sound when we talk.", 1); }
+const aiWords = () => wordsOn ? Sohbet.pick(state.words, today(), w => E.isDue(w, today()), Math.random) : [];
 async function aiOwn(text) {
   const s = Sohbet.scene(text), me = quiz, box = $('#kendi-not'), b = $('#yz-kendi .btn'); if (!s || me.busy) return;
   keep('befu.konum', s); me.busy = true; b.disabled = true; box.innerHTML = '<p>Sahneyi hazırlıyor…</p>';
-  const level = grammarLevel() || 'A1'; let t = null, code = '';
-  try { t = Sohbet.opened(s, await Api.chat(Sohbet.opening(s, level))); } catch (e) { code = e.code; }
+  const level = grammarLevel() || 'A1', words = aiWords(); let t = null, code = '';
+  try { t = Sohbet.opened(s, await Api.chat(Sohbet.opening(s, level, words))); } catch (e) { code = e.code; }
   me.busy = false; if (quiz !== me || full.hidden || !box.isConnected) return;
   if (!t) { b.disabled = false; box.innerHTML = `<p class="warn">${code === 'refused' ? 'Bu konuyu açamadı. Başka türlü yaz.' : Sohbet.why(code)}</p>`; return; }
-  openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(t.id, level) }); aiShow(); aiVoice();
+  openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(t.id, level, words) }); aiShow(); aiVoice();
 }
-function aiOpen(id) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, grammarLevel() || 'A1') }); aiShow(); aiVoice(); }
+function aiOpen(id) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, grammarLevel() || 'A1', aiWords()) }); aiShow(); aiVoice(); }
 // Başlangıçta biraz yavaş, B1'den sonra doğal hızda konuşur.
 // Akıcı sohbette söz bitince mikrofon kendiliğinden açılır. iPhone mikrofonu dokunmadan açmaya güvenilir izin vermez, orada kişi basar.
 function aiVoice() {
@@ -1086,10 +1087,15 @@ function placeEnd(r) {
     <div class="end">${next ? `<button class="btn" data-act="ders" data-id="${next.id}">${begun() ? 'Sıradaki ders' : 'Sana uygun ilk ders'}: ${esc(next.title)}</button>` : ''}<button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
 const aiLast = () => { const c = quiz.c; for (let i = c.list.length; i--;) if (!c.list[i].me) return c.list[i]; return { text: quiz.t.first, tr: quiz.t.tr, hint: quiz.t.hint }; };
+// Çalıştığı kelimeler: kullanınca işaretlenir, dokununca anlamı görünür.
+function aiChips(c) {
+  if (!c.words || !c.words.length) return ''; const on = Sohbet.said(c);
+  return `<p class="soft small">Çalıştığın kelimeler. Yeri gelirse kullan:</p><div class="chips say">${c.words.map(w => `<button data-act="yz-kelime" data-en="${esc(w)}"${on.includes(w) ? ' class="on"' : ''}><span lang="en">${esc(w)}</span>${on.includes(w) ? '<span class="vh">, kullandın</span>' : ''}</button>`).join('')}</div>`;
+}
 function aiShow(note, draft = '') {
   const { t, c } = quiz, done = Sohbet.full(c), all = [{ me: false, text: t.first, tr: t.tr }, ...c.list], last = aiLast(); quiz.at = Sohbet.mine(c);
   const wait = c.busy || (c.list.length && c.list[c.list.length - 1].me);
-  frame(`<p class="soft small part">${esc(t.title)}, ${Sohbet.mine(c)} / ${Sohbet.turns(c)} cevap</p>${t.scene ? `<p class="soft small">${esc(t.scene)}</p>` : ''}<div class="talk" role="log" aria-label="Konuşma">${all.map((m, i) => m.me ? `<div class="msg mine"><span lang="en">${esc(m.text)}</span></div>`
+  frame(`<p class="soft small part">${esc(t.title)}, ${Sohbet.mine(c)} / ${Sohbet.turns(c)} cevap</p>${t.scene ? `<p class="soft small">${esc(t.scene)}</p>` : ''}${aiChips(c)}<div class="talk" role="log" aria-label="Konuşma">${all.map((m, i) => m.me ? `<div class="msg mine"><span lang="en">${esc(m.text)}</span></div>`
       : `<div class="msg"><span lang="en">${esc(m.text)}</span>${m.tr ? `<em hidden>${esc(m.tr)}</em>` : ''}<p><button class="link" data-act="say" data-text="${esc(m.text)}">Dinle</button>${m.tr ? '<button class="link" data-act="yz-tr" aria-expanded="false">Türkçesi</button>' : ''}</p></div>`).join('')}
       ${c.busy ? '<p class="soft" role="status">Cevap yazıyor…</p>' : ''}</div>
     ${note ? `<p class="warn" role="alert">${note}</p>` : ''}
@@ -1148,6 +1154,7 @@ async function aiEnd() {
   if (Sohbet.placing(c)) return placeEnd(r);
   me.at = me.items.length;
   frame(`${card(goat('sevinc') + 'Bitti', `${Sohbet.mine(c)} cevap verdin`, `<p>${esc(r.good)}</p>`)}
+    ${Sohbet.said(c).length ? `<p>Çalıştığın kelimelerden <b lang="en">${esc(Sohbet.said(c).join(', '))}</b> ${Sohbet.said(c).length > 1 ? 'kelimelerini' : 'kelimesini'} konuşurken kullandın.</p>` : ''}
     ${aiFixes(r)}<p class="soft small">Bunları yapay zekâ yazdı, yanılabilir. Kapatınca konuşma silinir.</p>
     <div class="end"><button class="btn" data-act="yz">Başka bir konu</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
@@ -1393,7 +1400,7 @@ function talkEnd() {
 }
 const readActs = {
   gunluk: drillOpen, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
-  seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), 'yz-dur': aiPause, 'yz-kendim': () => { $('#yz-kendi').scrollIntoView({ block: 'center' }); $('#sahne-yaz').focus({ preventScroll: true }); }, 'yz-sil': () => { aiHold(); quiz.draft = ''; $('#answer').value = ''; aiMic($('[data-act=yz-mic]')); }, yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
+  seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), 'yz-dur': aiPause, 'yz-kelime': b => { const w = E.find(state, b.dataset.en); if (w) toast(`${w.en}: ${w.tr}`); }, 'yz-kendim': () => { $('#yz-kendi').scrollIntoView({ block: 'center' }); $('#sahne-yaz').focus({ preventScroll: true }); }, 'yz-sil': () => { aiHold(); quiz.draft = ''; $('#answer').value = ''; aiMic($('[data-act=yz-mic]')); }, yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
   'yz-tr': b => { const m = b.closest('.msg').querySelector('em'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }, 'yz-ipucu': b => { b.outerHTML = `<p>Örneğin: <span lang="en">${esc(aiLast().hint)}</span></p>`; },
   yazma: writeHome, 'yaz-ac': b => writeOpen(b.dataset.id), 'yaz-ornek': writeSample, 'yaz-not': writeNote, 'yaz-dinle': () => say(quiz.w.sample, .9),
   is: workHome, ielts: ieltsHome, 'ielts-ac': b => ieltsOpen(b.dataset.id), 'ielts-tfn': b => b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)), 'ielts-bitir': ieltsCheck, 'ielts-dinle': ieltsPlay,

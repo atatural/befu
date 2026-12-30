@@ -68,7 +68,7 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--hot)}
 .means .i{opacity:.2}.means [aria-pressed=true]{background:var(--okbg)}.means [aria-pressed=true] .i{opacity:1;color:var(--ok)}
 .means span{flex:1}.means b{display:block;line-height:1.3;overflow-wrap:anywhere}.means small{display:block;color:var(--soft);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .warn{background:var(--badbg);border-radius:14px;padding:10px 14px;margin:0 0 8px;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--field);border-radius:14px;padding:8px 16px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--field);border-radius:14px;padding:8px 16px;font-weight:700}.chips.say{margin-bottom:14px}.chips .on{background:var(--sun);color:var(--on-sun)}.chips .on::before{content:'✓ '}
 #look:empty{display:none}
 .packs button{padding:6px 14px;font-size:15px;font-weight:600}.packs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 /* Listeler beyaz, yuvarlak bir yüzeyde durur. */
