@@ -46,5 +46,8 @@ eq('bozuk karar', [Sohbet.verdict({ ...V('B1', 'B1', 'B1', 'B1'), grammar: 'D9' 
   Sohbet.forget(st, l.id); eq('not silinir', [Sohbet.notes(st).length, Sohbet.past(st).length, 'recall' in l], [3, 5, false]);
   const n = Sohbet.recall(st, 15), t = Sohbet.greeted(Sohbet.get('serbest'), { reply: 'Hey!', tr: 'Selam!', hint: 'Hi.' }, n); eq('selam', [t.id, t.first, Sohbet.greeted(t, null, n), Sohbet.again('B1', n).messages], ['serbest', 'Hey!', null, []]);
   eq('selam gövdesi', [Sohbet.body(c, false, t).open, Sohbet.body(c, false, t).recall.length, 'open' in Sohbet.body(c, false, Sohbet.get('serbest'))], ['Hey!', 3, false]); }
+{ const st = Engine.empty(), C = (id, v, w = 90) => st.lessons.push({ id, done: 1, stage: 0, due: 0, title: '', n: 5, w, slips: 0, parts: v === null ? null : { vocabulary: v, grammar: v, fluency: v, interaction: v }, good: '' });
+  eq('gösterdiği seviye yok', Sohbet.shown(st), ''); C('c1000001', 4.84); eq('gösterdiği seviye tek sohbet', Sohbet.shown(st), 'C1'); C('c1000002', 2.84); C('c1000003', 2.84); C('c1000004', 2.84); C('c1000005', null); C('c1000006', 5.84, 10); eq('son üç yeterli sohbet', Sohbet.shown(st), 'B1');
+  C('c1000007', -.16); C('c1000008', -.16); C('c1000009', -.16); eq('en az A1', Sohbet.shown(st), 'A1'); }
 print(`sohbet: ${passed} geçti, ${failed} hata`);
 if (failed) throw new Error('test başarısız');

@@ -73,7 +73,7 @@ var Sohbet = (function () {
     if (!r || !word(r.reply)) return false;
     c.list.push({ me: false, text: word(r.reply), tr: word(r.tr), hint: word(r.hint) }); return true;
   }
-  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : t && t.recall ? { open: t.first, recall: t.recall } : {}), ...((c.words || []).length ? { words: c.words } : {}), ...((c.focus || []).length ? { focus: c.focus } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
+  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.easy ? { easy: true } : {}), ...(c.topic === OWN ? { scene: t.scene, open: t.first } : t && t.recall ? { open: t.first, recall: t.recall } : {}), ...((c.words || []).length ? { words: c.words } : {}), ...((c.focus || []).length ? { focus: c.focus } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
   function report(r, most = 8) {
     if (!r || !word(r.good)) return null;
     return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why), ...(f && Gap.has(f.topic) ? { topic: f.topic } : {}) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most), ...(Array.isArray(r.words) ? { words: r.words.slice(0, 4) } : {}), ...(Array.isArray(r.used) ? { used: r.used } : {}), ...(word(r.recall) ? { recall: word(r.recall).slice(0, 200) } : {}), ...(bands(r) && r.enough === true ? { parts: bands(r) } : {}) };
@@ -100,6 +100,11 @@ var Sohbet = (function () {
     const n = v => Number.isInteger(v) && v >= 0 ? v : 0, p = r.parts, ok = p && PARTS.every(([k]) => Number.isFinite(p[k]) && p[k] >= -1 && p[k] <= 6), parts = {}; if (ok) for (const [k] of PARTS) parts[k] = p[k];
     return { id: r.id, done: n(r.done), stage: 0, due: 0, title: word(r.title).slice(0, 60), n: Math.max(1, n(r.n)), w: n(r.w), slips: n(r.slips), parts: ok ? parts : null, good: word(r.good).slice(0, 300), ...(word(r.recall) ? { recall: word(r.recall).slice(0, 200) } : {}) };
   }
+  // Kişinin konuşurken gerçekten gösterdiği seviye: son üç yeterli sohbetin ortalaması. Test sonucundan daha günceldir.
+  function shown(state) {
+    const l = past(state).filter(x => x.parts && x.w >= 30).slice(-3); if (!l.length) return '';
+    const all = l.flatMap(x => PARTS.map(([k]) => x.parts[k])), v = Exam.levelOf(all.reduce((a, b) => a + b, 0) / all.length); return Engine.LEVELS.includes(v) ? v : 'A1';
+  }
   // Son sohbet, önceki en çok üç sohbetin ortalamasıyla karşılaştırılır. Düzeltme sayısı tavana vurduysa oran bilinmez.
   function trend(state, id) {
     const all = past(state), i = id ? all.findIndex(l => l.id === id) : all.length - 1, now = all[i], old = all.slice(Math.max(0, i - 3), Math.max(0, i)); if (!now) return null;
@@ -110,5 +115,5 @@ var Sohbet = (function () {
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { PAL, notes, recall, forget, again, greeted, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { shown, PAL, notes, recall, forget, again, greeted, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();

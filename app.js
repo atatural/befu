@@ -1105,17 +1105,17 @@ function chatAsk() {
 function askChat() { chatAsk(); return placeOn && signedIn(); }
 // Yapay zekâ kullanılabilir mi?
 function chatLive() { if (!CONFIG.sohbet || !signedIn()) return false; chatAsk(); return !!chatOn; }
-// Yapay zekânın konuşma düzeyi: kişi seçtiyse o, seçmediyse son testteki seviye
-const aiFixed = () => { const l = keep(store() + '.duzey'); return E.LEVELS.includes(l) ? l : ''; }, aiLevel = () => aiFixed() || grammarLevel() || 'A1';
+// Yapay zekânın konuşma düzeyi: kişi elle seçmediyse son sohbetlerinde gösterdiği, sohbeti yoksa testteki seviye. Sunucu bunun bir tık üstünde konuşur ve sohbet sırasında kendini ayarlar.
+const aiFixed = () => { const l = keep(store() + '.zorluk'); return E.LEVELS.includes(l) ? l : ''; }, aiAuto = () => Sohbet.shown(state) || grammarLevel() || 'A1', aiLevel = () => aiFixed() || aiAuto();
 const EASE = { A1: 'çok basit, kısa cümleler', A2: 'basit cümleler', B1: 'günlük, anlaşılır', B2: 'doğal', C1: 'zengin', C2: 'ana dili gibi' };
 function levelPickBox() {
   const now = aiFixed(), own = grammarLevel();
-  return `<label>Ne kadar zor konuşsun?<select id="duzey"><option value="">Seviyeme göre (${own || 'A1'})</option>${E.LEVELS.map(l => `<option value="${l}"${l === now ? ' selected' : ''}>${l}, ${EASE[l]}</option>`).join('')}</select></label>${own ? '<p class="soft small">Seviyen yanlış görünüyorsa, örneğin testi başkası çözdüyse, o testi <button class="link" data-act="growth">Gelişimim</button> ekranından sil.</p>' : ''}`;
+  return `<label>Ne kadar zor konuşsun?<select id="duzey"><option value="">Bana göre ayarlasın (önerilen)</option>${E.LEVELS.map(l => `<option value="${l}"${l === now ? ' selected' : ''}>${l}, ${EASE[l]}</option>`).join('')}</select></label>${now ? '' : '<p class="soft small">Konuşmana bakar ve hep bir tık üstünde konuşur: anlarsın ama yeni bir şey de öğrenirsin. Zorlanırsan kolaylaşır, rahatladıkça yükselir.</p>'}${own ? '<p class="soft small">Seviyen yanlış görünüyorsa, örneğin testi başkası çözdüyse, o testi <button class="link" data-act="growth">Gelişimim</button> ekranından sil.</p>' : ''}`;
 }
-// Sohbet sırasında bir düzey aşağı iner, sonraki sohbetlerde de öyle kalır.
+// Yalnızca bu sohbette bir düzey aşağı iner.
 function aiEasier() {
   const c = quiz && quiz.c, i = c ? E.LEVELS.indexOf(c.level) : 0; if (i < 1 || c.busy) return;
-  c.level = E.LEVELS[i - 1]; keep(store() + '.duzey', c.level); toast(`Bundan sonra ${c.level} düzeyinde konuşacak`); const b = $('#full [data-act=yz-basit]'); if (b && i === 1) b.remove();
+  c.level = E.LEVELS[i - 1]; c.easy = true; toast('Bu sohbette daha basit konuşacak'); const b = $('#full [data-act=yz-basit]'); if (b && i === 1) b.remove();
 }
 const easierBtn = c => Sohbet.placing(c) || c.level === 'A1' ? '' : '<button class="link" data-act="yz-basit">Daha basit konuş</button>';
 function aiHome() {
@@ -2610,7 +2610,7 @@ document.addEventListener('input', e => { if (e.target.id === 'search') { query 
 // Kişi yazıyı düzeltmeye başlarsa kendiliğinden gönderme durur.
 for (const k of ['focusin', 'input']) document.addEventListener(k, e => { if (e.target.id === 'answer') { aiPause(); if (k === 'input' && quiz) quiz.spoke = false; } });
 document.addEventListener('change', e => {
-  if (e.target.id === 'duzey') return keep(store() + '.duzey', e.target.value);
+  if (e.target.id === 'duzey') { keep(store() + '.zorluk', e.target.value); return; }
   if (e.target.id === 'ses') return voiceSet(e.target.value);
   if (e.target.id === 'akis') { keep('befu.akis', e.target.checked ? '1' : '0'); return aiPause(); }
   if (e.target.id === 'pw-show') $('#password').type = e.target.checked ? 'text' : 'password';
