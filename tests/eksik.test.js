@@ -46,5 +46,12 @@ eq('özet alanları', Sohbet.report({ good: 'İyi', next: '', fixes: [{ said: 'a
   const again = Drill.start(st, Drill.memo(null, st), 'A2', () => .5, [l.id]); eq('sonra yeniden sorulur', [Drill.ask(again, l.id).tr, Drill.ask(again, l.id).made], ['Pazartesi buluştuk.', true]);
   Drill.mark(st, l.id, true, 102, qs[0]); eq('bilince silinir', st.lessons.length, 1);
   delete st.lessons[0].topic; eq('eski kayıt bir kez sayılır', [Gap.seed(st), Gap.open(st, 102).length], [true, 1]); st.lessons = st.lessons.filter(x => x.id[0] !== 'e'); eq('kaldırılan geri gelmez', Gap.seed(st), false); }
+{ const st = Engine.empty(); eq('hatasız ders yok', Gap.courses(st, 100, [], 'A2'), []);
+  const c = Gap.courses(st, 100, ['a2-1', 'a7-1', 'a7-2'], 'A2'); eq('kaçırılan cümleler ders olur', c.map(x => [x.key, x.lesson, x.n]), [['a7', 'a7', 2], ['a2', 'a2', 1]]);
+  const bad = [{ said: 'I every day drink coffee.', better: 'I drink coffee every day.', why: 'Sıra', topic: 'order' }]; Drill.keepFixes(st, bad, 100); Gap.note(st, bad, 100);
+  const d = Gap.courses(st, 100, ['a7-1'], 'A2'); eq('konuşma hatası önce', d.map(x => x.key), ['order', 'a7']); eq('kendi cümlesi', d[0].ids.length, 1); eq('dersi olmayanın kuralı var', Gap.rule(d[0]).traps.length, 2); eq('dersi olanın kuralı', Gap.rule(d[1]), Lesson.get('a7'));
+  eq('en çok', Gap.courses(st, 100, ['a7-1', 'a2-1', 'a4-1'], 'A2', 2).length, 2);
+  Gap.did(st, 'order', Gap.DRILL, 100, 'A2'); eq('bitince ana ekrandan kalkar', Gap.courses(st, 100, [], 'A2').map(x => x.key), []);
+  for (const k of Object.keys(GAPS)) for (const l of Engine.LEVELS) { const r = Gap.rule({ key: k, lesson: Gap.lesson(k, l) }); if (!r && Gap.lesson(k, l) === '') print('kuralsız: ' + k + ' ' + l); } }
 print(`eksik: ${passed} geçti, ${failed} hata`);
 if (failed) throw new Error('test başarısız');

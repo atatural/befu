@@ -24,6 +24,15 @@ var GAPS = {
   report: ['Söyleneni aktarmak', 'He said he was tired', ['a45']],
   link: ['Bağlaçlar', 'because, although, so, however', ['a37', 'B1 a48', 'B2 a72', 'C1 a83']]
 };
+// Dersi olmayan (ya da kişinin seviyesinde dersi olmayan) konuların kısa kuralı. Biçimi ders kurallarıyla aynıdır, *yıldız* İngilizce örnektir.
+var GAP_RULES = {
+  order: { rule: ['İngilizcede cümlenin sırası neredeyse sabittir: kim, ne yapıyor, neyi, nerede, ne zaman. Türkçede fiil sona gelir, İngilizcede kişinin hemen ardından gelir.', '*always*, *usually*, *often* gibi sıklık kelimeleri fiilden önce, *am*, *is*, *are* kelimelerinden sonra durur.', '*very much* ve *well* fiille nesnenin arasına girmez, sona gelir.'],
+    samples: [{ en: 'I drink coffee at home in the morning.', tr: 'Sabahları evde kahve içerim.' }, { en: 'She is always late.', tr: 'O hep geç kalır.' }, { en: 'I like this song very much.', tr: 'Bu şarkıyı çok seviyorum.' }],
+    traps: [{ bad: 'I every day coffee drink.', good: 'I drink coffee every day.', why: 'Fiil kişinin ardından gelir, zaman sona gider.' }, { bad: 'I like very much this song.', good: 'I like this song very much.', why: 'Fiilin hemen ardından sevilen şey söylenir.' }] },
+  choice: { rule: ['Türkçedeki bir kelimenin İngilizcede her zaman tek karşılığı yoktur. Kelimeyi yanındakiyle birlikte öğren: *make a mistake*, *do homework*, *take a photo*.', 'Cümleyi kelime kelime çevirmek yerine, İngilizcede o durumda ne denir diye düşün.'],
+    samples: [{ en: 'Can you turn on the light?', tr: 'Işığı açar mısın?' }, { en: 'I took a lot of photos.', tr: 'Çok fotoğraf çektim.' }, { en: "I'm twenty-five years old.", tr: 'Yirmi beş yaşındayım.' }],
+    traps: [{ bad: 'Can you open the light?', good: 'Can you turn on the light?', why: 'Işık ve cihazlar *open* ile değil, *turn on* ile açılır.' }, { bad: 'I did a mistake.', good: 'I made a mistake.', why: 'Hata yapmak için *make* kullanılır.' }] }
+};
 var Gap = (function () {
   const LESSON = 1, DRILL = 2, TALK = 4, ALL = 7, FRESH = 14, FOCUS = 2, WORDS_MAX = 60, SHOWN = 12;
   const has = k => Object.prototype.hasOwnProperty.call(GAPS, k), id = k => 'e' + k;
@@ -81,6 +90,14 @@ var Gap = (function () {
     const own = mine(state, k).map(l => l.id).slice(0, 4), l = lesson(k, level);
     return [...own, ...(l ? Lesson.get(l).asks.filter(q => (q.type === 'c' || q.type === 'b') && q.tr).map(q => q.id) : [])].slice(0, Drill.SIZE);
   }
+  /* Hatalardan dersler: kişinin hatalı cümlesi, kuralı ve alıştırması. Önce konuşma ve yazmadaki eksikler, sonra derslerde kaçırılan cümleler gelir. miss: Drill.memo().miss */
+  function courses(state, today, miss, level, most = 3) {
+    const out = open(state, today).filter(g => next(state, g.key, level) !== TALK || !(g.steps & (LESSON | DRILL))).map(g => ({ key: g.key, lesson: lesson(g.key, level), name: GAPS[g.key][0], n: g.n, ids: mine(state, g.key).filter(l => !l.made).slice(0, 4).map(l => l.id) }));
+    const by = {}; for (const id of miss) { const m = /^(a\d+)-\d+$/.exec(id); if (m) (by[m[1]] = by[m[1]] || []).push(id); }
+    for (const [id, ids] of Object.entries(by).sort((a, b) => b[1].length - a[1].length)) if (Lesson.get(id) && !out.some(c => c.lesson === id)) out.push({ key: id, lesson: id, name: Lesson.get(id).title, n: ids.length, ids: ids.slice(0, 8) });
+    return out.slice(0, most);
+  }
+  const rule = c => c.lesson ? Lesson.get(c.lesson) : GAP_RULES[c.key] || null;
   // Sohbette yapay zekânın fırsat yaratacağı konular
   const focus = (state, today) => open(state, today).slice(0, FOCUS).map(g => g.key);
   // Konuşmada doğru kullandığı konular sohbet adımını bitirir
@@ -113,5 +130,5 @@ var Gap = (function () {
     if (r.id[0] === 'e') return { ...base, n: Math.max(1, n(r.n)), seen: n(r.seen), steps: n(r.steps) & ALL };
     const en = text(r.en, 40), tr = text(r.tr, 80); return en && tr ? { ...base, en, tr, ex: text(r.ex, 200), why: text(r.why, 300), no: r.no === true } : null;
   }
-  return { LESSON, DRILL, TALK, ALL, has, lesson, topic, note, seed, open, closed, steps, next, did, lessonDone, asks, mine, wish, focus, used, worked, suggest, words, clean, name: k => GAPS[k][0], about: k => GAPS[k][1] };
+  return { courses, rule, LESSON, DRILL, TALK, ALL, has, lesson, topic, note, seed, open, closed, steps, next, did, lessonDone, asks, mine, wish, focus, used, worked, suggest, words, clean, name: k => GAPS[k][0], about: k => GAPS[k][1] };
 })();
