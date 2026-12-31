@@ -1,5 +1,5 @@
 // Yapay zekâ ile sohbet: konular ve konuşma kuralları. Cevapları sunucudaki "sohbet" işlevi verir.
-// Kimlikler ve ilk cümleler o işlevdekiyle aynı olmalıdır. Konuşma ekran kapanınca silinir, yalnızca düzeltilen kısa cümleler tekrar için kayda geçer (konusma.js, Drill.keepFixes).
+// Kimlikler ve ilk cümleler o işlevdekiyle aynı olmalıdır. Konuşma ekran kapanınca silinir, düzeltilen kısa cümleler (konusma.js, Drill.keepFixes) ve gelişim kaydı (log) kalır.
 var CHATS = [
   { id: 'serbest', level: 'A2', title: 'Serbest sohbet', about: 'Konu yok, aklına geleni konuş', first: "Hey, good to see you! I've just burnt my lunch, so I'm having toast. How's your day going?", tr: 'Selam, seni görmek güzel! Az önce öğle yemeğimi yaktım, tost yiyorum. Senin günün nasıl geçiyor?', hint: "Not bad, thanks. I've had a busy morning." },
   { id: 'tanisma', level: 'A1', title: 'Yeni biriyle tanış', about: 'Jack ile hobiler ve günlük hayat', first: "Hi! I'm Jack. Nice to meet you. How are you today?", tr: 'Merhaba! Ben Jack. Tanıştığımıza memnun oldum. Bugün nasılsın?', hint: "I'm fine, thanks. My name is …" },
@@ -54,6 +54,12 @@ var Sohbet = (function () {
   const OWN = 'kendi', SCENE = 200, scene = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, SCENE);
   const opening = (text, level, words = [], focus = []) => ({ topic: OWN, level, scene: scene(text), ...(words.length ? { words } : {}), ...(focus.length ? { focus } : {}), messages: [] });
   const opened = (text, r) => r && word(r.reply) ? { id: OWN, title: 'Kendi konun', scene: scene(text), first: word(r.reply), tr: word(r.tr), hint: word(r.hint) } : null;
+  // Jack'in serbest sohbetlerden aklında kalanlar: her gelişim kaydında en çok bir kısa not. Kişi istediğini sildirebilir.
+  const PAL = 'serbest', NOTES = 3, notes = state => past(state).filter(l => l.recall).reverse();
+  const recall = (state, day) => notes(state).slice(0, NOTES).map(l => ({ ago: Math.max(0, day - l.done), text: l.recall }));
+  const forget = (state, id) => { const l = state.lessons.find(x => x.id === id); if (l) delete l.recall; };
+  const again = (level, list) => ({ topic: PAL, level, recall: list, messages: [] });
+  const greeted = (t, r, list) => r && word(r.reply) ? { ...t, first: word(r.reply), tr: word(r.tr), hint: word(r.hint), recall: list } : null;
   const placing = c => c.topic === PLACE.id, turns = c => placing(c) ? PLACE.turns : c.long ? LIVE : TURNS; // long: sesli sohbet modunda daha uzun konuşulur
   const mine = c => c.list.filter(m => m.me).length;
   // Cevap beklerken, boş yazıyla ya da hak bitince söz eklenmez
@@ -67,10 +73,10 @@ var Sohbet = (function () {
     if (!r || !word(r.reply)) return false;
     c.list.push({ me: false, text: word(r.reply), tr: word(r.tr), hint: word(r.hint) }); return true;
   }
-  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : {}), ...((c.words || []).length ? { words: c.words } : {}), ...((c.focus || []).length ? { focus: c.focus } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
+  const body = (c, end, t) => ({ topic: c.topic, level: c.level, end: !!end, ...(c.topic === OWN ? { scene: t.scene, open: t.first } : t && t.recall ? { open: t.first, recall: t.recall } : {}), ...((c.words || []).length ? { words: c.words } : {}), ...((c.focus || []).length ? { focus: c.focus } : {}), messages: c.list.map(m => ({ me: m.me, text: m.text })) });
   function report(r, most = 8) {
     if (!r || !word(r.good)) return null;
-    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why), ...(f && Gap.has(f.topic) ? { topic: f.topic } : {}) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most), ...(Array.isArray(r.words) ? { words: r.words.slice(0, 4) } : {}), ...(Array.isArray(r.used) ? { used: r.used } : {}), ...(bands(r) && r.enough === true ? { parts: bands(r) } : {}) };
+    return { good: word(r.good), next: word(r.next), fixes: (Array.isArray(r.fixes) ? r.fixes : []).map(f => ({ said: word(f && f.said), better: word(f && f.better), why: word(f && f.why), ...(f && Gap.has(f.topic) ? { topic: f.topic } : {}) })).filter(f => f.said && f.better && f.said !== f.better).slice(0, most), ...(Array.isArray(r.words) ? { words: r.words.slice(0, 4) } : {}), ...(Array.isArray(r.used) ? { used: r.used } : {}), ...(word(r.recall) ? { recall: word(r.recall).slice(0, 200) } : {}), ...(bands(r) && r.enough === true ? { parts: bands(r) } : {}) };
   }
   // Seviye kararı: dört alanın ortalaması, sınavdaki puan ölçeğine çevrilir (Exam.levelOf ile aynı seviyeyi verir).
   const BANDS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'], PARTS = [['vocabulary', 'Kelime'], ['grammar', 'Dil bilgisi'], ['fluency', 'Akıcılık'], ['interaction', 'Karşılıklı konuşma']];
@@ -87,12 +93,12 @@ var Sohbet = (function () {
   const LOGS = 40, isLog = l => l.id[0] === 'c', past = state => state.lessons.filter(isLog).sort((a, b) => a.id < b.id ? -1 : 1);
   function log(state, c, r, title, day, time) {
     const all = c.list.filter(m => m.me).map(m => m.text.trim().split(/\s+/).length);
-    const l = cleanLog({ id: 'c' + time.toString(36), done: day, title, n: all.length, w: all.reduce((a, b) => a + b, 0), slips: r.fixes.length, parts: r.parts, good: r.good });
+    const l = cleanLog({ id: 'c' + time.toString(36), done: day, title, n: all.length, w: all.reduce((a, b) => a + b, 0), slips: r.fixes.length, parts: r.parts, good: r.good, recall: r.recall });
     const old = past(state).slice(0, Math.max(0, past(state).length + 1 - LOGS)); state.lessons = state.lessons.filter(x => !old.includes(x)); state.lessons.push(l); return l;
   }
   function cleanLog(r) {
     const n = v => Number.isInteger(v) && v >= 0 ? v : 0, p = r.parts, ok = p && PARTS.every(([k]) => Number.isFinite(p[k]) && p[k] >= -1 && p[k] <= 6), parts = {}; if (ok) for (const [k] of PARTS) parts[k] = p[k];
-    return { id: r.id, done: n(r.done), stage: 0, due: 0, title: word(r.title).slice(0, 60), n: Math.max(1, n(r.n)), w: n(r.w), slips: n(r.slips), parts: ok ? parts : null, good: word(r.good).slice(0, 300) };
+    return { id: r.id, done: n(r.done), stage: 0, due: 0, title: word(r.title).slice(0, 60), n: Math.max(1, n(r.n)), w: n(r.w), slips: n(r.slips), parts: ok ? parts : null, good: word(r.good).slice(0, 300), ...(word(r.recall) ? { recall: word(r.recall).slice(0, 200) } : {}) };
   }
   // Son sohbet, önceki en çok üç sohbetin ortalamasıyla karşılaştırılır. Düzeltme sayısı tavana vurduysa oran bilinmez.
   function trend(state, id) {
@@ -104,5 +110,5 @@ var Sohbet = (function () {
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { PAL, notes, recall, forget, again, greeted, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();

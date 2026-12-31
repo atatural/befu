@@ -1072,10 +1072,10 @@ let sayOn = false; // sunucu cevabın sesini cümle cümle akıtabiliyor mu?
 let voiceOn = false; // sunucu sesi yazıya, yazıyı doğal sese çevirebiliyor mu?
 let drillOn = false; // eksiğe özel yeni cümle yazabiliyor mu?
 let chatOn = null, readOn = false; // null: sorulmadı, false: kapalı, true: açık. readOn: yazma görevlerini de okur
-let placeOn = false, ownOn = false, wordsOn = false;
+let recallOn = false, placeOn = false, ownOn = false, wordsOn = false;
 function chatAsk() {
   if (chatOn !== null || !CONFIG.sohbet || !signedIn()) return;
-  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; wordsOn = chatOn && !!r.words; drillOn = chatOn && !!r.drill; voiceOn = chatOn && !!r.voice && Ses.can(); sayOn = voiceOn && !!r.say; placeOn = chatOn && !!r.level; if (chatOn && full.hidden && ['home', 'tests', 'words'].includes(tab)) render(); }, () => { chatOn = null; });
+  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; wordsOn = chatOn && !!r.words; drillOn = chatOn && !!r.drill; voiceOn = chatOn && !!r.voice && Ses.can(); sayOn = voiceOn && !!r.say; placeOn = chatOn && !!r.level; recallOn = chatOn && !!r.recall; if (chatOn && full.hidden && ['home', 'tests', 'words'].includes(tab)) render(); }, () => { chatOn = null; });
 }
 // Sohbetle seviye tespiti açık mı?
 function askChat() { chatAsk(); return placeOn && signedIn(); }
@@ -1086,8 +1086,8 @@ function aiHome() {
   const row = c => `<li><button data-act="yz-ac" data-id="${c.id}"><span><strong>${esc(c.title)}</strong>${esc(c.about)}</span><small>${c.level}+</small></button></li>`;
   frame(`${goat('selam')}<h1 class="ask">Yapay zekâ ile konuş</h1><p>Karşındaki ${grammarLevel() || 'A1'} seviyesine göre konuşur ve cevabına göre soru sorar, sonunda hatalarını Türkçe açıklar.</p>
     ${canTalk || voiceOn ? `<button class="btn" data-act="canli">${icon('mikrofon')} Sohbet modunu aç</button><p class="soft small">Telefonda konuşur gibi, yalnızca sesle sohbet edersin.${voiceOn ? ' Mikrofon sohbet boyunca açık kalır, sesin yazıya çevrilmek için Cloudflare\'e gönderilir ve saklanmaz.' : ''} En fazla ${Sohbet.LIVE} cevap. Bitince konuşmanı inceler, gelişimini ve eksiklerini kaydeder.</p>` : ''}<h2>Ya da bir konu seç</h2>
-    <ul class="rows">${askChat() ? '<li><button data-act="seviye"><span><strong>Seviyeni ölç</strong>Jack ile doğaçlama sohbet, sonunda seviyeni söyler</span></button></li>' : ''}${ownOn ? '<li><button data-act="yz-kendim"><span><strong>Kendi konunu yaz</strong>Kendi toplantının, görüşmenin ya da telefonunun provasını yap</span></button></li>' : ''}${CHATS.map(row).join('')}</ul>${ownOn ? `<h2>Kendi konunu yaz</h2><form id="yz-kendi"><label>Neyin provasını yapmak istersin?<textarea id="sahne-yaz" class="short" maxlength="${Sohbet.SCENE}" placeholder="Örneğin: Müdürümden zam isteyeceğim, o da bütçe yok diyecek" required>${esc(keep('befu.konum') || '')}</textarea></label><p class="soft small">Türkçe yazabilirsin. Kiminle, ne hakkında konuşacağını yaz, karşındaki o kişi olsun.</p><div id="kendi-not" role="status"></div><button class="btn">Bu konuda konuş</button></form>` : ''}${voicePick()}
-    <p class="soft small">Karşındaki bir insan değil, yapay zekâdır ve yanılabilir. Yazdıkların cevap için Anthropic şirketine gönderilir, Befu konuşmayı saklamaz, yalnızca düzelttiği kısa cümleleri, eksik konularını, önerdiği kelimeleri ve gelişim özetini hesabına kaydeder. Sohbeti yarıda kapatsan da hatalarına bakar. Adres, telefon ve şifre gibi özel bilgiler yazma.${canTalk ? ' Sesini yazıya tarayıcın çevirir.' : ''}</p>
+    <ul class="rows">${askChat() ? '<li><button data-act="seviye"><span><strong>Seviyeni ölç</strong>Jack ile doğaçlama sohbet, sonunda seviyeni söyler</span></button></li>' : ''}${ownOn ? '<li><button data-act="yz-kendim"><span><strong>Kendi konunu yaz</strong>Kendi toplantının, görüşmenin ya da telefonunun provasını yap</span></button></li>' : ''}${CHATS.map(row).join('')}</ul>${ownOn ? `<h2>Kendi konunu yaz</h2><form id="yz-kendi"><label>Neyin provasını yapmak istersin?<textarea id="sahne-yaz" class="short" maxlength="${Sohbet.SCENE}" placeholder="Örneğin: Müdürümden zam isteyeceğim, o da bütçe yok diyecek" required>${esc(keep('befu.konum') || '')}</textarea></label><p class="soft small">Türkçe yazabilirsin. Kiminle, ne hakkında konuşacağını yaz, karşındaki o kişi olsun.</p><div id="kendi-not" role="status"></div><button class="btn">Bu konuda konuş</button></form>` : ''}<div id="notlar-yz">${noteList()}</div>${voicePick()}
+    <p class="soft small">Karşındaki bir insan değil, yapay zekâdır ve yanılabilir. Yazdıkların cevap için Anthropic şirketine gönderilir, Befu konuşmayı saklamaz, yalnızca düzelttiği kısa cümleleri, eksik konularını, önerdiği kelimeleri, gelişim özetini ve serbest sohbetten bir cümlelik notu hesabına kaydeder. Sohbeti yarıda kapatsan da hatalarına bakar. Adres, telefon ve şifre gibi özel bilgiler yazma.${canTalk ? ' Sesini yazıya tarayıcın çevirir.' : ''}</p>
     <div class="end"><button class="btn quiet" data-act="close">Kapat</button></div>`);
 }
 function voicePick() {
@@ -1107,7 +1107,20 @@ async function aiOwn(text) {
 }
 // aim: üzerinde durulacak eksikler. Eksiklerim'den açılınca tek konudur.
 // live: sesli sohbet moduyla açılır
-function aiOpen(id, only, live) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, grammarLevel() || 'A1', aiWords(), only || Gap.focus(state, today())), only: only && only[0] }); if (live) liveOn(); aiShow(); aiVoice(); }
+function aiOpen(id, only, live) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, grammarLevel() || 'A1', aiWords(), only || Gap.focus(state, today())), only: only && only[0] }); if (live) liveOn();
+  const past = recallOn && id === Sohbet.PAL && !only ? Sohbet.recall(state, today()) : []; if (past.length) return aiGreet(past);
+  aiShow(); aiVoice(); }
+// Jack önceki sohbetlerden aklında kalanla selam verir. Cevap gecikirse her zamanki ilk cümleyle başlanır.
+async function aiGreet(past) {
+  const me = quiz, c = me.c; c.busy = true; frame(`<div class="canli">${goat('dusun')}<p id="hal" role="status">Jack seni hatırlıyor…</p></div>`);
+  let t = null; try { t = Sohbet.greeted(me.t, await Promise.race([Api.chat(Sohbet.again(c.level, past)), new Promise(r => setTimeout(r, 7000))]), past); } catch (e) { }
+  c.busy = false; if (quiz !== me || full.hidden) return;
+  if (t) me.t = t; aiShow(); aiVoice();
+}
+function noteList() {
+  const l = Sohbet.notes(state).slice(0, 10); if (!l.length) return '';
+  return `<h2>Jack'in aklında kalanlar</h2><p class="soft small">Serbest sohbette ve sohbet modunda son üçünü hatırlar, kaldığınız yerden sorar. İstemediğini sil.</p><ul class="rows plain">${l.map(x => `<li><small>${longDay(x.done)}</small><strong>${esc(x.recall)}</strong> <button class="link" data-act="yz-not-sil" data-id="${x.id}" aria-label="Bu notu sil">Sil</button></li>`).join('')}</ul>`;
+}
 // Başlangıçta biraz yavaş, B1'den sonra doğal hızda konuşur.
 // Akıcı sohbette söz bitince mikrofon kendiliğinden açılır. iPhone mikrofonu dokunmadan açmaya güvenilir izin vermez, orada kişi basar.
 function aiVoice() {
@@ -1186,7 +1199,7 @@ async function flowSpeak() {
     if (sound) { flowSay('Konuşuyor…'); if (await Ses.flow(sound, next)) return; if (quiz !== me || !me.live) return; }
   }
   // Hazır ilk cümlenin sesi sunucudan istenir.
-  else if (!audio && !n && me.t.id !== Sohbet.OWN) { flowSay('Bağlanıyor…'); try { audio = (await Api.chat({ speak: me.t.id })).audio; } catch (e) { } if (quiz !== me || !me.live) return; }
+  else if (!audio && !n && me.t.id !== Sohbet.OWN && !me.t.recall) { flowSay('Bağlanıyor…'); try { audio = (await Api.chat({ speak: me.t.id })).audio; } catch (e) { } if (quiz !== me || !me.live) return; }
   delete last.audio;
   flowSay('Konuşuyor…'); if (audio && await Ses.play(audio, next)) return;
   if (synth && (voice || mate())) sayAi(last.text, 1, { end: next }); else next();
@@ -1323,7 +1336,7 @@ async function aiEnd() {
   me.at = me.items.length; const kept = Sohbet.log(state, c, r, me.t.title, today(), Date.now()); save();
   frame(`${card(goat('sevinc') + 'Bitti', `${Sohbet.mine(c)} cevap verdin`, `<p>${esc(r.good)}</p>`)}
     ${Sohbet.said(c).length ? `<p>Çalıştığın kelimelerden <b lang="en">${esc(Sohbet.said(c).join(', '))}</b> ${Sohbet.said(c).length > 1 ? 'kelimelerini' : 'kelimesini'} konuşurken kullandın.</p>` : ''}
-    <h2>Bu sohbetteki gelişimin</h2>${chatTrend(kept.id)}${aiFixes(r)}<p class="soft small">Seviyeleri ve düzeltmeleri yapay zekâ yazdı, yanılabilir. Kapatınca konuşma silinir.</p>
+    <h2>Bu sohbetteki gelişimin</h2>${chatTrend(kept.id)}${aiFixes(r)}${kept.recall ? `<p class="soft small">Jack'in aklında kalan: ${esc(kept.recall)} Bir dahaki sohbette sorabilir, istemezsen <b>Yapay zekâ ile konuş</b> ekranından silebilirsin.</p>` : ''}<p class="soft small">Seviyeleri ve düzeltmeleri yapay zekâ yazdı, yanılabilir. Kapatınca konuşma silinir.</p>
     <div class="end"><button class="btn" data-act="yz">Yeni sohbet</button><button class="btn quiet" data-act="growth">Gelişimim</button><button class="btn quiet" data-act="close">Bitir</button></div>`);
 }
 
@@ -1623,6 +1636,7 @@ function talkEnd() {
 }
 const readActs = {
   gunluk: () => drillOpen(), eksikler: b => gapHome(b.dataset.id), 'eksik-adim': b => gapStep(b.dataset.id, +b.dataset.step || Gap.next(state, b.dataset.id, grammarLevel())), 'eksik-eski': b => drillOpen(Gap.asks(state, b.dataset.id, grammarLevel()), b.dataset.id), 'eksik-sil': b => { state.lessons = state.lessons.filter(l => l.id !== 'e' + b.dataset.id); save(); gapHome(); toast('Kaldırıldı'); }, 'oneri-ekle': b => tipDone(b, true), 'oneri-gec': b => tipDone(b, false), hatalar: faultHome, 'hata-calis': faultRun, 'hata-unut': b => { Drill.forget(state, [b.dataset.id]); save(); const g = faults.findIndex(g => g.ids.includes(b.dataset.id)), key = g < 0 ? '' : faults[g].key; faultHome(); const i = faults.findIndex(x => x.key === key); if (i >= 0) { const d = document.querySelectorAll('.fault')[i]; d.open = true; d.querySelector('summary').focus(); } toast('Listeden çıkarıldı'); }, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
+  'yz-not-sil': b => { Sohbet.forget(state, b.dataset.id); save(); $('#notlar-yz').innerHTML = noteList(); toast('Not silindi'); },
   seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), 'yz-dinle': b => sayAi(b.dataset.text, .9), canli: () => { if (voiceOn) flowOpen(); aiOpen('serbest', null, true); }, 'canli-ac': () => { aiHold(); stopEar(); if (synth) synth.cancel(); if (voiceOn) flowOpen(); liveOn(); aiShow(); if (voiceOn) flowListen(); }, 'canli-dur': () => { if (Ses.live()) { Ses.stop(); flowSay('Durdu'); aiShow(); } else { flowOpen(); aiShow(); flowListen(); } }, 'canli-kes': () => { Ses.hush(); if (synth) synth.cancel(); flowListen(); }, 'canli-yazi': () => { stopEar(); Ses.stop(); if (synth) synth.cancel(); quiz.live = false; aiShow(); }, 'canli-mic': b => liveMic(b), 'canli-tr': b => { const p = $('#canli-tr'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden); }, 'yz-dur': aiPause, 'yz-kelime': b => { const w = E.find(state, b.dataset.en); if (w) toast(`${w.en}: ${w.tr}`); }, 'yz-kendim': () => { $('#yz-kendi').scrollIntoView({ block: 'center' }); $('#sahne-yaz').focus({ preventScroll: true }); }, 'yz-sil': () => { aiHold(); quiz.draft = ''; $('#answer').value = ''; aiMic($('[data-act=yz-mic]')); }, yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
   'yz-tr': b => { const m = b.closest('.msg').querySelector('em'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }, 'yz-ipucu': b => { b.outerHTML = `<p>Örneğin: <span lang="en">${esc(aiLast().hint)}</span></p>`; },
   yazma: writeHome, 'yaz-ac': b => writeOpen(b.dataset.id), 'yaz-ornek': writeSample, 'yaz-not': writeNote, 'yaz-dinle': () => say(quiz.w.sample, .9),

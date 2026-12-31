@@ -40,5 +40,11 @@ eq('bozuk karar', [Sohbet.verdict({ ...V('B1', 'B1', 'B1', 'B1'), grammar: 'D9' 
   Sohbet.log(st, chat(5, 20), Sohbet.report(raw), 'Otel', 101, T + 1); const x = Sohbet.trend(st); eq('gelişim farkı', [x.now.title, x.len, x.slip, x.before.title], ['Otel', [20, 10], [1, 2.5], 'Kafe']);
   for (let i = 2; i < 50; i++) Sohbet.log(st, chat(2, 3), Sohbet.report(raw), 'x', 102, T + i); eq('en çok kırk kayıt', [Sohbet.past(st).length, Sohbet.past(st)[39].id], [40, 'c' + (T + 49).toString(36)]);
   const c = chat(12, 1); eq('sohbet modu uzun sürer', [Sohbet.full(c), (c.long = true, Sohbet.full(c)), Sohbet.turns(c)], [true, false, 30]); }
+{ const st = Engine.empty(), B = { good: 'İyi', next: '', fixes: [] }, c = Sohbet.start('serbest', 'B1'); Sohbet.say(c, 'Hi there'); const note = (r, d, i) => Sohbet.log(st, c, Sohbet.report({ ...B, recall: r }), 'Serbest', d, 1798670000000 + i);
+  note('Kedi aldı.', 10, 0); note('', 11, 1); note('Sunum yapacaktı.', 12, 2); note('Tatile gidecekti.', 13, 3); const l = note('x'.repeat(300), 14, 4);
+  eq('notlar', Sohbet.recall(st, 15).map(x => [x.ago, x.text.slice(0, 5), x.text.length]), [[1, 'xxxxx', 200], [2, 'Tatil', 17], [3, 'Sunum', 16]]); eq('not kayıttan geri gelir', Lesson.clean(JSON.parse(JSON.stringify(l))), l);
+  Sohbet.forget(st, l.id); eq('not silinir', [Sohbet.notes(st).length, Sohbet.past(st).length, 'recall' in l], [3, 5, false]);
+  const n = Sohbet.recall(st, 15), t = Sohbet.greeted(Sohbet.get('serbest'), { reply: 'Hey!', tr: 'Selam!', hint: 'Hi.' }, n); eq('selam', [t.id, t.first, Sohbet.greeted(t, null, n), Sohbet.again('B1', n).messages], ['serbest', 'Hey!', null, []]);
+  eq('selam gövdesi', [Sohbet.body(c, false, t).open, Sohbet.body(c, false, t).recall.length, 'open' in Sohbet.body(c, false, Sohbet.get('serbest'))], ['Hey!', 3, false]); }
 print(`sohbet: ${passed} geçti, ${failed} hata`);
 if (failed) throw new Error('test başarısız');
