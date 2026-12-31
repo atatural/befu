@@ -12,7 +12,7 @@ var Week = (function () {
       const h = state.history[d]; if (h) { o.asked += asked(h); o.right += h.right; o.learned += h.learned; }
       if (asked(h) || work.some(l => l.done === d)) days.push(d);
     }
-    return { ...o, first, days, chats: chats.length, said: chats.reduce((n, l) => n + l.w, 0), closed: Gap.closed(state).filter(g => inside(g.done)).map(g => g.key) };
+    return { ...o, first, days, chats: chats.length, said: chats.reduce((n, l) => n + l.w, 0), ear: Sohbet.heardOf(chats), closed: Gap.closed(state).filter(g => inside(g.done)).map(g => g.key) };
   }
   const past = (state, today) => sum(state, start(today) - 7, start(today) - 1);
   const now = (state, today) => sum(state, start(today), today);
@@ -26,6 +26,7 @@ var Week = (function () {
     } else if (w.asked >= 20) out.push(`Cevaplarının %${Math.round(100 * w.right / w.asked)} kadarı doğruydu.`);
     if (w.learned) out.push(`${w.learned} kelimeyi öğrenilmişler arasına taşıdın.`);
     if (w.said) out.push(`Yapay zekâ sohbetlerinde ${w.said} kelimelik konuştun.`);
+    if (w.ear[0] >= 5) { const p = e => Math.round(100 * e[1] / e[0]); out.push(`Jack'in sözlerinin %${p(w.ear)} kadarını yazısına bakmadan dinledin${b.ear[0] >= 5 ? `, önceki hafta %${p(b.ear)} idi` : ''}.`); }
     if (w.closed.length) out.push(`Kapattığın eksikler: ${w.closed.map(Gap.name).join(', ')}.`);
     return out;
   }

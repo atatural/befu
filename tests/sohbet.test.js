@@ -40,6 +40,13 @@ eq('bozuk karar', [Sohbet.verdict({ ...V('B1', 'B1', 'B1', 'B1'), grammar: 'D9' 
   Sohbet.log(st, chat(5, 20), Sohbet.report(raw), 'Otel', 101, T + 1); const x = Sohbet.trend(st); eq('gelişim farkı', [x.now.title, x.len, x.slip, x.before.title], ['Otel', [20, 10], [1, 2.5], 'Kafe']);
   for (let i = 2; i < 50; i++) Sohbet.log(st, chat(2, 3), Sohbet.report(raw), 'x', 102, T + i); eq('en çok kırk kayıt', [Sohbet.past(st).length, Sohbet.past(st)[39].id], [40, 'c' + (T + 49).toString(36)]);
   const c = chat(12, 1); eq('sohbet modu uzun sürer', [Sohbet.full(c), (c.long = true, Sohbet.full(c)), Sohbet.turns(c)], [true, false, 30]); }
+{ const st = Engine.empty(), raw = { good: 'İyi', next: '', fixes: [] }, T = 1798670000000, put = (all, saw, i) => { const c = Sohbet.start('kafe', 'B1'); Sohbet.say(c, 'Hi there'); c.ears = new Set(Array(all).keys()); if (saw) c.peeks = new Set(Array(saw).keys()); return Sohbet.log(st, c, Sohbet.report(raw), 'Kafe', 100 + i, T + i); };
+  eq('az söz dinlenince kayıt yok', [put(2, 1, 0).ear, Sohbet.trend(st).ear, Sohbet.hard(st)], [undefined, null, false]);
+  const l = put(6, 2, 1); eq('dinleme kaydı', [l.ear, Lesson.clean(JSON.parse(JSON.stringify(l))).ear, Sohbet.trend(st).ear], [[6, 4], [6, 4], [[6, 4], [0, 0]]]);
+  eq('bozuk dinleme kaydı', [[3, 4], [2, 1], ['5', 1], [5], 'x', [200, 1]].map(ear => Lesson.clean({ ...l, ear }).ear), Array(6).fill(undefined));
+  eq('kolay geldiyse düzey aynı', Sohbet.ease(st, 'B1'), 'B1');
+  put(6, 6, 2); put(6, 5, 3); eq('yazıyı sık açınca bir düzey iner', [Sohbet.hard(st), Sohbet.ease(st, 'B1'), Sohbet.ease(st, 'A1')], [true, 'A2', 'A1']); eq('dinleme farkı', Sohbet.trend(st).ear, [[6, 1], [12, 4]]);
+  put(6, 0, 4); put(6, 0, 5); eq('açmayınca geri çıkar', Sohbet.ease(st, 'B1'), 'B1'); }
 { const st = Engine.empty(), B = { good: 'İyi', next: '', fixes: [] }, c = Sohbet.start('serbest', 'B1'); Sohbet.say(c, 'Hi there'); const note = (r, d, i) => Sohbet.log(st, c, Sohbet.report({ ...B, recall: r }), 'Serbest', d, 1798670000000 + i);
   note('Kedi aldı.', 10, 0); note('', 11, 1); note('Sunum yapacaktı.', 12, 2); note('Tatile gidecekti.', 13, 3); const l = note('x'.repeat(300), 14, 4);
   eq('notlar', Sohbet.recall(st, 15).map(x => [x.ago, x.text.slice(0, 5), x.text.length]), [[1, 'xxxxx', 200], [2, 'Tatil', 17], [3, 'Sunum', 16]]); eq('not kayıttan geri gelir', Lesson.clean(JSON.parse(JSON.stringify(l))), l);

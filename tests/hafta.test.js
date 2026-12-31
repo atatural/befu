@@ -13,6 +13,8 @@ const w = Week.past(st, MON + 2);
 eq('geçen hafta', [w.days.map(d => d - MON), w.asked, w.right, w.learned, w.chats, w.said, w.closed], [[-7, -6, -5, -4, -3, -1], 32, 27, 2, 1, 60, ['past']]);
 eq('bu hafta', [Week.now(st, MON + 2).days, Week.now(st, MON + 2).asked], [[MON], 10]);
 eq('cümleler', Week.lines(st, MON), ['Önceki haftadan 5 gün daha fazla çalıştın.', 'Doğru cevapların %50 iken %84 oldu.', '2 kelimeyi öğrenilmişler arasına taşıdın.', 'Yapay zekâ sohbetlerinde 60 kelimelik konuştun.', `Kapattığın eksikler: ${Gap.name('past')}.`]);
+st.lessons.find(l => l.id === 'cabcdef1').ear = [10, 7]; eq('dinleme cümlesi', Week.lines(st, MON)[4], "Jack'in sözlerinin %70 kadarını yazısına bakmadan dinledin.");
+L('cabcdef0', MON - 10, { n: 4, w: 0, slips: 0, ear: [10, 5] }); eq('dinleme önceki haftayla', Week.lines(st, MON)[4], "Jack'in sözlerinin %70 kadarını yazısına bakmadan dinledin, önceki hafta %50 idi.");
 eq('özet ilk üç gün', [0, 2, 3, 6].map(i => Week.fresh(st, MON + i)), [true, true, false, false]);
 eq('çalışmadan geçen hafta', [Week.lines(st, MON + 14), Week.fresh(st, MON + 14)], [[], false]);
 print(`hafta: ${passed} geçti, ${failed} hata`);

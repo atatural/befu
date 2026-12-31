@@ -1107,7 +1107,7 @@ function askChat() { chatAsk(); return placeOn && signedIn(); }
 // Yapay zekâ kullanılabilir mi?
 function chatLive() { if (!CONFIG.sohbet || !signedIn()) return false; chatAsk(); return !!chatOn; }
 // Yapay zekânın konuşma düzeyi: kişi elle seçmediyse son sohbetlerinde gösterdiği, sohbeti yoksa testteki seviye. Sunucu bunun bir tık üstünde konuşur ve sohbet sırasında kendini ayarlar.
-const aiFixed = () => { const l = keep(store() + '.zorluk'); return E.LEVELS.includes(l) ? l : ''; }, aiAuto = () => Sohbet.shown(state) || grammarLevel() || 'A1', aiLevel = () => aiFixed() || aiAuto();
+const aiFixed = () => { const l = keep(store() + '.zorluk'); return E.LEVELS.includes(l) ? l : ''; }, aiAuto = () => Sohbet.ease(state, Sohbet.shown(state) || grammarLevel() || 'A1'), aiLevel = () => aiFixed() || aiAuto();
 const EASE = { A1: 'çok basit, kısa cümleler', A2: 'basit cümleler', B1: 'günlük, anlaşılır', B2: 'doğal', C1: 'zengin', C2: 'ana dili gibi' };
 function levelPickBox() {
   const now = aiFixed(), own = grammarLevel();
@@ -1214,7 +1214,7 @@ const liveOn = () => { quiz.live = quiz.c.long = true; quiz.items = Array(Sohbet
 const aiSpoken = () => (voiceOn || canTalk) && keep('befu.yazisma') !== '1';
 // Sesli sohbette karşıdakinin sözü yazılmaz ki kişi kulağıyla anlasın. İsterse o sözü açar, açtıkları sayılır.
 function aiSaid(c, last) {
-  const n = c.list.length; (c.ears = c.ears || new Set()).add(n);
+  const n = c.list.length; if (c.open !== n) (c.ears = c.ears || new Set()).add(n);
   if (c.open !== n) return `<div class="kulak"><button class="btn quiet" data-act="canli-tekrar">${icon('ses')} Tekrar dinle</button><button class="link" data-act="canli-oku">Anlamadım, yazısını göster</button></div>`;
   return `<p class="soz" lang="en">${esc(last.text)}</p><button class="link" data-act="canli-tekrar">Tekrar dinle</button>${last.tr ? `<button class="link" data-act="canli-tr" aria-expanded="false">Türkçesi</button><p id="canli-tr" class="soft" hidden>${esc(last.tr)}</p>` : ''}`;
 }
@@ -1226,8 +1226,8 @@ function aiAgain() {
   const next = () => { if (quiz === me && me.live && c.list.length === n && !c.busy) flowListen(); };
   if (Ses.again(next)) flowSay('Konuşuyor…'); else { Ses.pause(); flowSpeak(); }
 }
-// Sohbet sonunda: kaç sözü yazısına bakmadan dinledi?
-function aiEars(c) { const all = c.ears ? c.ears.size : 0, saw = c.peeks ? c.peeks.size : 0; return all < 3 ? '' : `<p class="note">${icon('ses')}<span>${saw ? `Jack'in ${all} sözünden ${all - saw} tanesini yazısına bakmadan dinledin.` : `Jack'in ${all} sözünü de yazısına hiç bakmadan dinledin.`}</span></p>`; }
+// Seviye sohbetinin sonunda: kaç sözü yazısına bakmadan dinledi?
+function aiEars(c) { const [all, ok] = Sohbet.ears(c) || [0, 0], saw = all - ok; return !all ? '' : `<p class="note">${icon('ses')}<span>${saw ? `Jack'in ${all} sözünden ${ok} tanesini yazısına bakmadan dinledin.` : `Jack'in ${all} sözünü de yazısına hiç bakmadan dinledin.`}</span></p>`; }
 const liveState = text => { const p = $('#hal'); if (p) p.textContent = text; };
 const liveTurn = () => onPhone() ? 'Sıra sende, mikrofona dokun' : 'Sıra sende';
 /* Kesintisiz akış: dokunmadan dinler, susunca kendisi gönderir, doğal sesle cevap verir, yeniden dinler. */
@@ -1258,7 +1258,7 @@ async function flowSpeak() {
   else if (!audio && !n && me.t.id !== Sohbet.OWN && !me.t.recall) { flowSay('Bağlanıyor…'); try { audio = (await Api.chat({ speak: me.t.id })).audio; } catch (e) { } if (quiz !== me || !me.live) return; }
   delete last.audio;
   flowSay('Konuşuyor…'); if (audio && await Ses.play(audio, next)) return;
-  if (synth && (voice || mate())) sayAi(last.text, 1, { end: next }); else { c.open = n; aiShow(); next(); } // ses hiç yoksa yazı görünür
+  if (synth && (voice || mate())) sayAi(last.text, 1, { end: next }); else { c.open = n; if (c.ears) c.ears.delete(n); aiShow(); next(); } // ses hiç yoksa yazı görünür
 }
 async function flowTurn(audio) {
   const me = quiz; if (!me || !me.live || me.c.busy) return; const c = me.c; c.busy = true; aiShow();
@@ -1375,9 +1375,11 @@ async function writeAi(b) {
 }
 // Bu sohbetin gelişim özeti; konuşma başına ortalama ve önceki sohbetlerle farkı
 function chatTrend(id) {
-  const x = Sohbet.trend(state, id); if (!x) return ''; const num = v => String(v).replace('.', ','), [a, b] = x.len, s = x.slip;
+  const x = Sohbet.trend(state, id); if (!x) return ''; const num = v => String(v).replace('.', ','), [a, b] = x.len, s = x.slip, pct = e => Math.round(100 * e[1] / e[0]), [k, o] = x.ear || [];
   const lines = [`Cevap başına ortalama ${num(a)} kelime${b === null ? '' : a > b * 1.15 ? `. Önceki ortalaman ${num(b)} idi, daha uzun anlatıyorsun` : a < b * .85 ? `. Önceki ortalaman ${num(b)} idi, bu kez daha kısa kestin` : `, önceki sohbetlerinle aynı düzeyde`}.`,
-    s && (s[0] < s[1] * .8 ? `Düzeltmelerin azaldı: 100 kelimede ${num(s[1])} iken ${num(s[0])}.` : s[0] > s[1] * 1.2 ? `Düzeltmelerin arttı: 100 kelimede ${num(s[1])} iken ${num(s[0])}. Zor konularda bu olağandır.` : `100 kelimede ${num(s[0])} düzeltme, öncekilerle aynı düzeyde.`)].filter(Boolean);
+    s && (s[0] < s[1] * .8 ? `Düzeltmelerin azaldı: 100 kelimede ${num(s[1])} iken ${num(s[0])}.` : s[0] > s[1] * 1.2 ? `Düzeltmelerin arttı: 100 kelimede ${num(s[1])} iken ${num(s[0])}. Zor konularda bu olağandır.` : `100 kelimede ${num(s[0])} düzeltme, öncekilerle aynı düzeyde.`),
+    k && `Jack'in sözlerinin %${pct(k)} kadarını yazısına bakmadan dinledin${o[0] ? `, önceki sohbetlerinde bu %${pct(o)} idi` : ''}.`,
+    k && !aiFixed() && Sohbet.hard(state) && 'Son sohbetlerde yazıyı sık açtın, Jack bir süre daha basit konuşacak.'].filter(Boolean);
   return `${x.now.parts ? skillBars({ scores: x.now.parts }, x.before && { scores: x.before.parts }, Sohbet.PARTS) + (x.before ? '<p class="soft small">İnce çizgi önceki sohbetini gösterir.</p>' : '') : '<p class="soft small">Bu sohbet seviye tahmini için kısa kaldı.</p>'}<ul class="plainlist">${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
 }
 async function aiEnd() {
@@ -1390,7 +1392,7 @@ async function aiEnd() {
   me.over = true; keep(store() + '.sohbet', String(today()));
   if (Sohbet.placing(c)) return placeEnd(r);
   me.at = me.items.length; const kept = Sohbet.log(state, c, r, me.t.title, today(), Date.now()); save();
-  frame(`${card(goat('sevinc') + 'Bitti', `${Sohbet.mine(c)} cevap verdin`, `<p>${esc(r.good)}</p>`)}${aiEars(c)}
+  frame(`${card(goat('sevinc') + 'Bitti', `${Sohbet.mine(c)} cevap verdin`, `<p>${esc(r.good)}</p>`)}
     ${Sohbet.said(c).length ? `<p>Çalıştığın kelimelerden <b lang="en">${esc(Sohbet.said(c).join(', '))}</b> ${Sohbet.said(c).length > 1 ? 'kelimelerini' : 'kelimesini'} konuşurken kullandın.</p>` : ''}
     <h2>Bu sohbetteki gelişimin</h2>${chatTrend(kept.id)}${aiFixes(r)}${kept.recall ? `<p class="soft small">Jack'in aklında kalan: ${esc(kept.recall)} Bir dahaki sohbette sorabilir, istemezsen <b>Yapay zekâ ile konuş</b> ekranından silebilirsin.</p>` : ''}<p class="soft small">Seviyeleri ve düzeltmeleri yapay zekâ yazdı, yanılabilir. Kapatınca konuşma silinir.</p>
     <div class="end"><button class="btn" data-act="yz">Yeni sohbet</button><button class="btn quiet" data-act="growth">Gelişimim</button><button class="btn quiet" data-act="close">Bitir</button></div>`);

@@ -89,31 +89,38 @@ var Sohbet = (function () {
     const base = report(r), parts = bands(r); if (!base || !parts) return null;
     return { ...base, enough: r.enough === true, parts, score: Math.round(PARTS.reduce((s, [k]) => s + parts[k], 0) / PARTS.length * 100) / 100 };
   }
-  /* Gelişim kaydı: her sohbetten konu, cevap ve kelime sayısı, düzeltme sayısı, alan seviyeleri ve kısa yorum kalır. Konuşmanın kendisi kaydedilmez. */
+  /* Gelişim kaydı: her sohbetten konu, cevap ve kelime sayısı, düzeltme sayısı, alan seviyeleri, yazısına bakmadan dinlenen söz sayısı ve kısa yorum kalır. Konuşmanın kendisi kaydedilmez. */
+  // Sesli sohbette [dinlenen söz, yazısına bakmadan dinlenen söz]. Üç sözden azı bir şey söylemez.
+  const ears = c => c.ears && c.ears.size >= 3 ? [c.ears.size, [...c.ears].filter(n => !(c.peeks && c.peeks.has(n))).length] : null;
+  const isEar = e => Array.isArray(e) && e.length === 2 && e.every(Number.isInteger) && e[0] >= 3 && e[0] <= 100 && e[1] >= 0 && e[1] <= e[0];
   const LOGS = 40, isLog = l => l.id[0] === 'c', past = state => state.lessons.filter(isLog).sort((a, b) => a.id < b.id ? -1 : 1);
   function log(state, c, r, title, day, time) {
     const all = c.list.filter(m => m.me).map(m => m.text.trim().split(/\s+/).length);
-    const l = cleanLog({ id: 'c' + time.toString(36), done: day, title, n: all.length, w: all.reduce((a, b) => a + b, 0), slips: r.fixes.length, parts: r.parts, good: r.good, recall: r.recall });
+    const l = cleanLog({ id: 'c' + time.toString(36), done: day, title, n: all.length, w: all.reduce((a, b) => a + b, 0), slips: r.fixes.length, parts: r.parts, good: r.good, recall: r.recall, ear: ears(c) });
     const old = past(state).slice(0, Math.max(0, past(state).length + 1 - LOGS)); state.lessons = state.lessons.filter(x => !old.includes(x)); state.lessons.push(l); return l;
   }
   function cleanLog(r) {
     const n = v => Number.isInteger(v) && v >= 0 ? v : 0, p = r.parts, ok = p && PARTS.every(([k]) => Number.isFinite(p[k]) && p[k] >= -1 && p[k] <= 6), parts = {}; if (ok) for (const [k] of PARTS) parts[k] = p[k];
-    return { id: r.id, done: n(r.done), stage: 0, due: 0, title: word(r.title).slice(0, 60), n: Math.max(1, n(r.n)), w: n(r.w), slips: n(r.slips), parts: ok ? parts : null, good: word(r.good).slice(0, 300), ...(word(r.recall) ? { recall: word(r.recall).slice(0, 200) } : {}) };
+    return { id: r.id, done: n(r.done), stage: 0, due: 0, title: word(r.title).slice(0, 60), n: Math.max(1, n(r.n)), w: n(r.w), slips: n(r.slips), parts: ok ? parts : null, good: word(r.good).slice(0, 300), ...(word(r.recall) ? { recall: word(r.recall).slice(0, 200) } : {}), ...(isEar(r.ear) ? { ear: [r.ear[0], r.ear[1]] } : {}) };
   }
   // Kişinin konuşurken gerçekten gösterdiği seviye: son üç yeterli sohbetin ortalaması. Test sonucundan daha günceldir.
   function shown(state) {
     const l = past(state).filter(x => x.parts && x.w >= 30).slice(-3); if (!l.length) return '';
     const all = l.flatMap(x => PARTS.map(([k]) => x.parts[k])), v = Exam.levelOf(all.reduce((a, b) => a + b, 0) / all.length); return Engine.LEVELS.includes(v) ? v : 'A1';
   }
+  const heardOf = logs => logs.filter(l => l.ear).reduce((s, l) => [s[0] + l.ear[0], s[1] + l.ear[1]], [0, 0]);
+  // Son üç sesli sohbette sözlerin yarısından çoğunun yazısı açıldıysa konuşma kulağa zor geliyordur: bir düzey aşağıdan konuşulur.
+  function hard(state) { const [all, ok] = heardOf(past(state).filter(l => l.ear).slice(-3)); return all >= 8 && ok * 2 < all; }
+  const ease = (state, level) => hard(state) ? Engine.LEVELS[Math.max(0, Engine.LEVELS.indexOf(level) - 1)] : level;
   // Son sohbet, önceki en çok üç sohbetin ortalamasıyla karşılaştırılır. Düzeltme sayısı tavana vurduysa oran bilinmez.
   function trend(state, id) {
     const all = past(state), i = id ? all.findIndex(l => l.id === id) : all.length - 1, now = all[i], old = all.slice(Math.max(0, i - 3), Math.max(0, i)); if (!now) return null;
     const mean = (list, f) => list.length ? Math.round(10 * list.reduce((s, l) => s + f(l), 0) / list.length) / 10 : null, len = l => l.w / l.n, slip = l => 100 * l.slips / Math.max(1, l.w), sure = l => l.w >= 30 && l.slips < 8;
-    return { now, before: old.filter(l => l.parts).pop() || null, len: [mean([now], len), mean(old, len)], slip: sure(now) && old.some(sure) ? [mean([now], slip), mean(old.filter(sure), slip)] : null };
+    return { now, before: old.filter(l => l.parts).pop() || null, len: [mean([now], len), mean(old, len)], ear: now.ear ? [now.ear, heardOf(old)] : null, slip: sure(now) && old.some(sure) ? [mean([now], slip), mean(old.filter(sure), slip)] : null };
   }
   const WHY = { limit: 'Bugünkü sohbet hakkın bitti, yarın devam edebilirsin.', full: 'Bugün sohbet çok yoğun, yarın yeniden dene.', network: 'İnternet bağlantısı yok. Bağlanınca yeniden dene.', refused: 'Buna cevap veremedi. Başka bir cümleyle dene.', expired: 'Oturumun kapanmış. Profilden yeniden giriş yap.', no_user: 'Oturumun kapanmış. Profilden yeniden giriş yap.' };
   const why = code => (Object.prototype.hasOwnProperty.call(WHY, code) && WHY[code]) || 'Şu an cevap gelmedi, birazdan yeniden dene.';
   // Yazma görevi: metin aynı işleve gider, cevap report ile okunur.
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
-  return { shown, PAL, notes, recall, forget, again, greeted, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
+  return { ears, heardOf, hard, ease, shown, PAL, notes, recall, forget, again, greeted, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();
