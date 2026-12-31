@@ -11,13 +11,14 @@ var Api = (function () {
   }
   function fail(code, status) { return Object.assign(new Error(code), { code, status }); }
 
-  async function raw(method, path, { body, token, headers, blob } = {}) {
+  async function raw(method, path, { body, token, headers, blob, stream } = {}) {
     const h = { apikey: CONFIG.key, ...headers };
     if (token) h.Authorization = 'Bearer ' + token;
     if (body !== undefined && !(body instanceof Blob)) { h['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
-    let res;
-    try { res = await fetch(CONFIG.url + path, { method, headers: h, body, cache: 'no-store' }); }
-    catch (e) { throw fail('network', 0); }
+    let res; const stop = stream && new AbortController(), timer = stop && setTimeout(() => stop.abort(), 10000);
+    try { res = await fetch(CONFIG.url + path, { method, headers: h, body, cache: 'no-store', ...(stop && { signal: stop.signal }) }); }
+    catch (e) { throw fail('network', 0); } finally { clearTimeout(timer); }
+    if (res.ok && stream) return res.body;
     if (res.ok && blob) return res.blob();
     const text = await res.text();
     let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
@@ -112,6 +113,8 @@ var Api = (function () {
     // Yapay zekâ ile sohbet: işlev kurulu ve anahtarı girilmişse ready true döner. write: yazma görevlerini de okur.
     chatReady: () => call('POST', '/functions/v1/sohbet', { body: { ping: 1 } }),
     chat: body => call('POST', '/functions/v1/sohbet', { body }),
+    // Metni doğal sesle okutur, ses cümle cümle akar (Ses.flow).
+    chatSay: text => call('POST', '/functions/v1/sohbet', { body: { say: text }, stream: true }),
     deleteMe: () => call('POST', '/rest/v1/rpc/delete_me', { body: {} })
   };
 })();

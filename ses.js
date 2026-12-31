@@ -60,21 +60,53 @@ var Ses = (function () {
   }
   const listen = () => { if (now && now.clear) { now.clear(); now.on = true; if (now.ctx.state !== 'running') now.ctx.resume(); } };
   const pause = () => { if (now) { now.on = false; hush(); } };
-  function hush() { if (now && now.play) { const p = now.play; now.play = null; p.onended = null; try { p.stop(); } catch (e) {} } }
+  function hush() { if (now && now.play) { const q = now.play; now.play = null; q.nodes.forEach(p => { p.onended = null; try { p.stop(); } catch (e) {} }); } }
+  const decode = (me, raw) => new Promise((ok, no) => me.ctx.decodeAudioData(raw, ok, no));
+  // Parçaları ardı ardına çalar. close denmişse ve son parça bittiyse end çağrılır.
+  function queue(me, end) {
+    const q = me.play = { nodes: new Set(), at: 0, open: true }, check = () => { if (me.play === q && !q.open && !q.nodes.size) { me.play = null; end(); } };
+    q.add = buffer => {
+      const p = me.ctx.createBufferSource(), t = Math.max(me.ctx.currentTime + .02, q.at); p.buffer = buffer; p.connect(me.ctx.destination);
+      q.nodes.add(p); p.onended = () => { q.nodes.delete(p); check(); }; p.start(t); q.at = t + buffer.duration;
+    };
+    q.close = () => { q.open = false; check(); }; return q;
+  }
   // Yapay zekânın sesini çalar, bitince end çağrılır. Çalınamazsa false döner.
   async function play(base64, end) {
-    const me = now; if (!me) return false; me.on = false; hush();
+    const me = now; if (!me) return false; me.on = false; hush(); const q = queue(me, end);
     try {
       const raw = Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer; if (me.ctx.state !== 'running') await me.ctx.resume();
-      const buffer = await new Promise((ok, no) => me.ctx.decodeAudioData(raw, ok, no)); if (now !== me) return true;
-      const p = me.play = me.ctx.createBufferSource(); p.buffer = buffer; p.connect(me.ctx.destination); p.onended = () => { if (me.play === p) { me.play = null; end(); } }; p.start(); return true;
-    } catch (e) { return false; }
+      const buffer = await decode(me, raw); if (me.play !== q) return true;
+      q.add(buffer); q.close(); return true;
+    } catch (e) { if (me.play === q) me.play = null; return false; }
+  }
+  // Akıştaki cümleleri ayırır: her cümlenin önünde 4 baytlık uzunluğu vardır.
+  function Frames() {
+    let rest = new Uint8Array(0);
+    return u => {
+      const all = new Uint8Array(rest.length + u.length), out = []; all.set(rest); all.set(u, rest.length); let at = 0;
+      while (all.length - at >= 4) { const n = new DataView(all.buffer).getUint32(at, true); if (all.length - at - 4 < n) break; out.push(all.slice(at + 4, at + 4 + n)); at += 4 + n; }
+      rest = all.slice(at); return out;
+    };
+  }
+  // Cümle cümle gelen sesi çalar, ilk cümle gelir gelmez başlar. wait: ilk cümle bu sürede gelmezse vazgeçilir.
+  async function flow(stream, end, wait = 8000) {
+    const me = now, reader = stream.getReader(), drop = () => reader.cancel().catch(() => {}); if (!me) { drop(); return false; }
+    me.on = false; hush(); const q = queue(me, end), cut = Frames(); let n = 0; const timer = setTimeout(() => { if (!n) drop(); }, wait);
+    try {
+      if (me.ctx.state !== 'running') await me.ctx.resume();
+      for (;;) {
+        const { done, value } = await reader.read(); if (me.play !== q) { drop(); return true; } if (done) break;
+        for (const x of cut(value)) { const buffer = await decode(me, x.buffer); if (me.play !== q) { drop(); return true; } q.add(buffer); n++; }
+      }
+    } catch (e) { drop(); } finally { clearTimeout(timer); }
+    if (me.play !== q) return true; if (!n) { me.play = null; return false; } q.close(); return true;
   }
   function stop() {
     const me = now; now = null; if (!me) return; me.on = false;
-    if (me.play) { me.play.onended = null; try { me.play.stop(); } catch (e) {} }
+    if (me.play) { me.play.nodes.forEach(p => { p.onended = null; try { p.stop(); } catch (e) {} }); me.play = null; }
     if (me.node) { me.node.onaudioprocess = null; me.node.disconnect(); me.source.disconnect(); }
     if (me.stream) me.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); me.ctx.close().catch(() => {});
   }
-  return { Vad, thin, wav, b64, can, open, listen, pause, hush, play, stop, live: () => !!now };
+  return { Vad, thin, wav, b64, can, open, listen, pause, hush, play, Frames, flow, stop, live: () => !!now };
 })();

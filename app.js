@@ -1068,13 +1068,14 @@ function writeNote(b) {
 }
 
 /* Yapay zekâ ile sohbet: yalnızca giriş yapmış kişiye, sunucu hazırsa görünür. Konuşma saklanmaz. */
+let sayOn = false; // sunucu cevabın sesini cümle cümle akıtabiliyor mu?
 let voiceOn = false; // sunucu sesi yazıya, yazıyı doğal sese çevirebiliyor mu?
 let drillOn = false; // eksiğe özel yeni cümle yazabiliyor mu?
 let chatOn = null, readOn = false; // null: sorulmadı, false: kapalı, true: açık. readOn: yazma görevlerini de okur
 let placeOn = false, ownOn = false, wordsOn = false;
 function chatAsk() {
   if (chatOn !== null || !CONFIG.sohbet || !signedIn()) return;
-  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; wordsOn = chatOn && !!r.words; drillOn = chatOn && !!r.drill; voiceOn = chatOn && !!r.voice && Ses.can(); placeOn = chatOn && !!r.level; if (chatOn && full.hidden && ['home', 'tests', 'words'].includes(tab)) render(); }, () => { chatOn = null; });
+  chatOn = false; Api.chatReady().then(r => { chatOn = !!r.ready; readOn = chatOn && !!r.write; ownOn = chatOn && !!r.own; wordsOn = chatOn && !!r.words; drillOn = chatOn && !!r.drill; voiceOn = chatOn && !!r.voice && Ses.can(); sayOn = voiceOn && !!r.say; placeOn = chatOn && !!r.level; if (chatOn && full.hidden && ['home', 'tests', 'words'].includes(tab)) render(); }, () => { chatOn = null; });
 }
 // Sohbetle seviye tespiti açık mı?
 function askChat() { chatAsk(); return placeOn && signedIn(); }
@@ -1177,15 +1178,22 @@ async function flowListen() {
 async function flowSpeak() {
   const me = quiz, c = me.c, last = aiLast(), n = c.list.length; let audio = last.audio;
   if (!await flowReady || quiz !== me) return;
+  const next = () => { if (quiz === me && me.live && c.list.length === n && !c.busy) flowListen(); };
+  // Yazı ekrandayken ses cümle cümle gelir, ilk cümle hazır olunca konuşma başlar.
+  if (sayOn && !audio) {
+    flowSay(n ? 'Konuşuyor…' : 'Bağlanıyor…'); let sound = null; try { sound = await Api.chatSay(last.text); } catch (e) { }
+    if (quiz !== me || !me.live || c.list.length !== n || !Ses.live()) { if (sound) sound.cancel().catch(() => {}); return; }
+    if (sound) { flowSay('Konuşuyor…'); if (await Ses.flow(sound, next)) return; if (quiz !== me || !me.live) return; }
+  }
   // Hazır ilk cümlenin sesi sunucudan istenir.
-  if (!audio && !n && me.t.id !== Sohbet.OWN) { flowSay('Bağlanıyor…'); try { audio = (await Api.chat({ speak: me.t.id })).audio; } catch (e) { } if (quiz !== me || !me.live) return; }
-  delete last.audio; const next = () => { if (quiz === me && me.live && c.list.length === n && !c.busy) flowListen(); };
+  else if (!audio && !n && me.t.id !== Sohbet.OWN) { flowSay('Bağlanıyor…'); try { audio = (await Api.chat({ speak: me.t.id })).audio; } catch (e) { } if (quiz !== me || !me.live) return; }
+  delete last.audio;
   flowSay('Konuşuyor…'); if (audio && await Ses.play(audio, next)) return;
   if (synth && (voice || mate())) sayAi(last.text, 1, { end: next }); else next();
 }
 async function flowTurn(audio) {
   const me = quiz; if (!me || !me.live || me.c.busy) return; const c = me.c; c.busy = true; aiShow();
-  let r = null, code = ''; try { r = await Api.chat({ ...Sohbet.body(c, false, me.t), audio }); } catch (e) { code = e.code; }
+  let r = null, code = ''; try { r = await Api.chat({ ...Sohbet.body(c, false, me.t), audio, ...(sayOn && { apart: true }) }); } catch (e) { code = e.code; }
   c.busy = false; if (quiz !== me || full.hidden) return;
   if (r && r.heard && Sohbet.say(c, r.heard) && Sohbet.heard(c, r)) { aiLast().audio = r.audio; aiShow(); if (me.live) flowSpeak(); return; }
   if (r && r.heard && c.list.length && c.list[c.list.length - 1].me) c.list.pop();
