@@ -121,9 +121,12 @@ function home() {
     going = none && !ask && (readLesson() || begun() || state.exams.length > 0);
   const plan = none && !going ? [] : dayPlan(due), left = plan.filter(p => !p.done), did = plan.length - left.length, over = plan.length > 0 && !left.length;
   const title = ask ? 'İngilizceyi ne için öğreniyorsun?' : none && !going ? 'Yedi adımda bir kelime' : over ? 'Bugünlük tamam' : did ? `${did} bitti, ${left.length} kaldı` : 'Bugünkü planın hazır';
-  return `<header class="top home"><h1>${title}</h1>
-    <p>${ask ? 'Amacına uygun testle başlayalım, seviyeni ona göre bulalım.' : over ? 'Planının tamamını yaptın. Yarın yeni plan hazır olur.' : plan.length ? `${['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş'][plan.length]} kısa çalışma. Bölerek de yapabilirsin.` : 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'}</p>${plan.length ? planGo(plan) : ''}
-    <div class="stairs">${goat(over ? 'sevinc' : 'selam')}${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div></header>
+  const stairs = `<div class="stairs">${goat(over ? 'sevinc' : 'selam')}${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div>`;
+  const head = plan.length ? `<header class="top ev"><div class="selam"><h1>${hello()}</h1><button data-act="tab" data-tab="profile" aria-label="Profil">${avatar()}</button></div>${weekStrip()}
+    <section class="ana"><div><h2>${title}</h2><p>${over ? 'Planının tamamını yaptın. Yarın yeni plan hazır olur.' : `${['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş'][plan.length]} kısa çalışma. Bölerek de yapabilirsin.`}</p>${planGo(plan)}</div>${SCENE}${goat(over ? 'sevinc' : 'selam')}</section></header>` : '';
+  return `${head || `<header class="top home"><h1>${title}</h1>
+    <p>${ask ? 'Amacına uygun testle başlayalım, seviyeni ona göre bulalım.' : 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'}</p>
+    ${stairs}</header>`}
   <div class="body">${none && (ask || !going) && courseList(1).length ? courseBox() : ''}${ask
     ? `${askChat() ? '<button class="btn goal" data-act="seviye">Sohbet ederek seviyemi bul<small>Yapay zekâyla doğaçlama konuşma, 5 dakika</small></button>' : ''}<button class="btn goal${askChat() ? ' dark' : ''}" data-act="talk">Günlük hayat ve iş için<small>Konuşma testi, 3-5 dakika</small></button><button class="btn goal dark" data-act="level-full">${half ? 'Sınava devam et' : 'Sınava hazırlanıyorum'}<small>Şıklı seviye sınavı, 15-20 dakika</small></button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
     : none && !going
@@ -135,10 +138,19 @@ function home() {
        ${half || examDue() ? items([['level', 'grafik', 'mor', half ? 'Sınava devam et' : state.exams.length ? 'Seviyeni yeniden ölç' : 'Seviyeni ölç', half ? 'Yarım kalan sınavın bekliyor' : state.exams.length ? 'Son testinin üzerinden epey geçti' : 'Dersler ve sohbet seviyene göre açılsın']]) : ''}
        ${workTiles()}</div>
        <div><h2>Durumun</h2><div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>
+       <h2>Kelime merdivenin</h2><div class="merdiven">${stairs.replace(/<svg class="goat".*?<\/svg>/s, '')}<p>Doğru bildiğin kelime bir basamak çıkar, yedinci adımda öğrenilmiş olur.</p></div>
        ${scoreCard()}
        <div id="panel">${panel()}</div>${lastNote()}</div></div>`}
   </div>`;
 }
+
+// Ana ekranın üstü: selam, haftanın günleri ve sarı kartın manzarası
+const hello = () => { const n = me && (me.display_name || me.username); return n ? `Merhaba, ${esc(n[0].toLocaleUpperCase('tr') + n.split(' ')[0].slice(1))}` : 'Merhaba'; };
+function weekStrip() {
+  const from = Week.start(today()), names = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], long = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  return `<ol class="gunler">${names.map((n, i) => { const d = from + i, h = state.history[d], on = !!h && h.right + h.wrong > 0, now = d === today(); return `<li class="${on ? 'on' : ''}${now ? ' now' : ''}"${now ? ' aria-current="date"' : ''}><span aria-hidden="true">${n}</span><b aria-label="${long[i]}${on ? ', çalıştın' : ''}">${on && !now ? icon('tamam') : new Date(d * 864e5).getUTCDate()}</b></li>`; }).join('')}</ol>`;
+}
+const SCENE = `<svg class="manzara" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="318" cy="52" r="26" fill="#ff9d2e"/><g fill="#fff3c4"><rect x="210" y="26" width="52" height="12" rx="6"/><rect x="224" y="17" width="26" height="14" rx="7"/><rect x="352" y="30" width="40" height="10" rx="5"/></g><path d="M0 92q70-38 150-14t140-12 110 8v46H0z" fill="#8cc68a"/><path d="M0 108q90-30 190-8t210-16v36H0z" fill="#3f9468"/><g fill="#23684a"><path d="M286 96l11-34 11 34zM306 98l9-27 9 27zM30 104l10-31 10 31zM368 92l10-30 10 30z"/></g></svg>`;
 
 // Puan kaydı ders sayılmaz.
 const begun = () => state.lessons.some(l => !'pmhewcj'.includes(l.id[0]));
@@ -181,7 +193,7 @@ function workTiles() {
   const open = Gap.open(state, today()).length, f = faultCount(), list = [chatLive() && ['yz', 'sohbet', 'hot', 'Yapay zekâ ile konuş', 'Sesli sohbet ya da konu seç'],
     (chatLive() || open) && ['eksikler', 'hedef', 'sun', 'Eksiklerim', open ? `${open} konu açık` : 'Sana özel çalışma'], ['gunluk', 'mikrofon', 'mor', 'Günün konuşması', `${Drill.SIZE} cümle, 3 dakika`],
     ['hatalar', 'uyari', 'mavi', 'Hatalarım', f ? `${f} cümle bekliyor` : 'Bekleyen yok'], ['yazma', 'kalem', 'ok', 'Yazma', 'Yaz, hatalarını gör'], ['is', 'canta', 'mavi', 'İş İngilizcesi', 'Toplantı, telefon, e-posta'], ['telaffuz', 'ses', 'hot', 'Telaffuz', Telaffuz.next(state) ? `Sıradaki ses: ${Telaffuz.next(state).title}` : 'Karışan sesler']].filter(Boolean);
-  return `<h2>Çalışmalar</h2><div class="tiles2">${list.map(([a, i, t, n, d]) => `<button data-act="${a}"><i class="tile ${t}">${icon(i)}</i><strong>${n}</strong><span>${d}</span></button>`).join('')}</div>`;
+  return `<h2>Çalışmalar</h2><div class="tiles2">${list.map(([a, i, t, n, d]) => `<button class="${t}" data-act="${a}"><i class="tile ${t}">${icon(i)}</i><strong>${n}</strong><span>${d}</span></button>`).join('')}</div>`;
 }
 function scoreCard() {
   if (!Form.SKILLS.some(([id]) => Lesson.record(state, id))) return '';
