@@ -1,5 +1,5 @@
 // Dosyalardan biri değişince sürümü artır; telefonlar yeni sürümü böyle alır.
-const VERSION = 'befu-81';
+const VERSION = 'befu-82';
 const FILES = ['./', 'style.css', 'engine.js', 'words.js', 'sozluk.js', 'sorular.js', 'sinav.js', 'dersler.js', 'ders.js', 'okuma.js', 'dinleme.js', 'konusma.js', 'sahne.js', 'ielts.js', 'is.js', 'yazma.js', 'sohbet.js', 'ses.js', 'eksik.js', 'hafta.js', 'sync.js', 'config.js', 'api.js', 'app.js', 'manifest.webmanifest', 'gizlilik.html', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

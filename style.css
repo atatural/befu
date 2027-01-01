@@ -250,7 +250,7 @@ details{margin:14px 0}.fault{border-bottom:1px solid var(--line);margin:0;paddin
   .qwrap{width:min(780px,100%);min-height:min(640px,100%);margin:auto;border-radius:28px;background:var(--bg);padding-bottom:32px;box-shadow:0 30px 80px #0006}
   .bar{border-radius:28px 28px 0 0;padding:14px 28px;background:var(--bg);color:var(--ink)}.bar::after{display:none}.bar div{background:var(--field)}.bar i{background:var(--sun2)}
  .chat{height:100%}
-  .opts:not(.match){grid-template-columns:repeat(2,minmax(0,1fr))}.qwrap .end{display:flex;flex-wrap:wrap;gap:10px}.qwrap .end .btn{flex:1 1 220px;margin:0}
+  .opts:not(.match){grid-template-columns:repeat(2,minmax(0,1fr))}.opts:not(.match):has(>:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)}.qwrap .end{display:flex;flex-wrap:wrap;gap:10px}.qwrap .end .btn{flex:1 1 220px;margin:0}
   .opts:not(.match){counter-reset:sik}.opts:not(.match) button{counter-increment:sik}.opts:not(.match) button::before{content:counter(sik);display:inline-grid;place-items:center;width:26px;height:26px;margin-right:12px;border-radius:8px;background:var(--field);color:var(--soft);font-size:14px}
   #toast{bottom:32px}
   /* Giriş: solda tanıtım, sağda form */

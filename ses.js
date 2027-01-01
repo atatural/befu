@@ -112,6 +112,16 @@ var Ses = (function () {
   const fresh = () => { if (now) { now.last = null; now.whole = false; } };
   // Son sözün sesi, sohbet kapandıktan sonra da çalınabilsin diye WAV olur. Ses öğesi iPhone'un sessiz tuşundan etkilenmez.
   function take() { const l = now && now.whole && now.last; return l && l.length ? new Blob([wav(l.map(b => b.getChannelData(0)), l[0].sampleRate, 48000)], { type: 'audio/wav' }) : null; }
+  // Akıştaki cümlelerin hepsini tek WAV yapar. Sessiz kalırsa süre dolunca vazgeçer.
+  async function gather(stream, wait = 9000) {
+    const reader = stream.getReader(), cut = Frames(), got = [], timer = setTimeout(() => reader.cancel().catch(() => {}), wait);
+    try { for (;;) { const { done, value } = await reader.read(); if (done) break; got.push(...cut(value)); } } finally { clearTimeout(timer); }
+    return join(got);
+  }
+  function join(list) { // parçaların başlığı 44 bayttır
+    if (!list.length) return null; const size = list.reduce((n, x) => n + x.length - 44, 0), u = new Uint8Array(44 + size), v = new DataView(u.buffer); u.set(list[0].subarray(0, 44)); v.setUint32(4, 36 + size, true); v.setUint32(40, size, true);
+    let at = 44; for (const x of list) { u.set(x.subarray(44), at); at += x.length - 44; } return u;
+  }
   let solo = null;
   function quiet() { const s = solo; solo = null; if (s) { s.a.onended = null; s.a.pause(); URL.revokeObjectURL(s.url); } }
   // Saklanan sözü çalar. rate: 1 doğal hız
@@ -125,5 +135,5 @@ var Ses = (function () {
     if (me.node) { me.node.onaudioprocess = null; me.node.disconnect(); me.source.disconnect(); }
     if (me.stream) me.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); me.ctx.close().catch(() => {});
   }
-  return { Vad, thin, wav, b64, can, open, listen, pause, hush, play, Frames, flow, again, fresh, take, replay, quiet, stop, live: () => !!now };
+  return { Vad, thin, wav, b64, can, open, listen, pause, hush, play, Frames, flow, again, fresh, take, gather, join, replay, quiet, stop, live: () => !!now };
 })();

@@ -72,7 +72,7 @@ const view = d => d.state.words.map(w => [w.en, w.streak]).sort();
   a.state.exams.push(e); a.save(); a.sync(); b.sync(); eq('sınav ikinci cihaza gelir', b.state.exams, [e]);
   const guest = Engine.empty(); guest.exams.push({ ...e, id: 'e2' }, e); Sync.join(b.state, guest); eq('misafir sınavı', b.state.exams.map(x => x.id), ['e1', 'e2']);
   eq('yedekten döner', Engine.restore(JSON.parse(JSON.stringify(a.state))).exams, [e]);
-  eq('eski kutu baştan çeker', [Sync.clean({ cursor: 'T1', meta: { x: 1 } }).cursor, Sync.clean({ v: 8, cursor: 'T1' }).cursor], ['', 'T1']);
+  eq('eski kutu baştan çeker', [Sync.clean({ cursor: 'T1', meta: { x: 1 } }).cursor, Sync.clean({ v: 9, cursor: 'T1' }).cursor], ['', 'T1']);
 }
 { // yanlış söylenen cümleler cihazlar arasında gezer
   const s = server(), a = device(s), b = device(s), of = d => Drill.memo(null, d.state).miss;

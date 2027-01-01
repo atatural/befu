@@ -56,5 +56,13 @@ eq('bozuk karar', [Sohbet.verdict({ ...V('B1', 'B1', 'B1', 'B1'), grammar: 'D9' 
 { const st = Engine.empty(), C = (id, v, w = 90) => st.lessons.push({ id, done: 1, stage: 0, due: 0, title: '', n: 5, w, slips: 0, parts: v === null ? null : { vocabulary: v, grammar: v, fluency: v, interaction: v }, good: '' });
   eq('gösterdiği seviye yok', Sohbet.shown(st), ''); C('c1000001', 4.84); eq('gösterdiği seviye tek sohbet', Sohbet.shown(st), 'C1'); C('c1000002', 2.84); C('c1000003', 2.84); C('c1000004', 2.84); C('c1000005', null); C('c1000006', 5.84, 10); eq('son üç yeterli sohbet', Sohbet.shown(st), 'B1');
   C('c1000007', -.16); C('c1000008', -.16); C('c1000009', -.16); eq('en az A1', Sohbet.shown(st), 'A1'); }
+{ const st = Engine.empty(), L = i => ({ text: `This is line number ${i}.`, tr: `Bu ${i}. söz.` }), R = () => .3;
+  eq('kısa ve çevirisiz söz alınmaz', Echo.keep(st, [{ text: 'Oh no!', tr: 'Ah!' }, { text: 'What did you do then?', tr: '' }, L(1)], 10), 1);
+  const l = st.lessons[0]; eq('kulak kaydı geri gelir', Lesson.clean(JSON.parse(JSON.stringify(l))), l); eq('bozuk kulak kaydı', Lesson.clean({ id: 'jabc', text: 'x' }), null);
+  eq('yarın gelir', [Echo.due(st, 10).length, Echo.due(st, 11).length], [0, 1]);
+  const q = Echo.start(st, 11, R)[0]; eq('üç farklı şık', [new Set(q.opts).size, q.opts.includes(l.tr)], [3, true]);
+  Echo.answer(st, l.id, true, 11); eq('doğru üç gün sonraya gider', [l.stage, l.due], [1, 14]); Echo.answer(st, l.id, false, 14); eq('yanlış başa döner', [l.stage, l.due], [0, 15]);
+  for (const d of [15, 18, 25]) Echo.answer(st, l.id, true, d); eq('üç doğruda listeden çıkar', st.lessons.length, 0);
+  for (let i = 0; i < 25; i++) Echo.keep(st, [L(i)], 30); Echo.keep(st, [L(24)], 31); eq('en çok yirmi söz', [st.lessons.length, Echo.start(st, 40, R).length, Lesson.due(st, 40).length], [20, 4, 0]); }
 print(`sohbet: ${passed} geçti, ${failed} hata`);
 if (failed) throw new Error('test başarısız');

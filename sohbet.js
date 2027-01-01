@@ -124,3 +124,39 @@ var Sohbet = (function () {
   const TEXT = 3000, essay = (id, text) => ({ write: id, text: String(text).trim() });
   return { ears, heardOf, hard, ease, shown, PAL, notes, recall, forget, again, greeted, topic, pick, uses, said, OWN, SCENE, scene, opening, opened, TEXT, essay, TURNS, LIVE, LONG, past, log, cleanLog, trend, start, mine, say, heard, body, report, why, PARTS, verdict, placing, turns, full: c => mine(c) >= turns(c), enough: c => mine(c) >= (placing(c) ? PLACE_ENOUGH : ENOUGH), get: id => CHATS.find(x => x.id === id) };
 })();
+
+// Kulak çalışması: sohbette yazısını açmak zorunda kaldığı sözler 1, 3 ve 7 gün sonra yazısız dinletilir, anlamı şıklardan sorulur.
+// Kayıt: { id: 'j' + özet, text, tr, stage, due }. Üç kez üst üste anlaşılan söz listeden çıkar.
+var Echo = (function () {
+  const GAP = [1, 3, 7], MAX = 20, SIZE = 4, is = l => l.id[0] === 'j', all = state => state.lessons.filter(is);
+  const hash = x => { let h = 5381; for (const c of x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()) h = (h * 33 + c.codePointAt(0)) >>> 0; return 'j' + h.toString(36); };
+  const line = x => typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '', n = v => Number.isInteger(v) && v >= 0 ? v : 0;
+  function clean(r) {
+    const text = line(r.text), tr = line(r.tr);
+    return text && tr && text.length <= 300 && tr.length <= 400 ? { id: r.id, done: n(r.done), stage: Math.min(GAP.length - 1, n(r.stage)), due: n(r.due), text, tr } : null;
+  }
+  // Çok kısa söz bir şey öğretmez, çok uzunu tek seferde akılda kalmaz
+  function keep(state, lines, today) {
+    let count = 0;
+    for (const x of lines) {
+      const k = line(x.text).split(' ').length, l = k < 3 || k > 40 ? null : clean({ id: hash(line(x.text)), done: today, stage: 0, due: today + GAP[0], text: x.text, tr: x.tr }); if (!l) continue;
+      state.lessons = state.lessons.filter(o => o.id !== l.id); state.lessons.push(l); count++;
+    }
+    const drop = all(state).slice(0, Math.max(0, all(state).length - MAX)); state.lessons = state.lessons.filter(l => !drop.includes(l)); return count;
+  }
+  const due = (state, today) => all(state).filter(l => l.due <= today).sort((a, b) => a.due - b.due);
+  // Yanlış şıklar öteki sözlerin anlamlarıdır, yetmezse sohbet açılışlarından alınır
+  function start(state, today, rnd) {
+    return due(state, today).slice(0, SIZE).map(l => {
+      const mine = Engine.shuffle(all(state).map(x => x.tr), rnd), rest = Engine.shuffle(CHATS.map(x => x.tr), rnd), wrong = [...new Set([...mine, ...rest])].filter(x => x !== l.tr).slice(0, 2);
+      return { id: l.id, text: l.text, tr: l.tr, opts: Engine.shuffle([l.tr, ...wrong], rnd) };
+    });
+  }
+  const forget = (state, id) => { state.lessons = state.lessons.filter(l => !(is(l) && l.id === id)); };
+  function answer(state, id, ok, today) {
+    const l = state.lessons.find(x => x.id === id); if (!l) return;
+    if (ok && l.stage + 1 >= GAP.length) return forget(state, id);
+    l.stage = ok ? l.stage + 1 : 0; l.done = today; l.due = today + GAP[l.stage];
+  }
+  return { SIZE, clean, keep, due, start, answer, forget };
+})();

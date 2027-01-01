@@ -1,7 +1,7 @@
 // Cihazdaki veriyle hesaptaki veriyi birleştirir. Ağ işi yapmaz; testler: tests/sync.test.js
 var Sync = (function () {
   // v: tanınan kayıt türleri artınca yükselir; eski kutu her şeyi baştan çeker, yeni türler atlanmış olmaz.
-  const V = 8, blank = () => ({ v: V, cursor: '', meta: {}, dirty: {} });
+  const V = 9, blank = () => ({ v: V, cursor: '', meta: {}, dirty: {} });
 
   function clean(raw) {
     const b = blank();
