@@ -20,7 +20,7 @@
 /* Ekran açılırken parçalar sırayla gelir. Sınıf yalnızca sekme değişince konur, her yenilemede oynamaz. */
 .giris .top>*,.giris .body>*,.giris .cols>div>*{animation:gel .5s cubic-bezier(.2,.8,.3,1) backwards}
 .giris .top>:nth-child(2),.giris .cols>div>:nth-child(2),.giris .body>:nth-child(2){animation-delay:.07s}.giris .top>:nth-child(3),.giris .cols>div>:nth-child(3),.giris .body>:nth-child(3){animation-delay:.14s}.giris .cols>div>:nth-child(4),.giris .body>:nth-child(4){animation-delay:.2s}.giris .cols>div>:nth-child(n+5),.giris .body>:nth-child(n+5){animation-delay:.26s}.giris .body>.cols{animation:none}
-.giris .plan li,.giris .gunler li,.giris .tiles2 button,.giris .unit>ol.ders li{animation:yay .45s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(.12s + var(--s,0)*.05s)}
+.giris .plan li,.giris .gunler li,.giris .alanlar button,.giris .unit>ol.ders li{animation:yay .45s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(.12s + var(--s,0)*.05s)}
 .giris .stairs div{transform-origin:bottom;animation:yuksel .6s cubic-bezier(.3,1.2,.5,1) backwards;animation-delay:calc(.2s + var(--h)*.06s)}
 .giris .line i{animation:dol .9s .2s ease-out backwards}
 li:nth-child(2),button:nth-child(2){--s:1}li:nth-child(3),button:nth-child(3){--s:2}li:nth-child(4),button:nth-child(4){--s:3}li:nth-child(5),button:nth-child(5){--s:4}li:nth-child(6),button:nth-child(6){--s:5}li:nth-child(7),button:nth-child(7){--s:6}
@@ -54,11 +54,11 @@ li:nth-child(2),button:nth-child(2){--s:1}li:nth-child(3),button:nth-child(3){--
 .konfeti{position:fixed;z-index:30;pointer-events:none;width:10px;height:14px;border-radius:3px;left:0;top:0;will-change:transform}
 
 /* Her bölümün kendi rengi ve çizimi */
-body[data-tab=home]{--top:var(--night)}body[data-tab=lessons]{--top:#4b2a86;--top2:#8358cf}body[data-tab=list],body[data-tab=words],body[data-tab=add]{--top:#9c1747;--top2:#d8406f}body[data-tab=tests]{--top:#144d8f;--top2:#2f7fce}body[data-tab=profile],body[data-tab=notes]{--top:#0c5b45;--top2:#218a68}
+body[data-tab=home]{--top:var(--night)}body[data-tab=lessons]{--top:#4b2a86;--top2:#8358cf}body[data-tab=list],body[data-tab=words],body[data-tab=add]{--top:#9c1747;--top2:#d8406f}body[data-tab=work]{--top:#a8400c;--top2:#e8741c}body[data-tab=tests]{--top:#144d8f;--top2:#2f7fce}body[data-tab=profile],body[data-tab=notes]{--top:#0c5b45;--top2:#218a68}
 body,body::before{background:var(--top,var(--night));transition:background .3s}
 .top.ev{background:linear-gradient(180deg,var(--night) env(safe-area-inset-top),#4b2770 55%,#7c52b6)}
 .top:has(>.cizim){position:relative;overflow:hidden;background:linear-gradient(165deg,var(--top) 25%,var(--top2))}.top:has(>.cizim) p{color:#ffffffd9}.top>*{position:relative;z-index:1}.top>.cizim{position:absolute;z-index:0;right:max(8px,calc(var(--pad) - 12px));top:calc(12px + env(safe-area-inset-top));width:122px;height:84px;overflow:visible}
-.top:has(>.cizim)>h1{max-width:calc(100% - 130px)}.top:has(>.cizim)>.who{padding-right:96px}.top .sub button{background:#ffffff26;color:#fff}.top .sub [aria-pressed=true]{background:var(--sun);color:var(--on-sun)}.top .line{height:12px;border-radius:6px;background:#ffffff33;margin-top:16px}.top .line i{border-radius:6px}
+.top:has(>.cizim)>h1,.top:has(>.cizim)>p{max-width:calc(100% - 130px)}.top:has(>.cizim)>.who{padding-right:96px}.top .sub button{background:#ffffff26;color:#fff}.top .sub [aria-pressed=true]{background:var(--sun);color:var(--on-sun)}.top .line{height:12px;border-radius:6px;background:#ffffff33;margin-top:16px}.top .line i{border-radius:6px}
 .cizim *{transform-box:fill-box}.cizim .a{animation:cagir 3.2s ease-in-out infinite}.cizim .b{animation:cagir 3.2s -1.1s ease-in-out infinite}.cizim .c{animation:cagir 3.2s -2.1s ease-in-out infinite}.cizim .d{transform-origin:0 50%;animation:salin 1.8s ease-in-out infinite}.cizim .e{transform-origin:center;animation:parla 2.6s ease-in-out infinite}
 
 /* Ünite: dersler kıvrılan bir yolda durur */
@@ -71,11 +71,25 @@ body,body::before{background:var(--top,var(--night));transition:background .3s}
 
 @media(min-width:960px){
   #view .top:has(>.cizim){margin:32px var(--pad) 8px;padding:30px 34px;border-radius:28px;background:linear-gradient(120deg,var(--top) 30%,var(--top2));color:var(--on-night)}#view .top:has(>.cizim) p{color:#ffffffd9}#view .top:has(>.cizim) .link{color:var(--sun)}#view .top:has(>.cizim) .line{background:#ffffff33}#view .top:has(>.cizim) .line i{background:var(--sun)}
-  .top>.cizim{width:210px;height:146px;right:34px;top:50%;margin-top:-73px}.top:has(>.cizim)>h1{max-width:none}#view .top.ev{background:none}
+  .top>.cizim{width:210px;height:146px;right:34px;top:50%;margin-top:-73px}.top:has(>.cizim)>h1{max-width:none}.top:has(>.cizim)>p{max-width:calc(100% - 240px)}#view .top.ev{background:none}
   .ana{padding-bottom:32px}.manzara{height:100%}.keci{width:190px;height:190px;left:auto;right:max(24px,calc(44% - 220px));bottom:-14px;margin:0}.balon{right:max(20px,calc(44% - 380px));bottom:96px;max-width:190px}
   .unit>ol.ders{grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:12px!important;padding:18px 0 10px!important}.unit>ol.ders button{flex-direction:column;text-align:center;gap:14px}.unit>ol.ders button>i{width:76px;height:70px;font-size:26px}.unit>ol.ders li:nth-child(even){margin-top:30px}
   .qwrap .end .btn+.btn{margin-top:0}
   .qwrap{animation:ac .35s cubic-bezier(.2,.9,.3,1)}#full[data-acik] .qwrap{animation:none}
 }
+/* Bölüm kartları: her biri gittiği ekranın renginde */
+.alanlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 26px}
+.alanlar button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;padding:14px;border-radius:22px;color:#fff;background:linear-gradient(150deg,var(--a),var(--b));box-shadow:0 5px 0 var(--c);transition:transform .1s,box-shadow .1s}.alanlar button:active{transform:translateY(5px);box-shadow:none}
+.alan-lessons{--a:#5a35a0;--b:#7a50c6;--c:#38206a}.alan-list{--a:#a81b4f;--b:#cf3a68;--c:#6d0d31}.alan-work{--a:#a8400c;--b:#c9600f;--c:#6e2804}.alan-tests{--a:#175499;--b:#2a73bd;--c:#0c3361}.alan-profile{--a:#0e644c;--b:#1d7d5e;--c:#063a2b}
+.alanlar i{width:42px;height:42px;border-radius:14px;background:#ffffff2e;display:grid;place-items:center;font-size:21px;font-style:normal}.alanlar strong{display:block;font-size:19px;line-height:1.2;margin-bottom:3px}.alanlar span{font-size:14px;line-height:1.35;color:#ffffffeb}.alanlar small{margin-top:auto;background:#fff;color:#24112f;border-radius:10px;padding:3px 9px;font-size:13px;font-weight:650}
+.alanlar .alan-profile{grid-column:1/-1;flex-direction:row;align-items:center}.alanlar .alan-profile small{margin:0 0 0 auto;flex:none}
+/* Kutular: her iş kendi çerçevesinde */
+.alan{background:var(--surface);border-radius:26px;box-shadow:var(--lift);padding:18px 16px 8px;margin:0 0 18px}.alan>header{display:flex;gap:12px;align-items:center;margin-bottom:8px}.alan>header .tile{flex:none;width:46px;height:46px;border-radius:15px;font-size:21px}.alan h2{margin:0;font-size:20px}.alan>header p{margin:2px 0 0;font-size:14px;line-height:1.35;color:var(--soft)}
+.alan .rows{margin:0;padding:0;background:none;box-shadow:none;border-radius:0}.alan .rows li:last-child button{border-bottom:0}.alan .nums{padding:0;margin:14px 0 12px;background:none;box-shadow:none}.alan>.btn{margin:12px 0 10px}.alan .seg{margin:10px 0}.alan .merdiven{margin:12px 0 10px}.alan .rows.go .tile{width:38px;height:38px}#rows+.alan{margin-top:24px}
+.selam button{position:relative}.selam [data-badge]::after{content:attr(data-badge);position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--hot);color:var(--on-hot);font-size:13px;line-height:20px;font-weight:700}
+@media(max-width:959px){#tabs [data-tab=profile]{display:none}}
+@media(min-width:960px){.eve{display:none!important}#tabs [data-tab=home][data-badge]::after{display:none}#tabs [data-tab=profile]{margin-top:auto}
+  .alanlar{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:34px}.alanlar .alan-profile{grid-column:auto;flex-direction:column;align-items:flex-start}.alanlar .alan-profile small{margin:auto 0 0}.alanlar button{padding:16px;min-height:176px}.alan{padding:22px 24px 10px;margin-bottom:22px}.cols{gap:0 24px}#view .alan>.btn{min-width:0;width:100%}#view .alan{max-width:none}}
+@media(hover:hover){.alanlar button:hover{transform:translateY(-4px)}.alanlar button:active{transform:translateY(5px)}}
 body:has(#full:not([hidden])) #view *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

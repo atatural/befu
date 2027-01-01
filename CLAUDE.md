@@ -7,6 +7,7 @@
 - Giriş yapmayan kişi önce `gate()` ekranını görür. Google düğmesi, Supabase'de Google açıksa kendiliğinden çıkar.
 - `words.js` içinde bir anlam ya da örnek cümle değişince eski hâli `OLD_WORDS` listesine eklenir, yoksa kelimeyi önceden ekleyenler düzeltmeyi görmez.
 - Yeni soru yalnızca dersin sonuna eklenir, çünkü kimliği sırasıdır. Derste geçen kelimeler `words.js` içinde olmalıdır.
+- Her işin tek bir yeri vardır: Dersler (kurallar), Kelimeler (liste ve ekleme), Pratik (`work()`: konuşma, dinleme, okuma, yazma, hatalar, iş), Testler (ölçme), Profil (gelişim, notlar, arkadaşlar). Ana ekranda yalnızca günün planı, bölüm kartları (`areas()`) ve bekleyenler durur. Yeni özellik bir bölümdeki `area()` kutusuna girer.
 
 ## Kontrol
 

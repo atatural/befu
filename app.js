@@ -109,16 +109,18 @@ const missed = () => state.words.filter(w => w.missDay === today());
 const ART = {
   yol: '<path d="M8 92 52 26l22 30 16-22 42 58z" fill="#ffffff2e"/><path d="M52 26 38 47l9 5 7-6 8 5 5-4z" fill="#fff"/><path d="M90 34 79 49l8 4 6-4 7 3z" fill="#fff"/><path d="M62 92c-6-12 22-14 12-25-6-7 4-10 2-16" fill="none" stroke="#ffcb1f" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><g class="d"><path d="M53 27V4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M54 4h22l-6 7 6 7H54z" fill="#ffcb1f"/></g><circle class="e" cx="116" cy="16" r="9" fill="#ffcb1f"/>',
   harf: [['a', 10, 30, -10, '#ffcb1f', 'A'], ['b', 50, 8, 6, '#fff', 'b'], ['c', 88, 36, 12, '#8fd8ff', 'C']].map(([c, x, y, r, f, t]) => `<g class="${c}"><g transform="rotate(${r} ${x + 19} ${y + 19})"><rect x="${x}" y="${y + 4}" width="38" height="40" rx="11" fill="#00000030"/><rect x="${x}" y="${y}" width="38" height="40" rx="11" fill="${f}"/><text x="${x + 19}" y="${y + 29}" text-anchor="middle" font-size="25" font-weight="800" fill="#24112f">${t}</text></g></g>`).join(''),
+  balon: '<g class="a"><path d="M14 12h62a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H42L26 70V56H14A10 10 0 0 1 4 46V22a10 10 0 0 1 10-10z" fill="#fff"/><g fill="#ee7d22"><circle cx="28" cy="34" r="5"/><circle cx="45" cy="34" r="5"/><circle cx="62" cy="34" r="5"/></g></g><g class="b"><path d="M84 44h38a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10h-4v12l-14-12H84a10 10 0 0 1-10-10V54a10 10 0 0 1 10-10z" fill="#ffcb1f"/><path d="M88 58h30M88 67h20" stroke="#24112f" stroke-width="4" stroke-linecap="round"/></g>',
   hedef: '<g class="e"><circle cx="70" cy="50" r="38" fill="#fff"/><circle cx="70" cy="50" r="28" fill="#ff5a7d"/><circle cx="70" cy="50" r="18" fill="#fff"/><circle cx="70" cy="50" r="9" fill="#ff5a7d"/></g><g class="a"><path d="M70 50 112 14" stroke="#ffcb1f" stroke-width="5" stroke-linecap="round"/><path d="m108 17 2-13 14-4-3 11 11 3-12 8z" fill="#ffcb1f"/></g><path class="b" d="m16 20 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffcb1f"/>',
   kupa: '<g class="a"><path d="M50 20H34c0 18 8 25 20 26M90 20h16c0 18-8 25-20 26" fill="none" stroke="#eeb000" stroke-width="6"/><path d="M46 10h48v22c0 18-10 28-24 28S46 50 46 32z" fill="#ffcb1f"/><path d="M54 14h8v20c0 8 2 13 5 18-9-3-13-11-13-20z" fill="#ffe89a"/><path d="M66 58h8v14h-8z" fill="#eeb000"/><rect x="50" y="71" width="40" height="14" rx="5" fill="#fff"/></g><path class="b" d="m18 44 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/><path class="c" d="m120 46 2.500 6 6 2.500-6 2.500-2.500 6-2.500-6-6-2.500 6-2.500z" fill="#ffcb1f"/>'
 };
 for (const k in ART) ART[k] = `<svg class="cizim" viewBox="0 0 140 96" aria-hidden="true">${ART[k]}</svg>`;
+const SECTION = { add: 'list', words: 'list', notes: 'profile' };
 function render() {
   const g = gate(); $('#tabs').hidden = !!g; if (g) delete document.body.dataset.tab; else document.body.dataset.tab = tab;
   if (g) { view.innerHTML = g; return badge(); }
-  document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === ({ add: 'list', words: 'list', notes: 'profile' }[tab] || tab)));
-  view.innerHTML = { home, lessons, tests, add, words, list, notes, profile }[tab]();
-  const top = view.querySelector('.top:not(.ev,.home)'); if (top) top.insertAdjacentHTML('beforeend', ART[{ lessons: 'yol', tests: 'hedef', profile: 'kupa', notes: 'kupa' }[tab] || 'harf']);
+  document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === (SECTION[tab] || tab)));
+  view.innerHTML = { home, lessons, work, tests, add, words, list, notes, profile }[tab]();
+  const top = view.querySelector('.top:not(.ev,.home)'); if (top) top.insertAdjacentHTML('beforeend', ART[{ lessons: 'yol', work: 'balon', tests: 'hedef', profile: 'kupa', notes: 'kupa' }[tab] || 'harf']);
   badge();
 }
 
@@ -129,28 +131,48 @@ function home() {
   const none = !state.words.length, ask = none && !state.exams.length && !begun() && !readLesson() && !keep('befu.sinav-sonra'), half = readRun(),
     going = none && !ask && (readLesson() || begun() || state.exams.length > 0);
   const plan = none && !going ? [] : dayPlan(due), left = plan.filter(p => !p.done), did = plan.length - left.length, over = plan.length > 0 && !left.length;
-  const title = ask ? 'İngilizceyi ne için öğreniyorsun?' : none && !going ? 'Yedi adımda bir kelime' : over ? 'Bugünlük tamam' : did ? `${did} bitti, ${left.length} kaldı` : 'Bugünkü planın hazır';
+  const title = ask ? 'Nereden başlayalım?' : none && !going ? 'Yedi adımda bir kelime' : over ? 'Bugünlük tamam' : did ? `${did} bitti, ${left.length} kaldı` : 'Bugünkü planın hazır';
   const stairs = `<div class="stairs">${goat(over ? 'sevinc' : 'selam')}${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div>`;
   const head = plan.length ? `<header class="top ev"><div class="selam"><h1>${hello()}</h1><button data-act="tab" data-tab="profile" aria-label="Profil">${avatar()}</button></div>${weekStrip()}
     <section class="ana"><div><h2>${title}</h2><p>${over ? 'Planının tamamını yaptın. Yarın yeni plan hazır olur.' : `${['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş'][plan.length]} kısa çalışma. Bölerek de yapabilirsin.`}</p>${planGo(plan)}</div>${SCENE}<button class="keci" data-act="keci" aria-label="Maskottan İngilizce bir söz dinle">${goat(over ? 'sevinc' : 'selam')}</button></section></header>` : '';
   return `${head || `<header class="top home"><h1>${title}</h1>
-    <p>${ask ? 'Amacına uygun testle başlayalım, seviyeni ona göre bulalım.' : 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'}</p>
+    <p>${ask ? 'Biraz biliyorsan seviyeni bul, hiç bilmiyorsan ilk derse geç.' : 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'}</p>
     ${stairs}</header>`}
-  <div class="body">${none && (ask || !going) && courseList(1).length ? courseBox() : ''}${ask
-    ? `${askChat() ? '<button class="btn goal" data-act="seviye">Sohbet ederek seviyemi bul<small>Yapay zekâyla doğaçlama konuşma, 5 dakika</small></button>' : ''}<button class="btn goal${askChat() ? ' dark' : ''}" data-act="talk">Günlük hayat ve iş için<small>Konuşma testi, 3-5 dakika</small></button><button class="btn goal dark" data-act="level-full">${half ? 'Sınava devam et' : 'Sınava hazırlanıyorum'}<small>Şıklı seviye sınavı, 15-20 dakika</small></button><button class="btn quiet" data-act="level-later">Sonra yapacağım</button><button class="btn quiet" data-act="ders" data-id="${LESSONS[0].id}">Sıfırdan başlıyorum, ilk derse geç</button>`
+  <div class="body">${plan.length ? areas('Nereden devam edelim?') : ''}${none && (ask || !going) && courseList(1).length ? courseBox() : ''}${ask
+    ? `<div class="cols eq"><div>${area('hot', 'grafik', 'Biraz biliyorum', 'Seviyeni bulalım, birini seç', items([askChat() && ['seviye', 'sohbet', 'hot', 'Sohbet ederek', 'Jack ile konuş, 5 dakika'], ['talk', 'mikrofon', 'mor', 'Cümle söyleyerek', 'Türkçesini gör, İngilizcesini söyle, 3-5 dakika'], ['level-full', 'test', 'mavi', half ? 'Sınava devam et' : 'Şıklı sınavla', half ? 'Yarım kaldı' : 'Konuşmadan, 15-20 dakika']]))}</div>
+      <div>${area('ok', 'unite', 'Sıfırdan başlıyorum', 'İlk ders selamlaşma ve kendini tanıtma', `<button class="btn" data-act="ders" data-id="${LESSONS[0].id}">İlk derse başla</button>`)}<button class="link" data-act="level-later">Bunu sonra seçeceğim</button></div></div>`
     : none && !going
-    ? `<button class="btn" data-act="go-add" data-mode="scan">Hazır listeden kelime seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button>${lessonsHome()}${workTiles()}`
-    : `<div class="cols"><div>${planBox(plan)}
-       ${Week.fresh(state, today()) && keep(store() + '.hafta') !== String(Week.start(today())) ? items([['haftam', 'grafik', 'ok', 'Geçen haftanın özeti hazır', `${Week.past(state, today()).days.length} gün çalıştın, neyin değiştiğine bak`]]) : ''}
-       ${echoCan() && Echo.due(state, today()).length ? items([['kulak', 'ses', 'mavi', 'Kulak çalışması', `Jack'in anlamadığın ${Echo.due(state, today()).length} sözünü yeniden dinle`]]) : ''}
-       ${courseBox()}
-       ${half || examDue() ? items([['level', 'grafik', 'mor', half ? 'Sınava devam et' : state.exams.length ? 'Seviyeni yeniden ölç' : 'Seviyeni ölç', half ? 'Yarım kalan sınavın bekliyor' : state.exams.length ? 'Son testinin üzerinden epey geçti' : 'Dersler ve sohbet seviyene göre açılsın']]) : ''}
-       ${workTiles()}</div>
-       <div><h2>Durumun</h2><div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>
-       <h2>Kelime merdivenin</h2><div class="merdiven">${stairs.replace(/<svg class="goat".*?<\/svg>/s, '')}<p>Doğru bildiğin kelime bir basamak çıkar, yedinci adımda öğrenilmiş olur.</p></div>
-       ${scoreCard()}
-       <div id="panel">${panel()}</div>${lastNote()}</div></div>`}
+    ? `<button class="btn" data-act="go-add" data-mode="scan">Hazır listeden kelime seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button>`
+    : `<div class="cols"><div>${planBox(plan)}${courseBox()}</div>
+       <div>${area('', 'alev', 'Durumun', 'Bugün ve şimdiye kadar', `<div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>`)}${waits(half)}<div id="panel">${panel()}</div></div></div>`}${plan.length ? '' : areas(ask ? 'Ya da önce etrafa bak' : "Befu'da neler var?")}
   </div>`;
+}
+
+// Her bölümün tek bir işi ve rengi var. Kartlar ana ekranda nerede ne olduğunu gösterir, aynı renk bölümün başlığında da durur.
+function areas(title) {
+  const next = Lesson.next(state, grammarLevel()), due = state.words.filter(w => E.isDue(w, today())).length, n = signedIn() ? waiting() + unreadTotal() : 0;
+  return `<h2>${title}</h2><div class="alanlar">${[['lessons', 'unite', 'Dersler', 'Kuralları sırayla öğren', next ? `Sırada ${lessonNo(next)}. ders` : 'Hepsi tamam'], ['list', 'calis', 'Kelimeler', 'Kelime ekle ve ezberle', due ? `${due} kelime bekliyor` : `${count('learned')} öğrenildi`],
+    ['work', 'sohbet', 'Pratik', 'Konuş, dinle, oku, yaz', chatLive() ? 'Jack ile konuş' : 'Günün konuşması'], ['tests', 'test', 'Testler', 'Seviyeni ve bildiğini ölç', state.exams.length ? `Seviyen ${myLevel()}` : 'Seviyeni bul'],
+    ['profile', 'profile', 'Profil', 'Gelişimin, notların, arkadaşların', n ? `${n} yeni` : '']].map(([t, i, name, about, now]) => `<button class="alan-${t}" data-act="tab" data-tab="${t}"><i>${icon(i)}</i><span><strong>${name}</strong>${about}</span>${now ? `<small>${now}</small>` : ''}</button>`).join('')}</div>`;
+}
+// Birbirinden ayrı duran kutu: adı, ne işe yaradığı ve içindekiler
+const area = (tone, sign, title, about, inner) => `<section class="alan"><header><i class="tile ${tone}">${icon(sign)}</i><div><h2>${title}</h2>${about ? `<p>${about}</p>` : ''}</div></header>${inner}</section>`;
+function waits(half) {
+  const list = [Week.fresh(state, today()) && keep(store() + '.hafta') !== String(Week.start(today())) && ['haftam', 'grafik', 'ok', 'Geçen haftanın özeti', `${Week.past(state, today()).days.length} gün çalıştın`],
+    echoCan() && Echo.due(state, today()).length && ['kulak', 'ses', 'mavi', 'Kulak çalışması', `Jack'in ${Echo.due(state, today()).length} sözünü yeniden dinle`],
+    (half || examDue()) && ['level', 'grafik', 'mor', half ? 'Sınava devam et' : state.exams.length ? 'Seviyeni yeniden ölç' : 'Seviyeni ölç', half ? 'Yarım kaldı' : state.exams.length ? 'Son testinin üzerinden epey geçti' : 'Dersler ve sohbet seviyene göre açılsın']].filter(Boolean);
+  return list.length ? area('sun', 'hedef', 'Seni bekleyenler', '', items(list)) : '';
+}
+// Pratik: konuşma, dinleme ve okuma, yazma, iş İngilizcesi ve hataların her biri kendi kutusunda
+function work() {
+  const open = Gap.open(state, today()).length, f = faultCount(), s = Telaffuz.next(state), ear = echoCan() ? Echo.due(state, today()).length : 0, level = nowLevel(), units = [...UNITS.filter(u => u.level === level), ...UNITS];
+  const fresh = k => units.map(u => extras(u)[k]).find(x => !Lesson.record(state, x.id)), unit = (k, tone) => { const x = fresh(k); return x && [x.act, x.sign, tone, esc(x.name), x.about, { id: x.id }]; };
+  return `<header class="top"><h1>Pratik</h1><p>Öğrendiğini kullan: konuş, dinle, oku, yaz.</p></header><div class="body"><div class="cols eq"><div>
+    ${area('hot', 'mikrofon', 'Konuş', 'Sesli söyle, anında karşılığını gör', `${chatLive() ? '<button class="btn" data-act="yz">Jack ile konuş</button>' : ''}${items([['gunluk', 'mikrofon', 'mor', 'Günün konuşması', `${Drill.SIZE} cümleyi İngilizce söyle, 3 dakika`], ['telaffuz', 'ses', 'hot', 'Telaffuz', s ? `Sıradaki ses: ${s.title}` : 'Karışan sesler'], unit(2, 'ok')])}`)}
+    ${area('ok', 'kalem', 'Yaz', 'Kısa metin yaz, hatalarını gör', items([['yazma', 'kalem', 'ok', 'Yazma görevleri', 'Seviyene uygun bir konu seç']]))}</div><div>
+    ${area('mavi', 'ses', 'Dinle ve oku', 'Seviyene göre kısa parçalar', items([unit(1, 'mavi'), unit(0, 'sun'), ear && ['kulak', 'ses', 'mor', 'Kulak çalışması', `Jack'in anlamadığın ${ear} sözü`]]))}
+    ${area('sun', 'uyari', 'Hatalarını düzelt', 'Yaptığın hatalardan sana özel çalışma', items([(chatLive() || open) && ['eksikler', 'hedef', 'sun', 'Eksiklerim', open ? `${open} konu açık` : 'Hangi konuda takıldığını gör'], ['hatalar', 'uyari', 'mavi', 'Hatalarım', f ? `${f} cümle bekliyor` : 'Bekleyen cümle yok']]))}
+    ${area('mor', 'canta', 'İş İngilizcesi', 'Toplantı, telefon, e-posta', items([['is', 'canta', 'mor', 'Konuları gör', 'Hazır kalıplar, konuşmalar ve e-postalar']]))}</div></div></div>`;
 }
 
 // Ana ekranın üstü: selam, haftanın günleri ve sarı kartın manzarası
@@ -200,17 +222,11 @@ function planGo(plan) {
 }
 function planBox(plan) {
   const next = plan.find(p => !p.done), at = planAt;
-  return `<h2>Bugünkü planın</h2><ol class="rows ders plan">${plan.map((p, i) => `<li><button ${at(p)}><i class="tile ${PLAN_ICON[p.id][1]}">${icon(PLAN_ICON[p.id][0])}</i><span><strong>${p.done ? `${p.id === 'gap' ? 'Eksiklerin' : Form.SKILLS.find(s => s[0] === p.id)[1]}, bugün tamam` : esc(p.name)}</strong>${p.done ? `İstersen: ${esc(p.name)}` : esc(p.about)}</span><b class="tik${p.done ? ' on' : p === next ? ' now' : ''}" aria-hidden="true">${p.done ? icon('tamam') : i + 1}</b></button></li>`).join('')}</ol>`;
+  return area('hot', 'tamam', 'Bugünkü planın', 'Sırayla yap ya da istediğinden başla', `<ol class="rows ders plan">${plan.map((p, i) => `<li><button ${at(p)}><i class="tile ${PLAN_ICON[p.id][1]}">${icon(PLAN_ICON[p.id][0])}</i><span><strong>${p.done ? `${p.id === 'gap' ? 'Eksiklerin' : Form.SKILLS.find(s => s[0] === p.id)[1]}, bugün tamam` : esc(p.name)}</strong>${p.done ? `İstersen: ${esc(p.name)}` : esc(p.about)}</span><b class="tik${p.done ? ' on' : p === next ? ' now' : ''}" aria-hidden="true">${p.done ? icon('tamam') : i + 1}</b></button></li>`).join('')}</ol>`);
 }
 // Liste satırı: renkli ikon, ad, kısa açıklama. o.id: açılacak şey, o.end: sağdaki kısa bilgi
 const item = ([act, sign, tone, name, about, o = {}]) => `<li><button data-act="${act}"${o.id ? ` data-id="${esc(o.id)}"` : ''}><i class="tile ${tone}">${icon(sign)}</i><span><strong>${name}</strong>${about}</span>${o.end ? `<small>${o.end}</small>` : ''}${icon('ileri')}</button></li>`;
 const items = list => `<ul class="rows go">${list.filter(Boolean).map(item).join('')}</ul>`;
-function workTiles() {
-  const open = Gap.open(state, today()).length, f = faultCount(), list = [chatLive() && ['yz', 'sohbet', 'hot', 'Yapay zekâ ile konuş', 'Sesli sohbet ya da konu seç'],
-    (chatLive() || open) && ['eksikler', 'hedef', 'sun', 'Eksiklerim', open ? `${open} konu açık` : 'Sana özel çalışma'], ['gunluk', 'mikrofon', 'mor', 'Günün konuşması', `${Drill.SIZE} cümle, 3 dakika`],
-    ['hatalar', 'uyari', 'mavi', 'Hatalarım', f ? `${f} cümle bekliyor` : 'Bekleyen yok'], ['yazma', 'kalem', 'ok', 'Yazma', 'Yaz, hatalarını gör'], ['is', 'canta', 'mavi', 'İş İngilizcesi', 'Toplantı, telefon, e-posta'], ['telaffuz', 'ses', 'hot', 'Telaffuz', Telaffuz.next(state) ? `Sıradaki ses: ${Telaffuz.next(state).title}` : 'Karışan sesler']].filter(Boolean);
-  return `<h2>Çalışmalar</h2><div class="tiles2">${list.map(([a, i, t, n, d]) => `<button class="${t}" data-act="${a}"><i class="tile ${t}">${icon(i)}</i><strong>${n}</strong><span>${d}</span></button>`).join('')}</div>`;
-}
 function scoreCard() {
   if (!Form.SKILLS.some(([id]) => Lesson.record(state, id))) return '';
   return `<h2>Puanların</h2><ul class="points">${Form.SKILLS.map(([id, name]) => { const s = Form.now(state, id, today()); return `<li><b>${s === null ? '–' : points(s)}</b>${name}</li>`; }).join('')}</ul>
@@ -221,14 +237,11 @@ function lastNote() {
   const n = state.notes.slice().sort((a, b) => b.at - a.at)[0];
   return n ? `<h2>Son notun</h2><ul class="rows"><li><button data-act="note-open" data-id="${n.id}"><span><strong>${esc(n.title || 'Başlıksız')}</strong><em>${esc(n.text.slice(0, 90))}</em></span><small>${when(n.at)}</small></button></li></ul>` : '';
 }
-// Bugün ekranındaki arkadaş bölümü: önce bekleyenler, sonra kim çalışmış.
+// Bugün ekranında yalnızca arkadaşlardan bekleyen bir şey varsa görünür. Arkadaşların listesi Profil'dedir.
 function panel() {
   if (!signedIn() || !circle) return '';
-  const asks = circle.filter(p => p.state === 'in').length, pals = circle.filter(p => p.state === 'friend')
-    .sort((a, b) => !!unread[b.id] - !!unread[a.id] || !!b.worked_today - !!a.worked_today || (b.streak || 0) - (a.streak || 0) || nameOf(a).localeCompare(nameOf(b), 'tr'));
-  const news = [asks && `${asks} arkadaşlık isteği`, inbox.length && `${inbox.length} kelime listesi`, myTurn().length && `${myTurn().length} düello`, duels.some(d => d.fresh) && 'düello sonucu'].filter(Boolean).join(', ');
-  return `${news ? `<button class="btn quiet" data-act="go-friends">${news} seni bekliyor</button>` : ''}
-    <h2>Arkadaşların bugün</h2>${pals.length ? `<ul class="rows">${pals.slice(0, 5).map(palRow).join('')}</ul>${pals.length > 5 ? '<button class="link" data-act="go-friends">Hepsini gör</button>' : ''}` : '<p class="soft">Henüz arkadaşın yok.</p><button class="btn quiet" data-act="go-friends">Arkadaş ekle</button>'}`;
+  const asks = circle.filter(p => p.state === 'in').length, news = [asks && `${asks} arkadaşlık isteği`, inbox.length && `${inbox.length} kelime listesi`, myTurn().length && `${myTurn().length} düello`, duels.some(d => d.fresh) && 'düello sonucu'].filter(Boolean).join(', ');
+  return news ? `<button class="btn quiet" data-act="go-friends">${news} seni bekliyor</button>` : '';
 }
 
 // Hazır listede yapılan seçimler, en yenisi üstte. Sıra bu cihazda tutulur; kaydı olmayan eski seçimler sona eklenir.
@@ -450,13 +463,15 @@ function wordHead(now) {
   const n = Gap.words(state).length;
   return `<header class="top"><h1>Kelimeler</h1><p>${count('active')} çalışılıyor, ${count('learned')} öğrenildi</p><div class="sub">${[['list', 'list', 'Listem'], ['words', 'ampul', 'Öneriler' + (n ? ` ${n}` : '')], ['add', 'add', 'Ekle']].map(([k, i, t]) => `<button data-act="tab" data-tab="${k}" aria-pressed="${now === k}">${icon(i)}${t}</button>`).join('')}</div></header>`;
 }
+const ladder = () => `<div class="stairs">${Array.from({ length: E.GOAL + 1 }, (_, i) => { const n = i === E.GOAL ? count('learned') : state.words.filter(w => w.status === 'active' && w.streak === i).length; return `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`; }).join('')}</div>`;
 function list() {
   const due = state.words.filter(w => E.isDue(w, today())).length;
   return `${wordHead('list')}<div class="body">${due ? `<button class="btn" data-act="start" style="margin-bottom:16px">Sırası gelen ${due} kelimeyi çöz</button>` : ''}
     <div class="seg">${[['active', 'Çalışıyorum'], ['queue', 'Sırada'], ['learned', 'Öğrendim']].map(([k, t]) =>
       `<button data-act="list-mode" data-mode="${k}" aria-pressed="${listMode === k}">${t} ${count(k)}</button>`).join('')}</div>
-    <input id="search" type="search" placeholder="Kelime ara" aria-label="Kelime ara" value="${esc(query)}" autocomplete="off">
-    <div id="rows">${rows()}</div></div>`;
+    <input id="search" type="search" placeholder="Kelime ara" aria-label="Kelime ara" value="${esc(query)}" autocomplete="off"${state.words.length ? '' : ' hidden'}>
+    ${state.words.length ? '' : '<button class="btn" data-act="go-add" data-mode="scan">Hazır listeden kelime seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button>'}
+    <div id="rows">${rows()}</div>${state.words.length ? area('mor', 'grafik', 'Kelime merdivenin', 'Doğru bir basamak çıkarır, yanlış iki basamak indirir. Yedinci basamakta öğrenilmiş olur.', `<div class="merdiven">${ladder()}</div>`) : ''}</div>`;
 }
 const tipRows = list => `<ul class="tips">${list.map(w => `<li><button class="hear" data-act="say" data-text="${esc(w.en)}" aria-label="${esc(w.en)} dinle">${icon('ses')}</button><div><strong lang="en">${esc(w.en)}</strong> <span>${esc(w.tr)}</span><p><b>Neden?</b> ${esc(w.why)}</p>${w.ex ? `<p class="ex" lang="en">${esc(w.ex)}</p>` : ''}<div class="pair"><button class="btn quiet" data-act="oneri-gec" data-id="${w.id}">İstemiyorum</button><button class="btn" data-act="oneri-ekle" data-id="${w.id}">Listeme ekle</button></div></div></li>`).join('')}</ul>`;
 function words() {
@@ -479,7 +494,7 @@ function statsBody() {
   const hard = state.words.filter(w => w.wrong > 0 && w.status !== 'learned').sort((a, b) => b.wrong - a.wrong).slice(0, 5);
   return { nums: `<div class="nums">
       <div><b>${count('learned')}</b>öğrenilen</div><div><b>${E.dayStreak(state, t)}</b>gün üst üste</div><div><b>${total[1] ? '%' + Math.round(100 * total[0] / total[1]) : '–'}</b>doğru cevap</div></div>`,
-    body: `${items([['haftam', 'grafik', 'mor', 'Haftam', `Bu hafta ${Week.now(state, t).days.length} gün çalıştın`], ['notlar', 'notes', 'sun', 'Notlar', state.notes.length ? `${state.notes.length} not` : 'Kural, cümle, aklında kalsın istediğin her şey'], hasGrowth() ? ['growth', 'grafik', 'ok', 'Gelişimim', state.exams.length ? `Genel seviyen ${myLevel()}` : 'Sohbetlerin ve eksiklerin'] : ['level', 'grafik', 'ok', 'Seviyeni ölç', 'Sohbetle, konuşarak ya da şıklı sınavla']])}<h2>Son 14 günde cevapladığın sorular</h2>
+    body: `${items([['haftam', 'grafik', 'mor', 'Haftam', `Bu hafta ${Week.now(state, t).days.length} gün çalıştın`], ['notlar', 'notes', 'sun', 'Notlar', state.notes.length ? `${state.notes.length} not` : 'Kural, cümle, aklında kalsın istediğin her şey'], hasGrowth() ? ['growth', 'grafik', 'ok', 'Gelişimim', state.exams.length ? `Genel seviyen ${myLevel()}` : 'Sohbetlerin ve eksiklerin'] : ['level', 'grafik', 'ok', 'Seviyeni ölç', 'Sohbetle, konuşarak ya da şıklı sınavla']])}${scoreCard()}<h2>Son 14 günde cevapladığın sorular</h2>
     <div class="days">${days.map(d => `<div>${n(d) || ''}<i style="height:${n(d) / max * 70}%"></i>${new Date(d * 864e5).getUTCDate()}</div>`).join('')}</div>
     ${hard.length ? `<h2>En çok zorlayanlar</h2><ul class="rows">${hard.map(w => `<li><button data-act="edit" data-id="${w.id}"><span><strong>${esc(w.en)}</strong>${esc(w.tr)}</span><small>${w.wrong} yanlış</small></button></li>`).join('')}</ul>` : ''}
     <h2>Yedek</h2><p class="soft small">${Api.user() ? 'Kelimelerin hesabında duruyor. İstersen ayrıca dosya olarak da saklayabilirsin.' : 'Kelimelerin yalnızca bu cihazda durur. Arada bir yedek almak iyi olur.'}</p>
@@ -739,11 +754,6 @@ const runName = r => r.mode === 'unit' ? Lesson.unit(r.id).title + ' testi' : r.
 // Son test hangisiyse ondan alınır: konuşma testi de cümle kurmayı ölçer.
 const grammarLevel = () => { const e = anyExams().filter(x => isTalk(x) || x.scores.g !== undefined).pop(), l = e ? Exam.levelOf(isTalk(e) ? e.scores.s : e.scores.g) : ''; return l === 'Başlangıç' ? '' : l; };
 
-function lessonsHome() {
-  const half = readLesson(), next = Lesson.next(state, grammarLevel()), due = Lesson.due(state, today());
-  return `<h2>Dersler</h2>${items([half ? ['ders-resume', 'unite', 'sun', esc(runName(half)), 'Yarım kaldı, devam et'] : next && ['ders', 'unite', 'sun', `${lessonNo(next)}. ${esc(next.title)}`, next === LESSONS[0] ? 'İlk ders, 8-10 dakika' : 'Sıradaki ders', { id: next.id }],
-    due.length && ['ders-review', 'calis', 'mor', esc(Lesson.get(due[0].id).title), 'Tekrar zamanı, 5 soru', { id: due[0].id }]])}`;
-}
 // Üniteler: seviye seçilir, ünite dokununca açılır. unitLevel boşsa sıradaki dersin seviyesi gösterilir.
 let unitLevel = '', openUnit = '';
 const unitOf = id => UNITS.find(u => u.lessons.includes(id));
@@ -754,7 +764,7 @@ function lessons() {
   const about = l => { const r = Lesson.record(state, l.id); return r ? (Lesson.isDue(r, t) ? 'Tekrar zamanı' : 'Tamam') : l === next ? 'Sıradaki' : ''; };
   const list = UNITS.filter(u => u.level === show), first = list.find(u => u.id === openUnit) || list.find(u => next && u.lessons.includes(next.id)) || list[0];
   const go = half ? ['ders-resume', 'Devam et: ' + runName(half), ''] : next && ['ders', `${lessonNo(next)}. ders: ${next.title}`, next.id];
-  return `<header class="top"><h1>Üniteler</h1><p>${lessonsDone()} / ${LESSONS.length} ders tamam</p><div class="line"><i style="width:${100 * lessonsDone() / LESSONS.length}%"></i></div></header><div class="body">
+  return `<header class="top"><h1>Dersler</h1><p>Kuralları sırayla öğren. ${lessonsDone()} / ${LESSONS.length} ders tamam.</p><div class="line"><i style="width:${100 * lessonsDone() / LESSONS.length}%"></i></div></header><div class="body">
     ${go ? `<button class="btn" data-act="${go[0]}" data-id="${go[2]}" style="margin-bottom:16px">${esc(go[1])}</button>` : ''}
     ${level && !begun() ? `<p class="warn">Son testinde seviyen ${level} çıktı. Sana ${lessonNo(next)}. dersten başlamanı öneriyorum. Bildiğin üniteleri testle geçebilirsin.</p>` : ''}
     ${levelSeg('unite-seviye', show)}
@@ -769,16 +779,16 @@ function lessons() {
 
 /* Testler: kelime, seviye, ünite ve sınav hazırlığı ayrı ayrı */
 function tests() {
-  const due = state.words.filter(w => E.isDue(w, today())).length, miss = missed().length, half = readRun(), show = unitLevel || nowLevel(), any = state.words.length;
-  return `<header class="top"><h1>Testler</h1><p>${state.exams.length ? `Genel seviyen ${myLevel()}` : 'Kelimeni, seviyeni ve ünitelerini dene.'}</p></header><div class="body"><div class="cols eq"><div>
-    <h2>Kelime testleri</h2>${any ? items([['start', 'calis', 'hot', 'Sırası gelen kelimeler', due ? `${due} kelime hazır` : 'Bugün sırası gelen yok'], miss && ['start-missed', 'uyari', 'mavi', 'Bugünkü yanlışlarım', `${miss} kelime`],
-      ['exam-open', 'ayar', 'mor', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'esle', 'ok', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle']]) + '<p class="soft small">Merdiveni yalnızca sırası gelen kelimeler değiştirir: doğru bir adım çıkarır, yanlış iki adım indirir.</p>'
-      : items([['go-add', 'add', 'hot', 'Önce kelime ekle', 'Testler senin kelimelerinden kurulur']])}
-    <h2>Seviye testleri</h2>${items([askChat() && ['seviye', 'sohbet', 'hot', 'Sohbetle ölç', 'Jack ile doğaçlama konuş, 5 dakika'], ['talk', 'mikrofon', 'mor', 'Konuşma testi', 'Türkçesini gör, İngilizcesini söyle, 3-5 dakika'],
-      ['level-full', 'test', 'mavi', half ? 'Sınava devam et' : 'Şıklı seviye sınavı', half ? 'Yarım kaldı' : 'Kelime, dil bilgisi, okuma, dinleme, 15-20 dakika'], hasGrowth() && ['growth', 'grafik', 'ok', 'Gelişimim', 'Önceki sonuçlarınla karşılaştır']])}</div><div>
-    <h2>Ünite testleri</h2>${levelSeg('unite-seviye', show)}<ul class="rows ders">${UNITS.filter(u => u.level === show).map(u => { const won = Lesson.record(state, u.id);
-      return `<li><button data-act="ders-unit" data-id="${u.id}"><i class="${won ? 'on' : ''}">${won ? icon('tamam') : UNITS.indexOf(u) + 1}</i><span><strong>${esc(u.title)}</strong>${won ? 'Geçtin, yeniden çözebilirsin' : '15 soru, geçersen dersleri tamam sayılır'}</span>${icon('ileri')}</button></li>`; }).join('')}</ul>
-    <h2>Sınav hazırlığı</h2>${items([['ielts', 'kep', 'sun', 'IELTS alıştırmaları', 'Okuma, dinleme ve konuşma, B1 ve üstü']])}</div></div></div>`;
+  const miss = missed().length, half = readRun(), show = unitLevel || nowLevel(), any = state.words.length;
+  return `<header class="top"><h1>Testler</h1><p>${state.exams.length ? `Ne kadar bildiğini ölç. Genel seviyen ${myLevel()}.` : 'Seviyeni ve ne kadar bildiğini ölç.'}</p></header><div class="body"><div class="cols eq"><div>
+    ${area('hot', 'grafik', 'Seviyeni ölç', "A1'den C2'ye nerede olduğunu gör", items([askChat() && ['seviye', 'sohbet', 'hot', 'Sohbetle ölç', 'Jack ile doğaçlama konuş, 5 dakika'], ['talk', 'mikrofon', 'mor', 'Konuşma testi', 'Türkçesini gör, İngilizcesini söyle, 3-5 dakika'],
+      ['level-full', 'test', 'mavi', half ? 'Sınava devam et' : 'Şıklı seviye sınavı', half ? 'Yarım kaldı' : 'Kelime, dil bilgisi, okuma, dinleme, 15-20 dakika'], hasGrowth() && ['growth', 'grafik', 'ok', 'Gelişimim', 'Önceki sonuçlarınla karşılaştır']]))}
+    ${area('ok', 'calis', 'Kelime testleri', 'Eklediğin kelimelerle', any ? items([miss && ['start-missed', 'uyari', 'mavi', 'Bugünkü yanlışlarım', `${miss} kelime`],
+      ['exam-open', 'ayar', 'mor', 'Kendi testini kur', 'Kelimeleri ve soru türünü sen seç'], ['match', 'esle', 'ok', 'Eşleştirme', bestTime() ? `En iyi süren ${bestTime()} saniye` : 'Altı kelimeyi anlamlarıyla eşle']])
+      : items([['go-add', 'add', 'hot', 'Önce kelime ekle', 'Testler senin kelimelerinden kurulur']]))}</div><div>
+    ${area('mor', 'unite', 'Ünite testleri', 'Bildiğin üniteyi testle geç', `${levelSeg('unite-seviye', show)}<ul class="rows ders">${UNITS.filter(u => u.level === show).map(u => { const won = Lesson.record(state, u.id);
+      return `<li><button data-act="ders-unit" data-id="${u.id}"><i class="${won ? 'on' : ''}">${won ? icon('tamam') : UNITS.indexOf(u) + 1}</i><span><strong>${esc(u.title)}</strong>${won ? 'Geçtin, yeniden çözebilirsin' : '15 soru, geçersen dersleri tamam sayılır'}</span>${icon('ileri')}</button></li>`; }).join('')}</ul>`)}
+    ${area('sun', 'kep', 'Sınav hazırlığı', 'B1 ve üstü için', items([['ielts', 'kep', 'sun', 'IELTS alıştırmaları', 'Okuma, dinleme ve konuşma']]))}</div></div></div>`;
 }
 
 function lessonOpen(mode, id, weak) { lessonRun(Lesson.start(state, mode, id, today(), !!voice, Math.random, weak)); }
@@ -1702,7 +1712,7 @@ const courseList = most => Gap.courses(state, today(), drillMemo().miss, grammar
 const courseSaid = c => { const l = c.ids[0] && state.lessons.find(x => x.id === c.ids[0]); return l && l.said ? `Sen: <span lang="en">${esc(l.said)}</span>` : c.key === c.lesson ? 'Derste kaçırdığın cümleler' : esc(Gap.about(c.key)); };
 function courseBox() {
   const list = courseList(3);
-  return `<h2>Hatalarından dersler</h2>${list.length ? items(list.map(c => ['hata-ders', 'kep', 'hot', esc(c.name), courseSaid(c), { id: c.key, end: `${c.n} hata` }])) : `<p class="soft">Konuşurken, yazarken ya da soru çözerken yaptığın hatalar burada kısa derslere dönüşür. Şu an bekleyen yok.</p>`}`;
+  return area('mor', 'kep', 'Hatalarından dersler', list.length ? 'Kendi cümlelerinden kısa dersler' : 'Hata yaptıkça burada kısa dersler çıkar. Şu an bekleyen yok.', list.length ? items(list.map(c => ['hata-ders', 'kep', 'hot', esc(c.name), courseSaid(c), { id: c.key, end: `${c.n} hata` }])) : '');
 }
 function courseOpen(key, to = 0) {
   const c = courseList(99).find(x => x.key === key), level = grammarLevel(); if (!c) return Gap.has(key) ? gapStep(key, Gap.next(state, key, level)) : toast('Bu ders tamamlandı');
@@ -2108,13 +2118,15 @@ function gate() {
       ${mine ? '<button class="link" data-act="as-guest">Şimdilik üye olmadan devam et</button>' : ''}<p class="soft small"><a href="gizlilik.html">Gizlilik</a></p>`}</div></div>`;
 }
 
+// Telefonda Profil alt menüde değildir, ana ekrandaki daireden açılır.
+const HOME_LINK = `<button class="link back eve" data-act="tab" data-tab="home">${icon('geri')}Bugün</button>`;
 function profile() {
   const u = Api.user(), s = statsBody();
   let head, top = '';
   if (u && !Api.expired() && me && me.username) {
     head = `<div class="who">${avatar()}<div><h1>${esc(me.display_name || me.username)}</h1><p>@${esc(me.username)}</p></div></div>${me.status_text ? `<p>${esc(me.status_text)}</p>` : ''}`;
     const seg = `<div class="seg" id="prof-seg">${profSeg()}</div>`;
-    if (profTab === 'friends') return `<header class="top">${head}</header><div class="body">${seg}${friends()}</div>`;
+    if (profTab === 'friends') return `<header class="top">${HOME_LINK}${head}</header><div class="body">${seg}${friends()}</div>`;
     top = seg + `<div class="pair"><button class="btn quiet" data-act="edit-profile">Profili düzenle</button><button class="btn quiet" data-act="account">Hesap</button></div><p class="soft small" id="sync" role="status">${syncText()}</p>`;
   } else if (u && !Api.expired()) {
     head = '<h1>Son bir adım</h1>';
@@ -2124,7 +2136,7 @@ function profile() {
     head = `<h1>${u ? 'Yeniden giriş yap' : invite ? '@' + esc(invite) + ' seni çağırıyor' : 'Hesabın'}</h1><p>${!u && invite ? 'Arkadaş olmak için üye ol ya da giriş yap. Uygulama ana ekranında kuruluysa oradan girip bu kullanıcı adını eklemen yeterli.' : u ? 'Oturumun sona ermiş. Kelimelerin bu cihazda duruyor, girince eşitlenir.' : 'Üye olursan kelimelerin ve notların telefon değişse de kaybolmaz.'}</p>`;
     top = (u ? '' : authSeg(up)) + authForm(up, u);
   } else { head = '<h1>İlerleme</h1>'; }
-  return `<header class="top">${head}</header><div class="body">${top}<div style="margin-top:${top ? 28 : 4}px">${s.nums}</div>${s.body}</div>`;
+  return `<header class="top">${HOME_LINK}${head}</header><div class="body">${top}<div style="margin-top:${top ? 28 : 4}px">${s.nums}</div>${s.body}</div>`;
 }
 
 /* Arkadaşlar */
@@ -2149,7 +2161,7 @@ function setInvite(name) { invite = name; try { name ? localStorage.setItem(INVI
 
 function badge() {
   const n = signedIn() ? waiting() + unreadTotal() : 0, b = $('#tabs [data-tab=profile]');
-  n ? b.dataset.badge = n : delete b.dataset.badge;
+  for (const x of [b, $('#tabs [data-tab=home]'), $('.selam button')]) if (x) n ? x.dataset.badge = n : delete x.dataset.badge;
   if (navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {});
   b.setAttribute('aria-label', n ? `Profil, ${n} yeni` : 'Profil');
 }
@@ -2716,7 +2728,7 @@ dlg.addEventListener('close', () => { if (tab === 'profile') refreshView(); });
 /* Olaylar */
 const acts = {
   notlar: () => { tab = 'notes'; render(); scrollTo(0, 0); },
-  tab: b => { tab = b.dataset.tab; if (tab === 'lessons' || tab === 'tests') unitLevel = ''; render(); scrollTo(0, 0); if (tab === 'home') loadCircle(); },
+  tab: b => { tab = b.dataset.tab; if (tab === 'lessons' || tab === 'tests') unitLevel = ''; render(); scrollTo(0, 0); if (tab === 'home' || tab === 'profile') loadCircle(); },
   'go-friends': () => { tab = 'profile'; profTab = 'friends'; render(); scrollTo(0, 0); loadCircle(); },
   ...accountActs,
   ...lessonActs, ...readActs,
