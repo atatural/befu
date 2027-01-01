@@ -7,7 +7,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const today = () => E.dayOf(new Date());
 const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // Befu'nun maskotu, merdiven çıkan dağ keçisi. Yüzü duruma göre değişir: selam, sevinc, dusun, destek.
-const EYE = (x, y, dx = 0, dy = 0) => `<ellipse cx="${x}" cy="${y}" rx="5.6" ry="7" fill="#2a1238"/><circle cx="${x + 1.8 + dx}" cy="${y - 2.6 + dy}" r="2.1" fill="#fff"/><circle cx="${x - 1.8 + dx}" cy="${y + 2.6 + dy}" r="1" fill="#fff"/>`;
+const EYE = (x, y, dx = 0, dy = 0) => `<g class="goz"><ellipse cx="${x}" cy="${y}" rx="5.6" ry="7" fill="#2a1238"/><circle cx="${x + 1.8 + dx}" cy="${y - 2.6 + dy}" r="2.1" fill="#fff"/><circle cx="${x - 1.8 + dx}" cy="${y + 2.6 + dy}" r="1" fill="#fff"/></g>`;
 const LINE = 'fill="none" stroke="#2a1238" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
 const FACES = {
   selam: EYE(46, 61) + EYE(74, 61) + `<path d="M60 84v3M53 87.5q3.5 4 7 0 3.5 4 7 0" ${LINE}/>`,
@@ -18,15 +18,15 @@ const FACES = {
 const HORN = '<path d="M55 42C55 25 45 11 27 8c-6-1-9 4-5 7.5C33 20 39 30 40 46z" fill="#ffcb1f"/><path d="M55 42C55 25 45 11 27 8c13 6 21 18 22 35z" fill="#eeb000"/><path d="M28 17.5l5-6M35 24l7-6M39 32.5l10-5" fill="none" stroke="#c98a00" stroke-width="2" stroke-linecap="round"/>';
 const EAR = '<path d="M39 51C29 43 15 44 8 53c6 10 21 13 32 7z" fill="#f1dcc3"/><path d="M36 54c-7-4-15-4-21-.5 6 4.5 14 5.5 21 2.5z" fill="#f08ba6"/>';
 const both = part => `${part}<g transform="matrix(-1 0 0 1 120 0)">${part}</g>`;
-const goat = mood => `<svg class="goat" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="67" r="50" fill="#6b4687"/>
+const goat = mood => `<svg class="goat" data-ruh="${mood}" viewBox="0 0 120 120" aria-hidden="true"><circle class="zemin" cx="60" cy="67" r="50" fill="#6b4687"/>
   <path d="M25 102.700a50 50 0 0 0 70 0C90 95 77 91 60 91s-30 4-35 11.700z" fill="#cf1b56"/>
-  ${both(EAR)}${both(HORN)}
+  <g class="bas">${both(`<g class="kul">${EAR}</g>`)}${both(HORN)}
   <path d="M60 33c17 0 26 11 25 25-.7 10-5 15-6.5 25C77 94 70 101 60 101s-17-7-18.5-18C40 73 35.700 68 35 58c-1-14 8-25 25-25z" fill="#fff6ea"/>
   <path d="M52 99c1 9 4 13.5 9 17 4-4 7-9 7-17z" fill="#f1dcc3"/>
   <ellipse cx="60" cy="86" rx="16" ry="13.5" fill="#f8e3cb"/>
   <path d="M46 36c1 8 6 10 9 6 1 8 8 9 10 1 4 4 9 1 9-7-4-5-9-6-14-6s-10 1-14 6z" fill="#e6c7a1"/>
   <circle cx="41" cy="73" r="4.5" fill="#f9b3c0"/><circle cx="79" cy="73" r="4.5" fill="#f9b3c0"/>
-  <path d="M54 77.5c2-1.700 10-1.700 12 0 1 2.5-3 6.5-6 6.5s-7-4-6-6.5z" fill="#2a1238"/>${FACES[mood]}</svg>`;
+  <path d="M54 77.5c2-1.700 10-1.700 12 0 1 2.5-3 6.5-6 6.5s-7-4-6-6.5z" fill="#2a1238"/>${FACES[mood]}</g></svg>`;
 const byId = id => state.words.find(w => w.id === id);
 // Görüntü alınmadan önce çağrılır: yenilenen metin "değişti" sayılıp başka cihazdaki ilerlemeyi ezmesin.
 const renew = s => E.renew(s, WORDS, OLD_WORDS);
@@ -105,11 +105,20 @@ const count = s => state.words.filter(w => w.status === s).length;
 const missed = () => state.words.filter(w => w.missDay === today());
 
 /* Ekranlar */
+// Bölüm başlıklarının çizimleri
+const ART = {
+  yol: '<path d="M8 92 52 26l22 30 16-22 42 58z" fill="#ffffff2e"/><path d="M52 26 38 47l9 5 7-6 8 5 5-4z" fill="#fff"/><path d="M90 34 79 49l8 4 6-4 7 3z" fill="#fff"/><path d="M62 92c-6-12 22-14 12-25-6-7 4-10 2-16" fill="none" stroke="#ffcb1f" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><g class="d"><path d="M53 27V4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M54 4h22l-6 7 6 7H54z" fill="#ffcb1f"/></g><circle class="e" cx="116" cy="16" r="9" fill="#ffcb1f"/>',
+  harf: [['a', 10, 30, -10, '#ffcb1f', 'A'], ['b', 50, 8, 6, '#fff', 'b'], ['c', 88, 36, 12, '#8fd8ff', 'C']].map(([c, x, y, r, f, t]) => `<g class="${c}"><g transform="rotate(${r} ${x + 19} ${y + 19})"><rect x="${x}" y="${y + 4}" width="38" height="40" rx="11" fill="#00000030"/><rect x="${x}" y="${y}" width="38" height="40" rx="11" fill="${f}"/><text x="${x + 19}" y="${y + 29}" text-anchor="middle" font-size="25" font-weight="800" fill="#24112f">${t}</text></g></g>`).join(''),
+  hedef: '<g class="e"><circle cx="70" cy="50" r="38" fill="#fff"/><circle cx="70" cy="50" r="28" fill="#ff5a7d"/><circle cx="70" cy="50" r="18" fill="#fff"/><circle cx="70" cy="50" r="9" fill="#ff5a7d"/></g><g class="a"><path d="M70 50 112 14" stroke="#ffcb1f" stroke-width="5" stroke-linecap="round"/><path d="m108 17 2-13 14-4-3 11 11 3-12 8z" fill="#ffcb1f"/></g><path class="b" d="m16 20 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffcb1f"/>',
+  kupa: '<g class="a"><path d="M50 20H34c0 18 8 25 20 26M90 20h16c0 18-8 25-20 26" fill="none" stroke="#eeb000" stroke-width="6"/><path d="M46 10h48v22c0 18-10 28-24 28S46 50 46 32z" fill="#ffcb1f"/><path d="M54 14h8v20c0 8 2 13 5 18-9-3-13-11-13-20z" fill="#ffe89a"/><path d="M66 58h8v14h-8z" fill="#eeb000"/><rect x="50" y="71" width="40" height="14" rx="5" fill="#fff"/></g><path class="b" d="m18 44 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/><path class="c" d="m120 46 2.500 6 6 2.500-6 2.500-2.500 6-2.500-6-6-2.500 6-2.500z" fill="#ffcb1f"/>'
+};
+for (const k in ART) ART[k] = `<svg class="cizim" viewBox="0 0 140 96" aria-hidden="true">${ART[k]}</svg>`;
 function render() {
-  const g = gate(); $('#tabs').hidden = !!g;
+  const g = gate(); $('#tabs').hidden = !!g; if (g) delete document.body.dataset.tab; else document.body.dataset.tab = tab;
   if (g) { view.innerHTML = g; return badge(); }
   document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === ({ add: 'list', words: 'list', notes: 'profile' }[tab] || tab)));
   view.innerHTML = { home, lessons, tests, add, words, list, notes, profile }[tab]();
+  const top = view.querySelector('.top:not(.ev,.home)'); if (top) top.insertAdjacentHTML('beforeend', ART[{ lessons: 'yol', tests: 'hedef', profile: 'kupa', notes: 'kupa' }[tab] || 'harf']);
   badge();
 }
 
@@ -123,7 +132,7 @@ function home() {
   const title = ask ? 'İngilizceyi ne için öğreniyorsun?' : none && !going ? 'Yedi adımda bir kelime' : over ? 'Bugünlük tamam' : did ? `${did} bitti, ${left.length} kaldı` : 'Bugünkü planın hazır';
   const stairs = `<div class="stairs">${goat(over ? 'sevinc' : 'selam')}${at.map((n, i) => `<div style="--h:${i}">${n ? `<b aria-label="${i}. adımda ${n} kelime">${n}</b>` : ''}${i}</div>`).join('')}</div>`;
   const head = plan.length ? `<header class="top ev"><div class="selam"><h1>${hello()}</h1><button data-act="tab" data-tab="profile" aria-label="Profil">${avatar()}</button></div>${weekStrip()}
-    <section class="ana"><div><h2>${title}</h2><p>${over ? 'Planının tamamını yaptın. Yarın yeni plan hazır olur.' : `${['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş'][plan.length]} kısa çalışma. Bölerek de yapabilirsin.`}</p>${planGo(plan)}</div>${SCENE}${goat(over ? 'sevinc' : 'selam')}</section></header>` : '';
+    <section class="ana"><div><h2>${title}</h2><p>${over ? 'Planının tamamını yaptın. Yarın yeni plan hazır olur.' : `${['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş'][plan.length]} kısa çalışma. Bölerek de yapabilirsin.`}</p>${planGo(plan)}</div>${SCENE}<button class="keci" data-act="keci" aria-label="Maskottan İngilizce bir söz dinle">${goat(over ? 'sevinc' : 'selam')}</button></section></header>` : '';
   return `${head || `<header class="top home"><h1>${title}</h1>
     <p>${ask ? 'Amacına uygun testle başlayalım, seviyeni ona göre bulalım.' : 'Bilmediğin kelimeleri ekle. Doğru bildikçe merdiveni çıkar, yedinci adımda öğrenilmiş olur.'}</p>
     ${stairs}</header>`}
@@ -146,11 +155,18 @@ function home() {
 
 // Ana ekranın üstü: selam, haftanın günleri ve sarı kartın manzarası
 const hello = () => { const n = me && (me.display_name || me.username); return n ? `Merhaba, ${esc(n[0].toLocaleUpperCase('tr') + n.split(' ')[0].slice(1))}` : 'Merhaba'; };
+// Maskota dokununca günlük bir söz söyler
+const CHEERS = [["You've got this!", 'Yaparsın!'], ['Keep it up!', 'Böyle devam!'], ['So far, so good.', 'Şimdilik her şey yolunda.'], ['Take your time.', 'Acele etme.'], ['Piece of cake!', 'Çocuk oyuncağı!'], ["Let's get started.", 'Hadi başlayalım.'], ['Better late than never.', 'Geç olsun güç olmasın.'], ['No pain, no gain.', 'Emek olmadan yemek olmaz.'], ["Don't give up!", 'Vazgeçme!'], ['Practice makes perfect.', 'Çalışan başarır.']];
+let cheerAt = today() % CHEERS.length;
+function cheer(b) {
+  const [en, tr] = CHEERS[cheerAt++ % CHEERS.length], old = view.querySelector('.balon'); if (old) old.remove();
+  b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); b.insertAdjacentHTML('afterend', `<div class="balon" role="status"><strong lang="en">${esc(en)}</strong>${esc(tr)}</div>`); say(en, .9);
+}
 function weekStrip() {
   const from = Week.start(today()), names = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], long = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
   return `<ol class="gunler">${names.map((n, i) => { const d = from + i, h = state.history[d], on = !!h && h.right + h.wrong > 0, now = d === today(); return `<li class="${on ? 'on' : ''}${now ? ' now' : ''}"${now ? ' aria-current="date"' : ''}><span aria-hidden="true">${n}</span><b aria-label="${long[i]}${on ? ', çalıştın' : ''}">${on && !now ? icon('tamam') : new Date(d * 864e5).getUTCDate()}</b></li>`; }).join('')}</ol>`;
 }
-const SCENE = `<svg class="manzara" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="318" cy="52" r="26" fill="#ff9d2e"/><g fill="#fff3c4"><rect x="210" y="26" width="52" height="12" rx="6"/><rect x="224" y="17" width="26" height="14" rx="7"/><rect x="352" y="30" width="40" height="10" rx="5"/></g><path d="M0 92q70-38 150-14t140-12 110 8v46H0z" fill="#8cc68a"/><path d="M0 108q90-30 190-8t210-16v36H0z" fill="#3f9468"/><g fill="#23684a"><path d="M286 96l11-34 11 34zM306 98l9-27 9 27zM30 104l10-31 10 31zM368 92l10-30 10 30z"/></g></svg>`;
+const SCENE = `<svg class="manzara" viewBox="0 0 400 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="gunes"><circle cx="322" cy="54" r="36" fill="#ffb23e80"/><circle cx="322" cy="54" r="26" fill="#ff9d2e"/></g><g class="kuslar" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"><path d="M0 34q5-6 9 0 5-6 9 0M24 24q4-5 7 0 4-5 7 0"/></g><g class="bulut" fill="#fff3c4"><rect x="214" y="30" width="52" height="12" rx="6"/><rect x="228" y="21" width="26" height="14" rx="7"/></g><g class="bulut" fill="#fff3c4"><rect x="350" y="26" width="42" height="11" rx="5.5"/></g><path d="M0 100q70-40 150-14t140-12 110 8v60H0z" fill="#8cc68a"/><g fill="#23684a"><path class="agac" d="M286 104l11-38 11 38z"/><path class="agac" d="M306 106l9-29 9 29z"/><path class="agac" d="M30 108l10-34 10 34z"/><path class="agac" d="M368 100l10-34 10 34z"/></g><path d="M0 116q90-30 190-8t210-16v46H0z" fill="#3f9468"/><g fill="#ffe27a"><circle cx="60" cy="116" r="2.500"/><circle cx="250" cy="116" r="2.500"/><circle cx="346" cy="112" r="2.500"/></g></svg>`;
 
 // Puan kaydı ders sayılmaz.
 const begun = () => state.lessons.some(l => !'pmhewcj'.includes(l.id[0]));
@@ -496,8 +512,8 @@ function close() {
   render(); syncNow();
 }
 function frame(inner) {
-  const p = Math.round(100 * quiz.at / quiz.items.length);
-  full.innerHTML = `<div class="qwrap"><div class="bar"><button data-act="close" aria-label="Kapat">${icon('kapat')}</button><div role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="İlerleme"><i style="width:${p}%"></i></div></div>${inner}</div>`;
+  const p = Math.round(100 * quiz.at / quiz.items.length), was = full.querySelector('.bar i'); full.dataset.mode = quiz.mode || ''; full.toggleAttribute('data-acik', !!was);
+  full.innerHTML = `<div class="qwrap"><div class="bar"><button data-act="close" aria-label="Kapat">${icon('kapat')}</button><div role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="İlerleme"><i style="width:${p}%;--once:${was ? was.style.width : 0}"></i></div></div>${inner}</div>`;
   full.scrollTop = 0;
 }
 const card = (hint, word, extra = '') => `<div class="card"><p>${hint}</p>${word ? `<div class="word ${word.length > 18 ? 'long' : ''}">${esc(word)}</div>` : ''}${extra}</div>`;
@@ -1849,6 +1865,7 @@ function talkEnd() {
 const readActs = {
   gunluk: () => drillOpen(), eksikler: b => gapHome(b.dataset.id), 'eksik-adim': b => gapStep(b.dataset.id, +b.dataset.step || Gap.next(state, b.dataset.id, grammarLevel())), 'eksik-eski': b => drillOpen(Gap.asks(state, b.dataset.id, grammarLevel()), b.dataset.id, undefined, !!b.dataset.taught), 'eksik-sil': b => { state.lessons = state.lessons.filter(l => l.id !== 'e' + b.dataset.id); save(); gapHome(); toast('Kaldırıldı'); }, 'oneri-ekle': b => tipDone(b, true), 'oneri-gec': b => tipDone(b, false), hatalar: faultHome, 'hata-calis': faultRun, 'hata-unut': b => { Drill.forget(state, [b.dataset.id]); save(); const g = faults.findIndex(g => g.ids.includes(b.dataset.id)), key = g < 0 ? '' : faults[g].key; faultHome(); const i = faults.findIndex(x => x.key === key); if (i >= 0) { const d = document.querySelectorAll('.fault')[i]; d.open = true; d.querySelector('summary').focus(); } toast('Listeden çıkarıldı'); }, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
   haftam: weekShow, 'hata-ders': b => courseOpen(b.dataset.id, +b.dataset.to || 0), 'yz-basit': aiEasier, 'test-sil': examDrop, 'yz-not-sil': b => { Sohbet.forget(state, b.dataset.id); save(); $('#notlar-yz').innerHTML = noteList(); toast('Not silindi'); },
+  keci: cheer,
   telaffuz: sesHome, 'ses-ac': b => sesOpen(b.dataset.id), 'ses-basla': () => sesShow(), 'ses-dinle': sesPlay, 'ses-sec': sesPick, 'ses-mic': sesMic, 'ses-sonra': () => { quiz.at++; sesShow(); },
   kulak: echoOpen, 'kulak-dinle': echoSay, 'kulak-sec': echoPick, 'kulak-sonra': () => { quiz.at++; echoShow(); }, 'kulak-unut': b => { Echo.forget(state, b.dataset.id); save(); b.remove(); toast('Listeden çıktı'); },
   'soz-dinle': missedSay, 'soz-yazi': missedText, seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), 'yz-dinle': b => sayAi(b.dataset.text, .9), canli: () => { keep('befu.yazisma', ''); aiOpen('serbest', null, true); }, 'canli-ac': () => { keep('befu.yazisma', ''); aiHold(); stopEar(); if (synth) synth.cancel(); if (voiceOn) flowOpen(); liveOn(); aiShow(); if (voiceOn) flowListen(); }, 'canli-dur': () => { if (Ses.live()) { Ses.stop(); flowSay('Durdu'); aiShow(); } else { flowOpen(); aiShow(); flowListen(); } }, 'canli-kes': () => { Ses.hush(); if (synth) synth.cancel(); flowListen(); }, 'canli-yazi': () => { stopEar(); Ses.stop(); if (synth) synth.cancel(); quiz.live = false; keep('befu.yazisma', '1'); aiShow(); }, 'canli-oku': aiPeek, 'canli-tekrar': aiAgain, 'canli-mic': b => liveMic(b), 'canli-tr': b => { const p = $('#canli-tr'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden); }, 'yz-dur': aiPause, 'yz-kelime': b => { const w = E.find(state, b.dataset.en); if (w) toast(`${w.en}: ${w.tr}`); }, 'yz-kendim': () => { $('#yz-kendi').scrollIntoView({ block: 'center' }); $('#sahne-yaz').focus({ preventScroll: true }); }, 'yz-sil': () => { aiHold(); quiz.draft = ''; $('#answer').value = ''; aiMic($('[data-act=yz-mic]')); }, yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
