@@ -1193,7 +1193,9 @@ async function aiOwn(text) {
 // aim: üzerinde durulacak eksikler. Eksiklerim'den açılınca tek konudur.
 // live: sesli sohbet moduyla açılır
 function aiOpen(id, only, live) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, aiLevel(), aiWords(), only || Gap.focus(state, today())), only: only && only[0] }); if (live || aiSpoken()) { if (voiceOn) flowOpen(); liveOn(); }
-  const past = recallOn && id === Sohbet.PAL && !only ? [...Sohbet.recall(state, today()), ...Profil.hint(state)].slice(0, 3) : []; if (past.length) return aiGreet(past);
+  const past = recallOn && id === Sohbet.PAL && !only ? Sohbet.recall(state, today()) : [];
+  // İlgi alanı seçildiyse gün aşırı oradan başlar, öteki günler önceki sohbetten sürer.
+  const mine = recallOn && id === Sohbet.PAL && !only && (!past.length || today() % 2) ? Profil.opener(state) : null; if (mine) quiz.t = { ...t, ...mine }; else if (past.length) return aiGreet(past);
   aiShow(); aiVoice(); }
 // Jack önceki sohbetlerden aklında kalanla selam verir. Cevap gecikirse her zamanki ilk cümleyle başlanır.
 async function aiGreet(past) {
