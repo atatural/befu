@@ -21,14 +21,14 @@ var Ses = (function () {
       reset() { on = false; loud = still = long = voiced = 0; }
     };
   }
-  function thin(x, from) { // düşük örnekleme hızına, aradakilerin ortalamasıyla iner
-    const step = from / RATE; if (step <= 1) return x; const out = new Float32Array(Math.floor(x.length / step));
+  function thin(x, from, to = RATE) { // düşük örnekleme hızına, aradakilerin ortalamasıyla iner
+    const step = from / to; if (step <= 1) return x; const out = new Float32Array(Math.floor(x.length / step));
     for (let i = 0; i < out.length; i++) { const a = Math.floor(i * step), b = Math.min(x.length, Math.floor((i + 1) * step)); let s = 0; for (let j = a; j < b; j++) s += x[j]; out[i] = s / Math.max(1, b - a); }
     return out;
   }
-  function wav(parts, from) {
+  function wav(parts, from, to = RATE) {
     const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; }
-    const x = thin(all, from), rate = Math.min(RATE, from), v = new DataView(new ArrayBuffer(44 + x.length * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    const x = thin(all, from, to), rate = Math.min(to, from), v = new DataView(new ArrayBuffer(44 + x.length * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
     str(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, x.length * 2, true);
     for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
     return new Uint8Array(v.buffer);
@@ -108,11 +108,22 @@ var Ses = (function () {
     const me = now, old = me && !me.play && me.last; if (!old || !old.length || !me.whole) return false; // yarım kalan söz baştan istenir
     me.on = false; const q = queue(me, end); old.forEach(q.add); q.close(); return true;
   }
+  // Yeni söz başlarken eskisinin sesi unutulur, yoksa tekrar düğmesi önceki sözü çalardı.
+  const fresh = () => { if (now) { now.last = null; now.whole = false; } };
+  // Son sözün sesi, sohbet kapandıktan sonra da çalınabilsin diye WAV olur. Ses öğesi iPhone'un sessiz tuşundan etkilenmez.
+  function take() { const l = now && now.whole && now.last; return l && l.length ? new Blob([wav(l.map(b => b.getChannelData(0)), l[0].sampleRate, 48000)], { type: 'audio/wav' }) : null; }
+  let solo = null;
+  function quiet() { const s = solo; solo = null; if (s) { s.a.onended = null; s.a.pause(); URL.revokeObjectURL(s.url); } }
+  // Saklanan sözü çalar. rate: 1 doğal hız
+  function replay(blob, rate, end) {
+    quiet(); const a = new Audio(), url = URL.createObjectURL(blob), me = solo = { a, url }; a.src = url; a.defaultPlaybackRate = a.playbackRate = rate;
+    a.onended = () => { if (solo === me) { quiet(); end(); } }; return a.play().catch(e => { if (solo !== me) return; quiet(); throw e; });
+  }
   function stop() {
-    const me = now; now = null; if (!me) return; me.on = false;
+    quiet(); const me = now; now = null; if (!me) return; me.on = false;
     if (me.play) { me.play.nodes.forEach(p => { p.onended = null; try { p.stop(); } catch (e) {} }); me.play = null; }
     if (me.node) { me.node.onaudioprocess = null; me.node.disconnect(); me.source.disconnect(); }
     if (me.stream) me.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); me.ctx.close().catch(() => {});
   }
-  return { Vad, thin, wav, b64, can, open, listen, pause, hush, play, Frames, flow, again, stop, live: () => !!now };
+  return { Vad, thin, wav, b64, can, open, listen, pause, hush, play, Frames, flow, again, fresh, take, replay, quiet, stop, live: () => !!now };
 })();

@@ -16,6 +16,7 @@ const w = Ses.wav([new Float32Array(48000).fill(.5), new Float32Array(48000).fil
 eq('wav başlığı', [str(0, 4), str(8, 8), d.getUint32(24, true), d.getUint32(40, true), w.length], ['RIFF', 'WAVEfmt ', 16000, 64000, 64044]);
 eq('wav sesi', [d.getInt16(44, true), d.getInt16(w.length - 2, true)], [16383, -32767]);
 eq('düşük hız olduğu gibi kalır', new DataView(Ses.wav([new Float32Array(80)], 8000).buffer).getUint32(24, true), 8000);
+{ const q = new DataView(Ses.wav([new Float32Array(240)], 24000, 48000).buffer); eq('saklanan söz kendi hızında kalır', [q.getUint32(24, true), q.getUint32(40, true)], [24000, 480]); }
 { const f = Ses.Frames(), u = new Uint8Array([2, 0, 0, 0, 7, 8, 1, 0, 0, 0, 9, 3, 0]), got = [];
   for (let i = 0; i < u.length; i += 3) f(u.subarray(i, i + 3)).forEach(x => got.push([...x])); eq('cümleler ayrılır', got, [[7, 8], [9]]);
   eq('yarım kalan beklenir', f(new Uint8Array([0, 0, 4, 5, 6])).map(x => [...x]), [[4, 5, 6]]); eq('tek seferde', Ses.Frames()(u).length, 2); }
