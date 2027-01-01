@@ -137,7 +137,7 @@ var Lesson = (function () {
     if (r && /^(e[a-z]{2,10}|w[0-9a-z]{1,8})$/.test(r.id)) return Gap.clean(r);
     if (r && /^c[0-9a-z]{6,12}$/.test(r.id)) return Sohbet.cleanLog(r);
     if (r && /^j[0-9a-z]{1,8}$/.test(r.id)) return Echo.clean(r);
-    if (!r || typeof r.id !== 'string' || !/^([aurdkiy]\d+|ma\d+-\d+|p[vgrls])$/.test(r.id)) return null;
+    if (!r || typeof r.id !== 'string' || !/^([aurdkiyl]\d+|ma\d+-\d+|p[vgrls])$/.test(r.id)) return null;
     const n = v => Number.isInteger(v) && v >= 0 ? v : 0;
     if (r.id[0] === 'p') return Number.isFinite(r.score) ? { id: r.id, done: n(r.done), stage: GAPS.length, due: 0, score: Math.max(0, Math.min(10, r.score)) } : null;
     return { id: r.id, done: n(r.done), stage: Math.min(GAPS.length, n(r.stage)), due: n(r.due) };

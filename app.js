@@ -180,7 +180,7 @@ const items = list => `<ul class="rows go">${list.filter(Boolean).map(item).join
 function workTiles() {
   const open = Gap.open(state, today()).length, f = faultCount(), list = [chatLive() && ['yz', 'sohbet', 'hot', 'Yapay zekâ ile konuş', 'Sesli sohbet ya da konu seç'],
     (chatLive() || open) && ['eksikler', 'hedef', 'sun', 'Eksiklerim', open ? `${open} konu açık` : 'Sana özel çalışma'], ['gunluk', 'mikrofon', 'mor', 'Günün konuşması', `${Drill.SIZE} cümle, 3 dakika`],
-    ['hatalar', 'uyari', 'mavi', 'Hatalarım', f ? `${f} cümle bekliyor` : 'Bekleyen yok'], ['yazma', 'kalem', 'ok', 'Yazma', 'Yaz, hatalarını gör'], ['is', 'canta', 'mavi', 'İş İngilizcesi', 'Toplantı, telefon, e-posta']].filter(Boolean);
+    ['hatalar', 'uyari', 'mavi', 'Hatalarım', f ? `${f} cümle bekliyor` : 'Bekleyen yok'], ['yazma', 'kalem', 'ok', 'Yazma', 'Yaz, hatalarını gör'], ['is', 'canta', 'mavi', 'İş İngilizcesi', 'Toplantı, telefon, e-posta'], ['telaffuz', 'ses', 'hot', 'Telaffuz', Telaffuz.next(state) ? `Sıradaki ses: ${Telaffuz.next(state).title}` : 'Karışan sesler']].filter(Boolean);
   return `<h2>Çalışmalar</h2><div class="tiles2">${list.map(([a, i, t, n, d]) => `<button data-act="${a}"><i class="tile ${t}">${icon(i)}</i><strong>${n}</strong><span>${d}</span></button>`).join('')}</div>`;
 }
 function scoreCard() {
@@ -1247,6 +1247,65 @@ function missedSay(b) {
 }
 // Yazısı açılan sözler sonraki günlerin kulak çalışmasına eklenir
 const echoKeep = c => Echo.keep(state, [...(c.peeks || [])].sort((a, b) => a - b).slice(-8).map(aiLine), today());
+/* Telaffuz: önce iki kelimenin farkı duyulur, sonra sesli söylenir */
+function sesHome() {
+  dropTake(); if (synth) synth.cancel(); openFull('view', { items: Array(1) }); const at = Telaffuz.next(state);
+  frame(`<h1 class="ask">Telaffuz</h1><p>Türkçede olmayan ya da kolay karışan sesler. Önce farkı duy, sonra söyle. Her biri 3 dakika.</p>
+    <ul class="rows ders">${SOUNDS.map(s => { const d = Lesson.record(state, s.id); return `<li><button data-act="ses-ac" data-id="${s.id}"><i class="${d ? 'on' : s === at ? 'now' : ''}">${d ? icon('tamam') : s.n}</i><span><strong>${esc(s.title)}</strong><span lang="en">${esc(s.pairs.slice(1, 3).map(p => p.map(x => x.en).join(' / ')).join(', '))}</span></span><small>${d ? '<span class="vh">Tamam</span>' : ''}</small></button></li>`; }).join('')}</ul>
+    <div class="end"><button class="btn quiet" data-act="close">Kapat</button></div>`);
+}
+function sesOpen(id) {
+  const s = Telaffuz.get(id), run = Telaffuz.start(id, Math.random, !!(synth && voice), canTalk); openFull('telaffuz', { items: run.items.length ? run.items : Array(1), run });
+  frame(`<div class="ses-adi"><b lang="en" aria-hidden="true">${esc(s.sign)}</b><h1 class="ask">${esc(s.title)}</h1></div><p>${esc(s.how)}</p>
+    ${voice ? `<p class="soft small">Dokun, farkı dinle:</p>${s.pairs.slice(0, 3).map(p => `<div class="ikili">${p.map(sesWord).join('')}</div>`).join('')}` : '<p class="warn">Bu cihazda İngilizce ses bulunamadı, dinleme soruları atlanacak.</p>'}
+    ${canTalk ? '<p class="soft small">Sesini yazıya tarayıcın çevirir ve bunun için üreticisinin (Google ya da Apple gibi) sunucusuna gönderebilir. Befu sesini saklamaz.</p>' : '<p class="soft small">Bu cihazda ses tanıma yok. Cümleleri dinleyip kendi kendine tekrar edeceksin.</p>'}
+    <div class="end">${run.items.length ? '<button class="btn" data-act="ses-basla">Başla</button>' : '<button class="btn" data-act="close">Kapat</button>'}</div>`);
+}
+const sesWord = x => `<button data-act="say" data-text="${esc(x.en)}"><strong lang="en">${esc(x.en)}</strong><span>${esc(x.tr)}</span></button>`;
+function sesShow(note) {
+  const me = quiz, run = me.run, s = Telaffuz.get(run.id); stopEar(); if (synth) synth.cancel();
+  const x = run.items[me.at]; if (!x) return sesEnd();
+  if (x.kind !== 'h' && cut && renewMic(note)) return;
+  me.q = { x, tries: 0, done: false };
+  const head = `<p class="soft small part">${me.at + 1} / ${run.items.length}</p>`;
+  if (x.kind === 'h') {
+    frame(`${head}<div class="card"><p>Hangisini duydun?</p><button class="btn" data-act="ses-dinle">${icon('ses')} <span>Yeniden dinle</span></button></div>
+      <div class="ikili" id="act">${s.pairs[x.pair].map((w, i) => `<button data-act="ses-sec" data-i="${i}"><strong lang="en">${esc(w.en)}</strong><span>${esc(w.tr)}</span></button>`).join('')}</div><div id="out" role="status"></div>`);
+    return sesPlay();
+  }
+  const w = x.kind === 'w' ? s.pairs[x.pair][x.side] : null, l = w ? { en: Telaffuz.carrier(w.en), tr: `${w.en}: ${w.tr}` } : s.lines[x.line];
+  frame(`${head}${card(canTalk ? 'Sesli söyle' : 'Dinle, sonra sesli tekrar et', l.en, `<p>${esc(l.tr)}</p>`)}<p class="soft small">${esc(s.how)}</p>${note ? `<p class="warn">${note}</p>` : ''}
+    ${voice ? `<button class="btn quiet" data-act="say" data-text="${esc(l.en)}">${icon('ses')} Örneği dinle</button>` : ''}<div id="out" role="status"></div>
+    <div id="act" style="margin-top:10px">${canTalk ? `<button class="btn" data-act="ses-mic">${icon('mikrofon')} <span>Konuş</span></button><button class="link" data-act="ses-sonra">Bunu geç</button>` : '<button class="btn" data-act="ses-sonra">Tekrar ettim</button>'}</div>`);
+}
+function sesPlay() { const x = quiz.q.x; say(Telaffuz.get(quiz.run.id).pairs[x.pair][x.side].en, .85); }
+function sesMark(ok) { const run = quiz.run, d = state.history[today()] = state.history[today()] || { right: 0, wrong: 0, learned: 0 }; quiz.q.done = true; run.asked++; if (ok) run.right++; d[ok ? 'right' : 'wrong']++; save(); }
+function sesPick(b) {
+  const q = quiz.q, p = Telaffuz.get(quiz.run.id).pairs[q.x.pair]; if (q.done) return; const ok = +b.dataset.i === q.x.side; sesMark(ok);
+  $('#act').innerHTML = p.map(sesWord).join('');
+  $('#out').innerHTML = `<div class="result ${ok ? 'ok' : ''}"><p>${ok ? 'Doğru duydun' : 'Çalan kelime şuydu'}</p><strong lang="en">${esc(p[q.x.side].en)}</strong>${ok ? '' : '<p>İkisine de dokunup farkı bir daha dinle.</p>'}</div><button class="btn" data-act="ses-sonra">Devam</button>`;
+}
+function sesMic(b) {
+  if (ear) return earDone(); if (synth) synth.cancel(); const q = quiz.q, label = b.querySelector('span');
+  listenMe(b, {
+    done(texts) { if (quiz && quiz.q === q) { label.textContent = 'Bir daha söyle'; sesHeard(texts); } },
+    fail(text) { if (!quiz || quiz.q !== q) return; if (!canTalk) return sesShow(text); label.textContent = 'Konuş'; $('#out').innerHTML = `<p class="warn">${text}</p>`; }
+  });
+}
+// İki deneme hakkı var. Ses tanıma yanılabildiği için sonuç "böyle duyuldu" diye verilir.
+function sesHeard(texts) {
+  const q = quiz.q, s = Telaffuz.get(quiz.run.id), r = Telaffuz.judge(s, q.x, texts), last = r.ok || ++q.tries > 1; if (!q.done && last) sesMark(r.ok);
+  const why = r.ok ? 'Anlaşılır söyledin.' : r.other ? `"${esc(s.pairs[q.x.pair][1 - q.x.side].en)}" gibi duyuldu. ${esc(s.how)}` : q.x.kind === 's' ? `Anlaşılmayan: <b lang="en">${esc(r.miss.join(', '))}</b>` : 'Kelime anlaşılmadı, biraz daha yavaş söyle.';
+  $('#out').innerHTML = `<div class="result ${r.ok ? 'ok' : q.x.kind === 's' && r.miss.length === 1 ? 'half' : ''}"><p>Duyulan: <span lang="en">${esc(r.said)}</span></p><p>${why}</p></div>`;
+  if (q.done) $('#act').innerHTML = `<button class="btn" data-act="ses-sonra">Devam</button>${r.ok ? '' : `<button class="btn quiet" data-act="ses-mic" style="margin-top:10px">${icon('mikrofon')} <span>Bir daha söyle</span></button>`}`;
+}
+function sesEnd() {
+  const run = quiz.run, ok = Telaffuz.passed(run); quiz.at = quiz.items.length; quiz.q = null; if (ok) extraDone(run.id);
+  const n = Telaffuz.next(state);
+  frame(`${card(goat(ok ? 'sevinc' : 'destek') + (run.asked ? (ok ? 'Bu ses tamam' : 'Biraz daha çalış') : 'Bitti'), run.asked ? `${run.right} / ${run.asked}` : '', ok || !run.asked ? '' : '<p>Onda yedisini tutturunca bu ses tamamlanır.</p>')}
+    <p class="soft small">Ses tanıma yanılabilir ve aksanını ölçmez, yalnızca kelimenin anlaşılıp anlaşılmadığını gösterir.</p>
+    <div class="end">${ok && n ? `<button class="btn" data-act="ses-ac" data-id="${n.id}">Sıradaki: ${esc(n.title)}</button>` : `<button class="btn" data-act="ses-ac" data-id="${run.id}">Yeniden çalış</button>`}<button class="btn quiet" data-act="telaffuz">Bütün sesler</button></div>`);
+}
 /* Kulak çalışması: söz yazısız çalınır, anlamı sorulur */
 const echoCan = () => sayOn || !!(synth && (voice || mate()));
 function echoOpen() {
@@ -1545,7 +1604,7 @@ function renewMic(note = '') {
 }
 function resumeMic() {
   let r = null; try { r = JSON.parse(sessionStorage.getItem(MIC_KEY)); sessionStorage.removeItem(MIC_KEY); } catch (e) { }
-  const show = r && r.quiz && { talk: () => talkShow(r.note), gunluk: () => drillShow(r.note), yz: () => aiShow(r.note, r.quiz.draft || ''), konusma: () => { quiz.at--; speakNext(); if (r.note) toast(r.note); } }[r.quiz.mode];
+  const show = r && r.quiz && { talk: () => talkShow(r.note), gunluk: () => drillShow(r.note), telaffuz: () => sesShow(r.note), yz: () => aiShow(r.note, r.quiz.draft || ''), konusma: () => { quiz.at--; speakNext(); if (r.note) toast(r.note); } }[r.quiz.mode];
   if (!show || r.who !== store() || Date.now() - r.time > 60000 || $('#gate')) return;
   silent = r.silent; quiz = r.quiz; full.hidden = false; document.body.style.overflow = 'hidden'; show();
 }
@@ -1778,6 +1837,7 @@ function talkEnd() {
 const readActs = {
   gunluk: () => drillOpen(), eksikler: b => gapHome(b.dataset.id), 'eksik-adim': b => gapStep(b.dataset.id, +b.dataset.step || Gap.next(state, b.dataset.id, grammarLevel())), 'eksik-eski': b => drillOpen(Gap.asks(state, b.dataset.id, grammarLevel()), b.dataset.id, undefined, !!b.dataset.taught), 'eksik-sil': b => { state.lessons = state.lessons.filter(l => l.id !== 'e' + b.dataset.id); save(); gapHome(); toast('Kaldırıldı'); }, 'oneri-ekle': b => tipDone(b, true), 'oneri-gec': b => tipDone(b, false), hatalar: faultHome, 'hata-calis': faultRun, 'hata-unut': b => { Drill.forget(state, [b.dataset.id]); save(); const g = faults.findIndex(g => g.ids.includes(b.dataset.id)), key = g < 0 ? '' : faults[g].key; faultHome(); const i = faults.findIndex(x => x.key === key); if (i >= 0) { const d = document.querySelectorAll('.fault')[i]; d.open = true; d.querySelector('summary').focus(); } toast('Listeden çıkarıldı'); }, 'gunluk-basla': () => drillShow(), 'gunluk-yaz': () => { quiz.typed = true; drillShow(); }, 'gunluk-gec': () => { quiz.typed = true; drillShow(); }, 'gunluk-mic': drillMic, 'gunluk-goster': () => drillSettle(false), 'gunluk-sonra': () => drillShow(),
   haftam: weekShow, 'hata-ders': b => courseOpen(b.dataset.id, +b.dataset.to || 0), 'yz-basit': aiEasier, 'test-sil': examDrop, 'yz-not-sil': b => { Sohbet.forget(state, b.dataset.id); save(); $('#notlar-yz').innerHTML = noteList(); toast('Not silindi'); },
+  telaffuz: sesHome, 'ses-ac': b => sesOpen(b.dataset.id), 'ses-basla': () => sesShow(), 'ses-dinle': sesPlay, 'ses-sec': sesPick, 'ses-mic': sesMic, 'ses-sonra': () => { quiz.at++; sesShow(); },
   kulak: echoOpen, 'kulak-dinle': echoSay, 'kulak-sec': echoPick, 'kulak-sonra': () => { quiz.at++; echoShow(); }, 'kulak-unut': b => { Echo.forget(state, b.dataset.id); save(); b.remove(); toast('Listeden çıktı'); },
   'soz-dinle': missedSay, 'soz-yazi': missedText, seviye: placeIntro, 'seviye-basla': placeOpen, 'yz-don': () => aiShow(), 'yz-dinle': b => sayAi(b.dataset.text, .9), canli: () => { keep('befu.yazisma', ''); aiOpen('serbest', null, true); }, 'canli-ac': () => { keep('befu.yazisma', ''); aiHold(); stopEar(); if (synth) synth.cancel(); if (voiceOn) flowOpen(); liveOn(); aiShow(); if (voiceOn) flowListen(); }, 'canli-dur': () => { if (Ses.live()) { Ses.stop(); flowSay('Durdu'); aiShow(); } else { flowOpen(); aiShow(); flowListen(); } }, 'canli-kes': () => { Ses.hush(); if (synth) synth.cancel(); flowListen(); }, 'canli-yazi': () => { stopEar(); Ses.stop(); if (synth) synth.cancel(); quiz.live = false; keep('befu.yazisma', '1'); aiShow(); }, 'canli-oku': aiPeek, 'canli-tekrar': aiAgain, 'canli-mic': b => liveMic(b), 'canli-tr': b => { const p = $('#canli-tr'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden); }, 'yz-dur': aiPause, 'yz-kelime': b => { const w = E.find(state, b.dataset.en); if (w) toast(`${w.en}: ${w.tr}`); }, 'yz-kendim': () => { $('#yz-kendi').scrollIntoView({ block: 'center' }); $('#sahne-yaz').focus({ preventScroll: true }); }, 'yz-sil': () => { aiHold(); quiz.draft = ''; $('#answer').value = ''; aiMic($('[data-act=yz-mic]')); }, yz: aiHome, 'yz-ac': b => aiOpen(b.dataset.id), 'yz-mic': aiMic, 'yz-yine': aiAsk, 'yz-bitir': aiEnd, 'yz-unut': aiForget, 'yaz-oku': writeAi, 'gunluk-unut': b => { const id = b.dataset.id, run = quiz.run; Drill.forget(state, [id]); save(); run.items = run.items.filter((x, i) => i < run.at || x !== id); b.outerHTML = '<p>Bir daha sormayacak.</p>'; },
   'yz-tr': b => { const m = b.closest('.msg').querySelector('em'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }, 'yz-ipucu': b => { b.outerHTML = `<p>Örneğin: <span lang="en">${esc(aiLast().hint)}</span></p>`; },
