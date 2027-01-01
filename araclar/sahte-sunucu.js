@@ -74,8 +74,9 @@ const RPC = {
   delete_me(me) { for (const [k, u] of users) if (u.id === me) users.delete(k); profiles.delete(me); items.delete(me); drop(ties, t => t.from === me || t.to === me); drop(blocks, x => x.by === me || x.who === me); drop(msgs, m => m.from === me || m.to === me); drop(lists, l => l.from === me || l.to === me); drop(duels, d => d.c === me || d.o === me); },
   push_public_key: () => null, push_save() {}, push_drop() {}
 };
+const photos = new Map();
 http.createServer((q, r) => {
-  let b = ''; q.on('data', c => b += c).on('end', () => {
+  let b = ''; const parts = []; q.on('data', c => { b += c; parts.push(c); }).on('end', () => {
     const u = new URL(q.url, 'http://x'), p = u.pathname, J = (s, d) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(d === undefined ? '' : JSON.stringify(d)); };
     let body = {}; try { body = JSON.parse(b); } catch (e) {}
     const id = (q.headers.authorization || '').slice(8);
@@ -93,6 +94,12 @@ http.createServer((q, r) => {
       const x = users.get(body.email); return x && x.password === body.password ? J(200, sess(x)) : J(400, { error_code: 'invalid_credentials' });
     }
     if (p === '/auth/v1/logout') return J(204);
+    if (p.startsWith('/storage/v1/object/')) {
+      const k = decodeURIComponent(p.slice(19)).replace(/^authenticated\//, '');
+      if (q.method === 'DELETE') { for (const x of body.prefixes || []) photos.delete('avatars/' + x); return J(200, []); }
+      if (q.method === 'POST') { photos.set(k, Buffer.concat(parts)); return J(200, { Key: k }); }
+      if (!photos.has(k)) return J(404, {}); r.writeHead(200, { 'Content-Type': 'image/jpeg' }); return r.end(photos.get(k));
+    }
     if (p === '/rest/v1/profiles') {
       if (q.method === 'GET') return J(200, profiles.has(id) ? [{ display_name: '', status_text: '', avatar_path: null, share_progress: true, ...profiles.get(id) }] : []);
       if ([...profiles.values()].some(x => x.id !== id && x.username === body.username)) return J(409, { code: '23505' });

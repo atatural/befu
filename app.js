@@ -116,7 +116,7 @@ const ART = {
 for (const k in ART) ART[k] = `<svg class="cizim" viewBox="0 0 140 96" aria-hidden="true">${ART[k]}</svg>`;
 const SECTION = { add: 'list', words: 'list', notes: 'profile' };
 function render() {
-  const g = gate(); $('#tabs').hidden = !!g; if (g) delete document.body.dataset.tab; else document.body.dataset.tab = tab;
+  const g = gate(); $('#tabs').hidden = !!g; if (g) delete document.body.dataset.tab; else document.body.dataset.tab = tab; document.body.dataset.kapak = Profil.get(state).cover;
   if (g) { view.innerHTML = g; return badge(); }
   document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === (SECTION[tab] || tab)));
   view.innerHTML = { home, lessons, work, tests, add, words, list, notes, profile }[tab]();
@@ -144,10 +144,12 @@ function home() {
     : none && !going
     ? `<button class="btn" data-act="go-add" data-mode="scan">Hazır listeden kelime seç</button><button class="btn quiet" data-act="go-add" data-mode="own">Kendi kelimemi yaz</button>`
     : `<div class="cols"><div>${planBox(plan)}${courseBox()}</div>
-       <div>${area('', 'alev', 'Durumun', 'Bugün ve şimdiye kadar', `<div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>`)}${waits(half)}<div id="panel">${panel()}</div></div></div>`}${plan.length ? '' : areas(ask ? 'Ya da önce etrafa bak' : "Befu'da neler var?")}
+       <div>${area('', 'alev', 'Durumun', 'Bugün ve şimdiye kadar', `<div class="nums mine"><div><b>${E.dayStreak(state, today())}</b>gün üst üste</div><div><b>${count('learned')}</b>öğrenilen</div><div><b>${answered()}</b>soru bugün</div></div>${goalBar()}`)}${waits(half)}<div id="panel">${panel()}</div></div></div>`}${plan.length ? '' : areas(ask ? 'Ya da önce etrafa bak' : "Befu'da neler var?")}
   </div>`;
 }
 
+// Profilde seçilen günlük hedef
+function goalBar() { const g = Profil.get(state).goal, n = answered(); return g ? `<div class="gunhedef"><div role="progressbar" aria-label="Günlük hedef" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(n, g)}"><i style="width:${Math.min(100, 100 * n / g)}%"></i></div><p>${n >= g ? `Günlük hedefin tamam: ${g} soru` : `Günlük hedefin: ${n} / ${g} soru`}</p></div>` : ''; }
 // Her bölümün tek bir işi ve rengi var. Kartlar ana ekranda nerede ne olduğunu gösterir, aynı renk bölümün başlığında da durur.
 function areas(title) {
   const next = Lesson.next(state, grammarLevel()), due = state.words.filter(w => E.isDue(w, today())).length, n = signedIn() ? waiting() + unreadTotal() : 0;
@@ -191,7 +193,7 @@ function weekStrip() {
 const SCENE = `<svg class="manzara" viewBox="0 0 400 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="gunes"><circle cx="322" cy="54" r="36" fill="#ffb23e80"/><circle cx="322" cy="54" r="26" fill="#ff9d2e"/></g><g class="kuslar" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"><path d="M0 34q5-6 9 0 5-6 9 0M24 24q4-5 7 0 4-5 7 0"/></g><g class="bulut" fill="#fff3c4"><rect x="214" y="30" width="52" height="12" rx="6"/><rect x="228" y="21" width="26" height="14" rx="7"/></g><g class="bulut" fill="#fff3c4"><rect x="350" y="26" width="42" height="11" rx="5.5"/></g><path d="M0 100q70-40 150-14t140-12 110 8v60H0z" fill="#8cc68a"/><g fill="#23684a"><path class="agac" d="M286 104l11-38 11 38z"/><path class="agac" d="M306 106l9-29 9 29z"/><path class="agac" d="M30 108l10-34 10 34z"/><path class="agac" d="M368 100l10-34 10 34z"/></g><path d="M0 116q90-30 190-8t210-16v46H0z" fill="#3f9468"/><g fill="#ffe27a"><circle cx="60" cy="116" r="2.500"/><circle cx="250" cy="116" r="2.500"/><circle cx="346" cy="112" r="2.500"/></g></svg>`;
 
 // Puan kaydı ders sayılmaz.
-const begun = () => state.lessons.some(l => !'pmhewcj'.includes(l.id[0]));
+const begun = () => state.lessons.some(l => !'pmhewcjb'.includes(l.id[0]));
 const points = x => String(x).replace('.', ',');
 // Çalışma bitince puanı bir kez işler ve sonucu yazar.
 function bump(id, result) {
@@ -1191,7 +1193,7 @@ async function aiOwn(text) {
 // aim: üzerinde durulacak eksikler. Eksiklerim'den açılınca tek konudur.
 // live: sesli sohbet moduyla açılır
 function aiOpen(id, only, live) { const t = Sohbet.get(id); openFull('yz', { items: Array(Sohbet.TURNS), t, c: Sohbet.start(id, aiLevel(), aiWords(), only || Gap.focus(state, today())), only: only && only[0] }); if (live || aiSpoken()) { if (voiceOn) flowOpen(); liveOn(); }
-  const past = recallOn && id === Sohbet.PAL && !only ? Sohbet.recall(state, today()) : []; if (past.length) return aiGreet(past);
+  const past = recallOn && id === Sohbet.PAL && !only ? [...Sohbet.recall(state, today()), ...Profil.hint(state)].slice(0, 3) : []; if (past.length) return aiGreet(past);
   aiShow(); aiVoice(); }
 // Jack önceki sohbetlerden aklında kalanla selam verir. Cevap gecikirse her zamanki ilk cümleyle başlanır.
 async function aiGreet(past) {
@@ -2124,10 +2126,11 @@ function profile() {
   const u = Api.user(), s = statsBody();
   let head, top = '';
   if (u && !Api.expired() && me && me.username) {
-    head = `<div class="who">${avatar()}<div><h1>${esc(me.display_name || me.username)}</h1><p>@${esc(me.username)}</p></div></div>${me.status_text ? `<p>${esc(me.status_text)}</p>` : ''}`;
+    const own = Profil.get(state), tags = Profil.tags(own), lack = [!me.avatar_path && 'fotoğraf', !me.status_text && 'durum yazısı', !own.why.length && 'öğrenme nedeni', !own.likes.length && 'ilgi alanları', !own.goal && 'günlük hedef'].filter(Boolean);
+    head = `<div class="who"><button class="foto" data-act="foto" aria-label="Profil fotoğrafını değiştir">${avatar()}<i>${icon('kalem')}</i></button><div><h1>${esc(me.display_name || me.username)}</h1><p>@${esc(me.username)}</p></div></div>${me.status_text ? `<p class="durum">${esc(me.status_text)}</p>` : ''}${tags.length ? `<ul class="etiket">${tags.slice(0, 8).map(t => `<li>${t}</li>`).join('')}</ul>` : ''}`;
     const seg = `<div class="seg" id="prof-seg">${profSeg()}</div>`;
     if (profTab === 'friends') return `<header class="top">${HOME_LINK}${head}</header><div class="body">${seg}${friends()}</div>`;
-    top = seg + `<div class="pair"><button class="btn quiet" data-act="edit-profile">Profili düzenle</button><button class="btn quiet" data-act="account">Hesap</button></div><p class="soft small" id="sync" role="status">${syncText()}</p>`;
+    top = seg + `<div class="pair"><button class="btn quiet" data-act="edit-profile">Profili düzenle</button><button class="btn quiet" data-act="account">Hesap</button></div>${lack.length ? items([['edit-profile', 'profile', 'sun', 'Profilini tamamla', `Eksik: ${lack.join(', ')}`]]) : ''}<p class="soft small" id="sync" role="status">${syncText()}</p>`;
   } else if (u && !Api.expired()) {
     head = '<h1>Son bir adım</h1>';
     top = me && me.missing ? nameForm() : '<p class="soft">Profilin yükleniyor.</p><button class="btn quiet" data-act="retry">Yeniden dene</button>';
@@ -2656,7 +2659,8 @@ const accountForms = {
   async 'make-profile'(d) { await makeProfile(d.username); document.activeElement.blur(); await loadMe(); render(); scrollTo(0, 0); },
   async 'save-profile'(d) {
     const p = { username: d.username.toLowerCase(), display_name: d.display_name.trim(), status_text: d.status_text.trim() };
-    await Api.updateProfile(p); keepMe({ ...me, ...p }); dlg.close(); render(); toast('Profil kaydedildi');
+    const f = $('#save-profile'), all = n => [...f.querySelectorAll(`[name=${n}]:checked`)].map(x => x.value), own = { why: all('why'), likes: all('likes'), goal: +all('goal')[0] || 0, cover: all('cover')[0] };
+    await Api.updateProfile(p); keepMe({ ...me, ...p }); Profil.set(state, own); save(); close(); render(); toast('Profil kaydedildi');
   },
   async 'new-password'(d) { await Api.setPassword(d.password); dlg.close(); toast('Şifren değişti'); },
   async 'delete-account'(d) {
@@ -2677,17 +2681,10 @@ const accountActs = {
   google: async b => { b.disabled = true; try { await Api.google(); } catch (e) { b.disabled = false; toast(MSG.google_fail); } },
   'as-guest': () => { asGuest = true; render(); scrollTo(0, 0); },
   retry: () => loadMe(),
-  'edit-profile': () => {
-    dlg.innerHTML = `<h2>Profili düzenle</h2><div class="who">${avatar()}<div><button class="link" data-act="pick-photo">Fotoğraf seç</button>${me.avatar_path ? '<br><button class="link" data-act="drop-photo">Fotoğrafı kaldır</button>' : ''}</div></div><input id="photo" type="file" accept="image/*" hidden>
-      <form id="save-profile"><label>Adın<input id="display_name" name="display_name" maxlength="40" value="${esc(me.display_name)}"></label>${userField(me.username)}
-      <label>Durumun<input id="status_text" name="status_text" maxlength="120" placeholder="Bugün 20 kelime hedefim var" value="${esc(me.status_text)}"></label>
-      <p class="err" role="alert"></p><div><button class="btn">Kaydet</button><button type="button" class="btn quiet" data-act="dlg-close">Vazgeç</button></div></form>`;
-    if (!dlg.open) dlg.showModal();
-  },
-  'pick-photo': () => $('#photo').click(),
-  'drop-photo': async () => {
-    const old = me.avatar_path;
-    try { await Api.updateProfile({ avatar_path: null }); keepMe({ ...me, avatar_path: null, photo: '' }); dlg.close(); render(); Api.dropAvatar(old).catch(() => {}); } catch (e) { toast(said(e)); }
+  'edit-profile': profileEdit, foto: photoMenu, 'pick-photo': () => $('#photo').click(), 'foto-hazir': b => photoReady(+b.dataset.at), 'foto-kaydet': cropSave,
+  'drop-photo': async b => {
+    const old = me.avatar_path; b.disabled = true;
+    try { await Api.updateProfile({ avatar_path: null }); keepMe({ ...me, avatar_path: null, photo: '' }); dlg.close(); photoShown(); Api.dropAvatar(old).catch(() => {}); toast('Fotoğrafın kaldırıldı'); } catch (e) { b.disabled = false; toast(said(e)); }
   },
   account: () => {
     dlg.innerHTML = `<h2>Hesap</h2><p class="soft small">${esc(Api.user().email)}</p><button class="btn quiet" data-act="sign-out">Çıkış yap</button>
@@ -2707,22 +2704,75 @@ const accountActs = {
   'sign-out-now': async () => { await unsubscribe().catch(() => {}); localStorage.removeItem(store()); localStorage.removeItem(picksKey()); dropRun(); await Api.signOut(); left(); }
 };
 
-async function setPhoto(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image(); img.src = url; await img.decode();
-    const n = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 320;
-    c.getContext('2d').drawImage(img, (img.naturalWidth - n) / 2, (img.naturalHeight - n) / 2, n, n, 0, 0, 320, 320);
-    // Yeniden çizildiği için konum gibi gizli fotoğraf bilgileri yüklenmez.
-    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85)), old = me.avatar_path;
-    const path = await Api.putAvatar(blob); await Api.updateProfile({ avatar_path: path });
-    keepMe({ ...me, avatar_path: path, photo: await dataUrl(blob) });
-    if (old) Api.dropAvatar(old).catch(() => {});
-    if (dlg.open) dlg.querySelector('.ava').outerHTML = avatar(); else render();
-    toast('Fotoğrafın değişti');
-  } catch (e) { toast(e.code && MSG[e.code] ? said(e) : 'Bu fotoğraf yüklenemedi. Başka bir tane dene.'); }
-  URL.revokeObjectURL(url);
+/* Profil düzenleme. Ad, durum ve fotoğraf arkadaşlara görünür, gerisi Profil kaydında kalır. */
+const choose = (name, type, all, on) => `<div class="secim">${all.map(([k, t]) => `<label><input type="${type}" name="${name}" value="${k}"${on(k) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+function profileEdit() {
+  const p = Profil.get(state); openFull('view'); quiz.at = quiz.items.length;
+  frame(`<h1 class="ask">Profili düzenle</h1><div class="fotokutu"><button class="foto" data-act="foto" aria-label="Profil fotoğrafını değiştir">${avatar()}<i>${icon('kalem')}</i></button><button class="btn quiet" data-act="foto">Fotoğrafı değiştir</button></div>
+    <form id="save-profile">${area('mavi', 'profile', 'Arkadaşların görür', '', `<label>Adın<input id="display_name" name="display_name" maxlength="40" value="${esc(me.display_name || '')}"></label>${userField(me.username)}
+      <label>Durumun<input id="status_text" name="status_text" maxlength="120" placeholder="Bugün 20 kelime hedefim var" value="${esc(me.status_text || '')}"></label>`)}
+    ${area('mor', 'hedef', 'Yalnızca sen görürsün', '', `<fieldset><legend>Neden İngilizce öğreniyorsun?</legend>${choose('why', 'checkbox', Object.entries(Profil.WHY), k => p.why.includes(k))}</fieldset>
+      <fieldset><legend>Neleri seversin?</legend><p class="soft small">Jack serbest sohbette bunlardan söz açar.</p>${choose('likes', 'checkbox', Object.entries(Profil.LIKES).map(([k, v]) => [k, v[0]]), k => p.likes.includes(k))}</fieldset>
+      <fieldset><legend>Günde kaç soru çözmek istersin?</legend>${choose('goal', 'radio', [[0, 'Hedefim yok'], ...Profil.GOALS.map(n => [n, String(n)])], k => p.goal === k)}</fieldset>
+      <fieldset class="renkler"><legend>Profilinin rengi</legend>${choose('cover', 'radio', Object.entries(Profil.COVERS), k => p.cover === k)}</fieldset>`)}
+    <p class="err" role="alert"></p><button class="btn">Kaydet</button></form>`);
 }
+// Fotoğraf değişince hem açık düzenleme ekranı hem alttaki sayfa yenilenir, formda yazılanlar kalır.
+function photoShown() { const a = full.hidden ? null : full.querySelector('.foto .ava'); if (a) a.outerHTML = avatar(); render(); }
+const SKY = [['#ffd23f', '#ff9d2e'], ['#8a5fd6', '#4b2a86'], ['#4aa3f0', '#175499'], ['#f2668b', '#a81b4f'], ['#45c48d', '#0e644c'], ['#ffb48a', '#c9600f']];
+const READY_PICS = [...['selam', 'sevinc', 'dusun', 'destek'].map((m, i) => ({ goat: m, sky: SKY[i] })), ...['🦊', '🐼', '🦁', '🐯', '🐧', '🦉', '🐨', '🐸', '🐙', '🦄', '🚀', '🎧'].map((e, i) => ({ emoji: e, sky: SKY[(i + 2) % SKY.length] }))];
+function photoMenu() {
+  if (!signedIn()) return;
+  dlg.innerHTML = `<h2>Profil fotoğrafı</h2><div class="fotokutu">${avatar()}</div><input id="photo" type="file" accept="image/*" hidden><button class="btn" data-act="pick-photo">Fotoğraf seç</button>
+    <h3>Ya da hazır bir resim</h3><div class="hazir">${READY_PICS.map((x, i) => `<button data-act="foto-hazir" data-at="${i}" aria-label="${x.goat ? 'Keçi' : 'Resim'} ${i + 1}" style="background:linear-gradient(${x.sky})">${x.goat ? goat(x.goat) : x.emoji}</button>`).join('')}</div>
+    ${me.avatar_path ? '<button class="btn quiet" data-act="drop-photo">Fotoğrafı kaldır</button>' : ''}<button class="link" data-act="dlg-close">Kapat</button>`;
+  if (!dlg.open) dlg.showModal();
+}
+const PHOTO = 400, square = () => { const c = document.createElement('canvas'); c.width = c.height = PHOTO; return c; };
+async function photoReady(i) {
+  const x = READY_PICS[i], c = square(), g = c.getContext('2d'), sky = g.createLinearGradient(0, 0, 0, PHOTO);
+  sky.addColorStop(0, x.sky[0]); sky.addColorStop(1, x.sky[1]); g.fillStyle = sky; g.fillRect(0, 0, PHOTO, PHOTO);
+  if (x.emoji) { g.font = `${PHOTO * .56}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(x.emoji, PHOTO / 2, PHOTO * .54); }
+  else { const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(goat(x.goat).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${PHOTO}" height="${PHOTO}" `).replace(/<circle class="zemin"[^>]*>/, '')); await img.decode(); g.drawImage(img, PHOTO * .06, PHOTO * .1, PHOTO * .88, PHOTO * .88); }
+  await photoSave(c);
+}
+// Kırpma: fotoğraf yuvarlağın içinde sürüklenir, çubukla büyütülür. x ve y fotoğrafın ortasının kaydığı yerdir.
+let crop = null;
+async function setPhoto(file) {
+  const url = URL.createObjectURL(file), img = new Image(); img.src = url; img.alt = ''; img.draggable = false;
+  try { await img.decode(); } catch (e) { URL.revokeObjectURL(url); return toast('Bu fotoğraf açılamadı. Başka bir tane dene.'); }
+  if (!dlg.open) { URL.revokeObjectURL(url); return; }
+  crop = { img, url, zoom: 1, x: 0, y: 0 };
+  dlg.innerHTML = `<h2>Fotoğrafını yerleştir</h2><p class="soft small">Parmağınla ya da fareyle sürükle, çubukla büyüt.</p><div id="kirp"></div><label>Büyüklük<input id="kirp-zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+    <input id="photo" type="file" accept="image/*" hidden><button class="btn" data-act="foto-kaydet">Kullan</button><button class="btn quiet" data-act="pick-photo">Başka fotoğraf seç</button><button class="link" data-act="dlg-close">Vazgeç</button>`;
+  const box = $('#kirp'); box.append(img); let from = null;
+  box.onpointerdown = e => { box.setPointerCapture(e.pointerId); from = { px: e.clientX, py: e.clientY, x: crop.x, y: crop.y }; };
+  box.onpointermove = e => { if (!from || !crop) return; const w = box.clientWidth; crop.x = from.x + (e.clientX - from.px) / w; crop.y = from.y + (e.clientY - from.py) / w; cropPaint(); };
+  box.onpointerup = box.onpointercancel = () => { from = null; };
+  $('#kirp-zoom').oninput = e => { const z = +e.target.value, k = z / crop.zoom; crop.x *= k; crop.y *= k; crop.zoom = z; cropPaint(); };
+  cropPaint();
+}
+// Ölçüler yuvarlağın genişliğine göredir; fotoğraf hiçbir yerde boşluk bırakmaz.
+function cropSize() {
+  const { img, zoom } = crop, n = Math.min(img.naturalWidth, img.naturalHeight), w = img.naturalWidth / n * zoom, h = img.naturalHeight / n * zoom, keepIn = (v, s) => Math.max(-(s - 1) / 2, Math.min((s - 1) / 2, v));
+  crop.x = keepIn(crop.x, w); crop.y = keepIn(crop.y, h); return { w, h };
+}
+function cropPaint() { const { w, h } = cropSize(); Object.assign(crop.img.style, { width: w * 100 + '%', height: h * 100 + '%', left: (.5 + crop.x - w / 2) * 100 + '%', top: (.5 + crop.y - h / 2) * 100 + '%' }); }
+function cropSave(b) {
+  if (!crop) return; const { w, h } = cropSize(), c = square(), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, PHOTO, PHOTO);
+  g.drawImage(crop.img, (.5 + crop.x - w / 2) * PHOTO, (.5 + crop.y - h / 2) * PHOTO, w * PHOTO, h * PHOTO); return photoSave(c, b);
+}
+// Yeniden çizildiği için konum gibi gizli fotoğraf bilgileri yüklenmez.
+async function photoSave(c) {
+  const all = dlg.querySelectorAll('button'); all.forEach(x => { x.disabled = true; });
+  try {
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .88)), old = me.avatar_path, path = await Api.putAvatar(blob);
+    await Api.updateProfile({ avatar_path: path }); keepMe({ ...me, avatar_path: path, photo: await dataUrl(blob) });
+    if (old) Api.dropAvatar(old).catch(() => {});
+    dlg.close(); photoShown(); toast('Fotoğrafın değişti');
+  } catch (e) { all.forEach(x => { x.disabled = false; }); toast(e.code && MSG[e.code] ? said(e) : 'Bu fotoğraf yüklenemedi. Başka bir tane dene.'); }
+}
+dlg.addEventListener('close', () => { if (crop) { URL.revokeObjectURL(crop.url); crop = null; } });
 dlg.addEventListener('close', () => { if (tab === 'profile') refreshView(); });
 
 /* Olaylar */
